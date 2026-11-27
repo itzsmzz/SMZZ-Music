@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build SMZZ Music APK
     runs-on: ubuntu-latest
 
     steps:
@@ -23,37 +23,21 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: ''
+          packages: 'platform-tools'
 
-      - name: Install Android SDK components
-        run: |
-          sdkmanager --install \
-            "platform-tools" \
-            "platforms;android-37" \
-            "build-tools;37.0.0" \
-            "ndk;30.0.16248370" \
-            "cmake;4.1.2"
+      - name: Configure Gradle
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Check project
-        run: |
-          echo "Checking Gradle wrapper..."
-          chmod +x gradlew
-          test -f settings.gradle.kts
-          test -d app
+      - name: Prepare Gradle
+        run: chmod +x gradlew
 
-      - name: Build debug APK
-        run: |
-          ./gradlew --no-daemon :app:assembleDebug --stacktrace
-
-      - name: Verify APK
-        run: |
-          find app/build/outputs/apk -name "*.apk" -type f
-          test -n "$(find app/build/outputs/apk -name '*.apk' -type f -print -quit)"
+      - name: Build Debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
