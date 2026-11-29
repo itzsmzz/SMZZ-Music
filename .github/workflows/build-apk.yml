@@ -27,6 +27,13 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
+      - name: Install Android SDK components
+        run: |
+          sdkmanager --install \
+            "platforms;android-37" \
+            "ndk;30.0.16248370" \
+            "cmake;4.1.2"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
