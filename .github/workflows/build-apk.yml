@@ -30,7 +30,7 @@ jobs:
       - name: Install Android SDK components
         run: |
           sdkmanager --install \
-            "platforms;android-37" \
+            "platforms;android-37.2" \
             "ndk;30.0.16248370" \
             "cmake;4.1.2"
 
