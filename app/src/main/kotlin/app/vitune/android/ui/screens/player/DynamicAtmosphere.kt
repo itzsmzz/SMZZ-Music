@@ -34,7 +34,9 @@ import kotlinx.coroutines.withContext
 private val defaultAtmosphereColors = listOf(
     Color(0xFF593D70),
     Color(0xFF344E69),
-    Color(0xFF75475B)
+    Color(0xFF75475B),
+    Color(0xFF365D62),
+    Color(0xFF765B43)
 )
 
 @Composable
@@ -86,7 +88,7 @@ internal fun DynamicAtmosphere(
                     palette.lightVibrantSwatch
                 )
                     .distinctBy { it.rgb }
-                    .take(4)
+                    .take(5)
                     .map { Color(it.rgb) }
             }
         } catch (exception: CancellationException) {
@@ -124,6 +126,22 @@ internal fun DynamicAtmosphere(
         label = "AtmosphereColor3"
     )
 
+    val color4 by animateColorAsState(
+        extractedColors.getOrElse(3) {
+            defaultAtmosphereColors[3]
+        },
+        animationSpec = tween(1900),
+        label = "AtmosphereColor4"
+    )
+
+    val color5 by animateColorAsState(
+        extractedColors.getOrElse(4) {
+            defaultAtmosphereColors[4]
+        },
+        animationSpec = tween(2200),
+        label = "AtmosphereColor5"
+    )
+
     val transition = rememberInfiniteTransition(
         label = "LiquidGlass"
     )
@@ -146,6 +164,26 @@ internal fun DynamicAtmosphere(
             RepeatMode.Reverse
         ),
         label = "AtmosphereMovement2"
+    )
+
+    val movement3 by transition.animateFloat(
+        initialValue = 0.12f,
+        targetValue = 0.82f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(13000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "AtmosphereMovement3"
+    )
+
+    val movement4 by transition.animateFloat(
+        initialValue = 0.85f,
+        targetValue = 0.18f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(15000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "AtmosphereMovement4"
     )
 
     val reflection by transition.animateFloat(
@@ -227,6 +265,46 @@ internal fun DynamicAtmosphere(
             center = Offset(
                 size.width * 0.5f,
                 size.height * 0.5f
+            )
+        )
+
+        // Fourth organic ambient light field
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    color4.copy(alpha = 0.27f),
+                    Color.Transparent
+                ),
+                center = Offset(
+                    size.width * (0.18f + movement3 * 0.5f),
+                    size.height * 0.55f
+                ),
+                radius = radius * 0.68f
+            ),
+            radius = radius * 0.68f,
+            center = Offset(
+                size.width * (0.18f + movement3 * 0.5f),
+                size.height * 0.55f
+            )
+        )
+
+        // Fifth organic ambient light field
+        drawCircle(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    color5.copy(alpha = 0.23f),
+                    Color.Transparent
+                ),
+                center = Offset(
+                    size.width * (0.82f - movement4 * 0.25f),
+                    size.height * 0.45f
+                ),
+                radius = radius * 0.58f
+            ),
+            radius = radius * 0.58f,
+            center = Offset(
+                size.width * (0.82f - movement4 * 0.25f),
+                size.height * 0.45f
             )
         )
 

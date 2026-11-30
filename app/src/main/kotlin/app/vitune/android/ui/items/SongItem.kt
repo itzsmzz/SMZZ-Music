@@ -1,6 +1,16 @@
 package app.vitune.android.ui.items
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -227,27 +237,22 @@ private fun SongItem(
         )
 
         ItemInfoContainer {
-            trailingContent?.let {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    BasicText(
-                        text = title.orEmpty(),
-                        style = typography.xs.semiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f)
-                    )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                BasicText(
+                    text = title.orEmpty(),
+                    style = typography.xs.semiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
 
-                    it()
-                }
-            } ?: BasicText(
-                text = title.orEmpty(),
-                style = typography.xs.semiBold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+                if (isPlaying) PlayingIndicator(colorPalette.text)
+
+                trailingContent?.invoke()
+            }
 
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -313,5 +318,60 @@ fun SongItemPlaceholder(
     ItemInfoContainer {
         TextPlaceholder()
         TextPlaceholder()
+    }
+}
+
+
+@Composable
+private fun PlayingIndicator(color: Color) {
+    val transition = rememberInfiniteTransition(label = "playing_indicator")
+
+    val bar1 by transition.animateFloat(
+        initialValue = 0.25f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(450, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "bar1"
+    )
+
+    val bar2 by transition.animateFloat(
+        initialValue = 0.8f,
+        targetValue = 0.3f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(600, easing = LinearEasing, delayMillis = 100),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "bar2"
+    )
+
+    val bar3 by transition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(500, easing = LinearEasing, delayMillis = 200),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "bar3"
+    )
+
+    Canvas(Modifier.size(14.dp)) {
+        val width = 2.dp.toPx()
+        val gap = 2.dp.toPx()
+        val heights = listOf(bar1, bar2, bar3)
+
+        heights.forEachIndexed { index, level ->
+            val height = size.height * level
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(
+                    x = index * (width + gap),
+                    y = size.height - height
+                ),
+                size = Size(width, height),
+                cornerRadius = CornerRadius(width)
+            )
+        }
     }
 }
