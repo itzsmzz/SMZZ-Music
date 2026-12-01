@@ -221,14 +221,6 @@ fun Thumbnail(
                     }
             )
 
-            // Dynamic Atmosphere overlay
-            DynamicAtmosphere(
-                artworkUri = artworkUri,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .graphicsLayer(alpha = 0.28f)
-            )
-
             Lyrics(
                 mediaId = currentWindow.mediaItem.mediaId,
                 isDisplayed = isShowingLyrics && error == null,

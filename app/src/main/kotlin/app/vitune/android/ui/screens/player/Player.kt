@@ -356,13 +356,6 @@ fun Player(
         )
 
         val containerModifier = Modifier
-            .clip(shape)
-            .background(
-                Brush.verticalGradient(
-                    0.5f to colorPalette.background1,
-                    1f to colorPalette.background0
-                )
-            )
             .padding(
                 windowInsets
                     .only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
@@ -418,9 +411,28 @@ fun Player(
             )
         }
 
-        if (isLandscape) Row(
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(shape)
+                .background(
+                    Brush.verticalGradient(
+                        0.5f to colorPalette.background1,
+                        1f to colorPalette.background0
+                    )
+                )
+        ) {
+            DynamicAtmosphere(
+                artworkUri = metadata?.artworkUri,
+                modifier = Modifier.fillMaxSize()
+            )
+
+            if (isLandscape) Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = containerModifier.padding(top = 32.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .then(containerModifier)
+                .padding(top = 32.dp)
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -439,7 +451,10 @@ fun Player(
             )
         } else Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = containerModifier.padding(top = 54.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .then(containerModifier)
+                .padding(top = 54.dp)
         ) {
             Box(
                 contentAlignment = Alignment.Center,
@@ -454,6 +469,7 @@ fun Player(
                     .fillMaxWidth()
                     .weight(1f)
             )
+        }
         }
 
         var audioDialogOpen by rememberSaveable { mutableStateOf(false) }
