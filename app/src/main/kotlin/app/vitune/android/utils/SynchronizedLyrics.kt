@@ -42,3 +42,44 @@ data class SynchronizedLyricsState(
     val sentences: Map<Long, String>?,
     val offset: Long
 ) : Parcelable
+
+@Stable
+class SynchronizedWordLyrics(
+    private val lines: List<app.vitune.providers.lrclib.LrcParser.TimedLine>,
+    private val positionProvider: () -> Long
+) {
+    var lineIndex by mutableIntStateOf(-1)
+        private set
+
+    var wordIndex by mutableIntStateOf(-1)
+        private set
+
+    fun update(): Boolean {
+        val position = positionProvider()
+
+        val newLineIndex = lines.indexOfLast {
+            it.timestamp <= position
+        }
+
+        val newWordIndex = if (newLineIndex >= 0) {
+            lines[newLineIndex].words.indexOfLast { word ->
+                position >= word.startTime &&
+                    position < word.endTime
+            }
+        } else {
+            -1
+        }
+
+        if (
+            newLineIndex == lineIndex &&
+            newWordIndex == wordIndex
+        ) {
+            return false
+        }
+
+        lineIndex = newLineIndex
+        wordIndex = newWordIndex
+
+        return true
+    }
+}

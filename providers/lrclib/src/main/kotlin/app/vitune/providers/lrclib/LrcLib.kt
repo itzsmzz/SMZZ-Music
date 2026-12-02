@@ -20,9 +20,11 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-private const val AGENT = "ViTune (https://github.com/25huizengek1/ViTune)"
+private const val AGENT =
+    "ViTune (https://github.com/25huizengek1/ViTune)"
 
 object LrcLib {
+
     private val client by lazy {
         HttpClient(CIO) {
             install(ContentNegotiation) {
@@ -57,9 +59,10 @@ object LrcLib {
         if (album != null) parameter("album_name", album)
     }.body<List<Track>>()
 
-    private suspend fun queryLyrics(query: String) = client.get("/api/search") {
-        parameter("q", query)
-    }.body<List<Track>>()
+    private suspend fun queryLyrics(query: String) =
+        client.get("/api/search") {
+            parameter("q", query)
+        }.body<List<Track>>()
 
     suspend fun lyrics(
         artist: String,
@@ -72,7 +75,10 @@ object LrcLib {
             title = title,
             album = album
         ).let { list ->
-            list.filter { if (synced) it.syncedLyrics != null else it.plainLyrics != null }
+            list.filter {
+                if (synced) it.syncedLyrics != null
+                else it.plainLyrics != null
+            }
         }
     }
 
@@ -81,7 +87,10 @@ object LrcLib {
         synced: Boolean = true
     ) = runCatchingCancellable {
         queryLyrics(query = query).let { list ->
-            list.filter { if (synced) it.syncedLyrics != null else it.plainLyrics != null }
+            list.filter {
+                if (synced) it.syncedLyrics != null
+                else it.plainLyrics != null
+            }
         }
     }
 
@@ -98,7 +107,10 @@ object LrcLib {
         synced = synced
     )?.mapCatching { tracks ->
         tracks.bestMatchingFor(title, duration)
-            ?.let { if (synced) it.syncedLyrics else it.plainLyrics }
+            ?.let {
+                if (synced) it.syncedLyrics
+                else it.plainLyrics
+            }
             ?.let {
                 Lyrics(
                     text = it,
@@ -114,8 +126,17 @@ object LrcLib {
 }
 
 object LrcParser {
-    private val lyricRegex = "^\\[(\\d{2,}):(\\d{2}).(\\d{2,3})](.*)$".toRegex()
-    private val metadataRegex = "^\\[(.+?):(.*?)]$".toRegex()
+
+    private val lyricRegex =
+        "^\\[(\\d{2,}):(\\d{2})[.](\\d{2,3})](.*)$".toRegex()
+
+    private val metadataRegex =
+        "^\\[(.+?):(.*?)]$".toRegex()
+
+    // Enhanced LRC word timestamp.
+    // Example: <00:12.450>Hello
+    private val wordTimestampRegex =
+        "<(\\d{2,}):(\\d{2})[.](\\d{2,3})>".toRegex()
 
     sealed interface Line {
         val raw: String?
@@ -137,25 +158,164 @@ object LrcParser {
         ) : Line
     }
 
-    private fun <T> Result<T>.handleError(logging: Boolean) = onFailure {
-        when {
-            it is CancellationException -> throw it
-            logging -> it.printStackTrace()
+    data class TimedWord(
+        val text: String,
+        val startTime: Long,
+        val endTime: Long
+    )
+
+    data class TimedLine(
+        val timestamp: Long,
+        val words: List<TimedWord>
+    )
+
+    private data class ParsedWord(
+        val text: String,
+        val startTime: Long
+    )
+
+    private data class ParsedTimedLine(
+        val timestamp: Long,
+        val words: List<ParsedWord>
+    )
+
+    private fun timestampToMillis(
+        minutes: String,
+        seconds: String,
+        millis: String
+    ): Long {
+        return minutes.toLong() * 60_000L +
+            seconds.toLong() * 1_000L +
+            millis.padEnd(3, '0').toLong()
+    }
+
+    /**
+     * Parses enhanced LRC word timestamps.
+     * Ordinary LRC lines are ignored.
+     */
+    fun parseWordTimings(
+        raw: String,
+        duration: Long? = null
+    ): List<TimedLine> {
+        val lineTimestamps = raw.lines().mapNotNull { rawLine ->
+            val line = rawLine.substringBefore('#').trim()
+            val match = lyricRegex.find(line)
+                ?: return@mapNotNull null
+
+            timestampToMillis(
+                minutes = match.groupValues[1],
+                seconds = match.groupValues[2],
+                millis = match.groupValues[3]
+            )
+        }.sorted()
+
+        val parsedLines = raw.lines().mapNotNull { rawLine ->
+            val line = rawLine.substringBefore('#').trim()
+            val match = lyricRegex.find(line)
+                ?: return@mapNotNull null
+
+            val lineTimestamp = timestampToMillis(
+                minutes = match.groupValues[1],
+                seconds = match.groupValues[2],
+                millis = match.groupValues[3]
+            )
+
+            val content = match.groupValues[4]
+            val matches = wordTimestampRegex.findAll(content).toList()
+
+            if (matches.isEmpty()) return@mapNotNull null
+
+            val words = matches.mapIndexedNotNull { index, timestamp ->
+                val start = timestamp.range.last + 1
+                val end = matches.getOrNull(index + 1)?.range?.first
+                    ?: content.length
+
+                val wordText = content.substring(start, end).trim()
+
+                if (wordText.isBlank()) {
+                    return@mapIndexedNotNull null
+                }
+
+                ParsedWord(
+                    text = wordText,
+                    startTime = timestampToMillis(
+                        minutes = timestamp.groupValues[1],
+                        seconds = timestamp.groupValues[2],
+                        millis = timestamp.groupValues[3]
+                    )
+                )
+            }.sortedBy { it.startTime }
+
+            if (words.isEmpty()) return@mapNotNull null
+
+            ParsedTimedLine(
+                timestamp = lineTimestamp,
+                words = words
+            )
+        }.sortedBy { it.timestamp }
+
+        return parsedLines.map { line ->
+            val nextLineTimestamp = lineTimestamps.firstOrNull {
+                it > line.timestamp
+            }
+
+            TimedLine(
+                timestamp = line.timestamp,
+                words = line.words.mapIndexed { wordIndex, word ->
+                    val nextWordTimestamp = line.words
+                        .drop(wordIndex + 1)
+                        .firstOrNull { it.startTime > word.startTime }
+                        ?.startTime
+
+                    val endTime = nextWordTimestamp
+                        ?: nextLineTimestamp
+                        ?: duration?.takeIf { it > word.startTime }
+                        ?: (word.startTime + 1L)
+
+                    TimedWord(
+                        text = word.text,
+                        startTime = word.startTime,
+                        endTime = maxOf(
+                            endTime,
+                            word.startTime + 1L
+                        )
+                    )
+                }
+            )
         }
     }
+
+    private fun <T> Result<T>.handleError(logging: Boolean) =
+        onFailure {
+            when {
+                it is CancellationException -> throw it
+                logging -> it.printStackTrace()
+            }
+        }
 
     fun parse(
         raw: String,
         logging: Boolean = false
     ) = raw.lines().mapNotNull { line ->
-        line.substringBefore('#').trim().takeIf { it.isNotBlank() }
+        line.substringBefore('#')
+            .trim()
+            .takeIf { it.isNotBlank() }
     }.map { line ->
+
         runCatching {
-            val results = lyricRegex.find(line)?.groups ?: error("Invalid lyric")
-            val (minutes, seconds, millis, lyric) = results.drop(1).take(4).mapNotNull { it?.value }
-            val duration = minutes.toInt().minutes +
-                seconds.toInt().seconds +
-                millis.padEnd(length = 3, padChar = '0').toInt().milliseconds
+            val results = lyricRegex.find(line)?.groups
+                ?: error("Invalid lyric")
+
+            val (minutes, seconds, millis, lyric) =
+                results.drop(1).take(4).mapNotNull { it?.value }
+
+            val duration =
+                minutes.toInt().minutes +
+                    seconds.toInt().seconds +
+                    millis.padEnd(
+                        length = 3,
+                        padChar = '0'
+                    ).toInt().milliseconds
 
             Line.Lyric(
                 timestamp = duration.inWholeMilliseconds,
@@ -163,8 +323,12 @@ object LrcParser {
                 raw = line
             )
         }.handleError(logging).recoverCatching {
-            val results = metadataRegex.find(line)?.groups ?: error("Invalid metadata")
-            val (key, value) = results.drop(1).take(2).mapNotNull { it?.value }
+
+            val results = metadataRegex.find(line)?.groups
+                ?: error("Invalid metadata")
+
+            val (key, value) =
+                results.drop(1).take(2).mapNotNull { it?.value }
 
             Line.Metadata(
                 key = key.trim(),
@@ -172,7 +336,10 @@ object LrcParser {
                 raw = line
             )
         }.handleError(logging).getOrDefault(Line.Invalid)
-    }.takeIf { lrc -> lrc.isNotEmpty() && !lrc.all { it == Line.Invalid } }
+
+    }.takeIf { lrc ->
+        lrc.isNotEmpty() && !lrc.all { it == Line.Invalid }
+    }
 
     @Suppress("unused")
     data class LrcFile(
@@ -184,19 +351,28 @@ object LrcParser {
         val artist get() = metadata["ar"]
         val album get() = metadata["al"]
         val author get() = metadata["au"]
+
         val duration
             get() = metadata["length"]?.runCatching {
                 val (minutes, seconds) = split(":", limit = 2)
                 minutes.toInt().minutes + seconds.toInt().seconds
             }?.getOrNull()
+
         val fileAuthor get() = metadata["by"]
-        val offset get() = metadata["offset"]?.removePrefix("+")?.toIntOrNull()?.milliseconds
+
+        val offset
+            get() = metadata["offset"]
+                ?.removePrefix("+")
+                ?.toIntOrNull()
+                ?.milliseconds
+
         val tool get() = metadata["re"] ?: metadata["tool"]
         val version get() = metadata["ve"]
     }
 }
 
 fun List<LrcParser.Line>.toLrcFile(): LrcParser.LrcFile {
+
     val metadata = mutableMapOf<String, String>()
     val lines = mutableMapOf(0L to "")
     var errors = 0
@@ -204,8 +380,12 @@ fun List<LrcParser.Line>.toLrcFile(): LrcParser.LrcFile {
     forEach {
         when (it) {
             LrcParser.Line.Invalid -> errors++
-            is LrcParser.Line.Lyric -> lines += it.timestamp to it.line
-            is LrcParser.Line.Metadata -> metadata += it.key to it.value
+
+            is LrcParser.Line.Lyric ->
+                lines += it.timestamp to it.line
+
+            is LrcParser.Line.Metadata ->
+                metadata += it.key to it.value
         }
     }
 

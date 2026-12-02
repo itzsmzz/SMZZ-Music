@@ -1,5 +1,9 @@
 package app.vitune.android.ui.screens.player
-
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
+import app.vitune.android.utils.SynchronizedWordLyrics
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -396,6 +400,29 @@ fun Lyrics(
                 }
             }
         }
+val trackDuration = currentDurationProvider().takeIf {
+    it != C.TIME_UNSET && it > 0L
+}
+
+val wordLines = remember(text, trackDuration) {
+    LrcParser.parseWordTimings(text.orEmpty(), trackDuration)
+}
+
+val wordLineIndexes = remember(wordLines) {
+    wordLines.mapIndexed { index, line ->
+        line.timestamp to index
+    }.toMap()
+}
+
+val synchronizedWordLyrics = remember(wordLines, lyricsState) {
+    if (wordLines.isEmpty()) null
+    else SynchronizedWordLyrics(wordLines) {
+        binder?.player?.let { player ->
+            player.currentPosition + UPDATE_DELAY +
+                lyricsState.offset - (lyrics?.startTime ?: 0L)
+        } ?: 0L
+    }
+}
 
         AnimatedContent(
             targetState = showSynchronizedLyrics,
@@ -415,7 +442,10 @@ fun Lyrics(
 
                     while (true) {
                         delay(UPDATE_DELAY.milliseconds)
-                        if (!currentSynchronizedLyrics.update()) continue
+                        val lineChanged = currentSynchronizedLyrics.update()
+synchronizedWordLyrics?.update()
+
+if (!lineChanged) continue
 
                         lazyListState.animateScrollToItem(
                             index = currentSynchronizedLyrics.index + 1,
@@ -436,13 +466,23 @@ fun Lyrics(
                     item(key = "header", contentType = 0) {
                         Spacer(modifier = Modifier.height(maxHeight))
                     }
-                    itemsIndexed(
-                        items = synchronizedLyrics.sentences.values.toImmutableList()
-                    ) { index, sentence ->
-                        val color by animateColorAsState(
-                            if (index == synchronizedLyrics.index) Color.White
-                            else colorPalette.textDisabled
-                        )
+                       itemsIndexed(
+    items = synchronizedLyrics.sentences.entries.toList()
+) { index, entry ->
+
+    val sentence = entry.value
+    val wordLineIndex = wordLineIndexes[entry.key] ?: -1
+
+    val activeWordIndex =
+        if (
+            synchronizedWordLyrics?.lineIndex == wordLineIndex &&
+            wordLineIndex >= 0
+        ) synchronizedWordLyrics.wordIndex else -1
+
+    val color by animateColorAsState(
+        if (index == synchronizedLyrics.index) Color.White
+        else colorPalette.textDisabled
+    )
 
                         if (sentence.isBlank()) Image(
                             painter = painterResource(R.drawable.musical_notes),
@@ -452,10 +492,29 @@ fun Lyrics(
                                 .padding(vertical = 4.dp, horizontal = 32.dp)
                                 .size(typography.xs.fontSize.dp)
                         ) else BasicText(
-                            text = sentence,
-                            style = typography.xs.center.medium.color(color),
-                            modifier = Modifier.padding(vertical = 4.dp, horizontal = 32.dp)
-                        )
+                            text = if (wordLineIndex >= 0) {
+        buildAnnotatedString {
+            wordLines[wordLineIndex].words.forEachIndexed { wordIndex, word ->
+
+                if (wordIndex > 0) append(" ")
+
+                if (wordIndex == activeWordIndex) {
+                    withStyle(
+                        SpanStyle(fontWeight = FontWeight.Bold)
+                    ) {
+                        append(word.text)
+                    }
+                } else {
+                    append(word.text)
+                }
+            }
+        }
+    } else {
+        sentence
+    },
+    style = typography.xs.center.medium.color(color),
+    modifier = Modifier.padding(vertical = 4.dp, horizontal = 32.dp)
+)
                     }
                     item(key = "footer", contentType = 0) {
                         Spacer(modifier = Modifier.height(maxHeight))
