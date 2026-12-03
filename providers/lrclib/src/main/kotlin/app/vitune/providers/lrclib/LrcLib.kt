@@ -261,14 +261,14 @@ object LrcParser {
 
             TimedLine(
                 timestamp = line.timestamp,
-                words = line.words.mapIndexed { wordIndex, word ->
+                words = line.words.map { word ->
                     val nextWordTimestamp = line.words
-                        .drop(wordIndex + 1)
-                        .firstOrNull { it.startTime > word.startTime }
-                        ?.startTime
+                        .asSequence()
+                        .map { it.startTime }
+                        .firstOrNull { it > word.startTime }
 
                     val endTime = nextWordTimestamp
-                        ?: nextLineTimestamp
+                        ?: nextLineTimestamp?.takeIf { it > word.startTime }
                         ?: duration?.takeIf { it > word.startTime }
                         ?: (word.startTime + 1L)
 
