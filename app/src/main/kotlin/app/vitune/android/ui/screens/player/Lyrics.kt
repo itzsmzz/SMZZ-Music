@@ -510,7 +510,7 @@ if (!lineChanged) continue
             }
         }
     } else {
-        sentence
+        sentence.toString()
     },
     style = typography.xs.center.medium.color(color),
     modifier = Modifier.padding(vertical = 4.dp, horizontal = 32.dp)
