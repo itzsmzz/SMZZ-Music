@@ -502,7 +502,9 @@ if (!lineChanged) continue
                             text = if (wordLineIndex >= 0) {
         buildAnnotatedString {
             wordLines[wordLineIndex].words.forEachIndexed { wordIndex, word ->
-                if (wordIndex > 0) append(" ")
+                if (wordIndex > 0) {
+                    append(wordLines[wordLineIndex].words[wordIndex - 1].separatorAfter)
+                }
 
                 if (wordIndex == activeWordIndex) {
                     withStyle(
