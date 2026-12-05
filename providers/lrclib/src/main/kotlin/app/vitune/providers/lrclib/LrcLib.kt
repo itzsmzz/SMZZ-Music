@@ -172,7 +172,8 @@ object LrcParser {
 
     private data class ParsedWord(
         val text: String,
-        val startTime: Long
+        val startTime: Long,
+        val separatorAfter: String
     )
 
     private data class ParsedTimedLine(
@@ -251,7 +252,8 @@ object LrcParser {
                         minutes = timestamp.groupValues[1],
                         seconds = timestamp.groupValues[2],
                         millis = timestamp.groupValues[3]
-                    )
+                    ),
+                    separatorAfter = separatorAfter
                 )
             }.sortedBy { it.startTime }
 
