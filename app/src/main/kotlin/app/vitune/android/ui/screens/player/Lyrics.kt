@@ -1,8 +1,4 @@
 package app.vitune.android.ui.screens.player
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import app.vitune.android.utils.SynchronizedWordLyrics
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
@@ -26,6 +22,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -121,6 +118,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val UPDATE_DELAY = 50L
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun Lyrics(
     mediaId: String,
@@ -489,12 +487,6 @@ if (!lineChanged) continue
         else colorPalette.textDisabled,
         label = "lyrics-line-color"
     )
-    val activeWordColor by animateColorAsState(
-        if (activeWordIndex >= 0) Color.White
-        else colorPalette.textDisabled,
-        label = "lyrics-active-word-color"
-    )
-
                         if (sentence.isBlank()) Image(
                             painter = painterResource(R.drawable.musical_notes),
                             contentDescription = null,
