@@ -479,9 +479,16 @@ if (!lineChanged) continue
             wordLineIndex >= 0
         ) synchronizedWordLyrics.wordIndex else -1
 
+    val isCurrentLine = index == synchronizedLyrics.index
     val color by animateColorAsState(
-        if (index == synchronizedLyrics.index) Color.White
-        else colorPalette.textDisabled
+        if (isCurrentLine) Color.White
+        else colorPalette.textDisabled,
+        label = "lyrics-line-color"
+    )
+    val activeWordColor by animateColorAsState(
+        if (activeWordIndex >= 0) Color.White
+        else colorPalette.textDisabled,
+        label = "lyrics-active-word-color"
     )
 
                         if (sentence.isBlank()) Image(
@@ -495,17 +502,30 @@ if (!lineChanged) continue
                             text = if (wordLineIndex >= 0) {
         buildAnnotatedString {
             wordLines[wordLineIndex].words.forEachIndexed { wordIndex, word ->
-
                 if (wordIndex > 0) append(" ")
 
                 if (wordIndex == activeWordIndex) {
                     withStyle(
-                        SpanStyle(fontWeight = FontWeight.Bold)
+                        SpanStyle(
+                            color = activeWordColor,
+                            fontWeight = FontWeight.Bold
+                        )
                     ) {
                         append(word.text)
                     }
                 } else {
-                    append(word.text)
+                    withStyle(
+                        SpanStyle(
+                            color = if (isCurrentLine) {
+                                colorPalette.onOverlay.copy(alpha = 0.62f)
+                            } else {
+                                color
+                            },
+                            fontWeight = FontWeight.Normal
+                        )
+                    ) {
+                        append(word.text)
+                    }
                 }
             }
         }
