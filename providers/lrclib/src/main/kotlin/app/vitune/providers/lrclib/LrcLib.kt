@@ -15,6 +15,13 @@ import io.ktor.client.request.parameter
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -46,6 +53,126 @@ object LrcLib {
             }
 
             expectSuccess = true
+        }
+    }
+
+    private val richLyricsClient by lazy {
+        HttpClient(CIO) {
+            expectSuccess = true
+        }
+    }
+
+    private suspend fun queryEnhancedLyrics(
+        artist: String,
+        title: String,
+        duration: Duration,
+        album: String? = null
+    ): String? {
+        val response = richLyricsClient.get("https://api.liriqo-alfarrizi.my.id/v1/lyrics") {
+            parameter("title", title)
+            parameter("artist", artist)
+            parameter("duration", duration.inWholeSeconds)
+            parameter("full", "1")
+            if (album != null) parameter("album", album)
+            header("User-Agent", "SMZZ Music/1.2.7 (Android)")
+            header("X-Client-ID", "smzz-music-android-official-sm")
+        }.body<String>()
+
+        return Json.parseToJsonElement(response).jsonObject.toEnhancedLrc()
+    }
+
+    private fun JsonObject.toEnhancedLrc(): String? {
+        val tracks = (this["tracks"] as? JsonArray)
+            ?.mapNotNull { it as? JsonObject }
+            .orEmpty()
+        val primaryProvider = (this["primary"] as? JsonObject)
+            ?.get("provider")
+            ?.jsonPrimitive
+            ?.contentOrNull
+
+        fun hasNativeWordTimings(track: JsonObject): Boolean {
+            val syncLevel = track["syncLevel"]?.jsonPrimitive?.contentOrNull
+            if (syncLevel != "word" && syncLevel != "syllable") return false
+
+            val topLevelWords = track["words"] as? JsonObject
+            val timed = track["timed"] as? JsonArray ?: return false
+            return timed.any { element ->
+                val line = element as? JsonObject ?: return@any false
+                val id = line["id"]?.jsonPrimitive?.contentOrNull
+                val embeddedWords = line["words"] as? JsonArray
+                val referencedWords = id?.let { topLevelWords?.get(it) as? JsonArray }
+                (embeddedWords ?: referencedWords)?.isNotEmpty() == true
+            }
+        }
+
+        val selected = tracks
+            .sortedBy { track ->
+                if (track["provider"]?.jsonPrimitive?.contentOrNull == primaryProvider) 0 else 1
+            }
+            .firstOrNull(::hasNativeWordTimings)
+            ?: return null
+
+        val topLevelWords = selected["words"] as? JsonObject
+        val timedLines = selected["timed"] as? JsonArray ?: return null
+
+        val enhancedLines = timedLines.mapNotNull { element ->
+            val line = element as? JsonObject ?: return@mapNotNull null
+            val id = line["id"]?.jsonPrimitive?.contentOrNull
+            val words = (line["words"] as? JsonArray)
+                ?: id?.let { topLevelWords?.get(it) as? JsonArray }
+                ?: return@mapNotNull null
+
+            val timedWords = words.mapNotNull { wordElement ->
+                val word = wordElement as? JsonObject ?: return@mapNotNull null
+                val value = word["text"]?.jsonPrimitive?.contentOrNull
+                    ?: return@mapNotNull null
+                val start = word["start"]?.jsonPrimitive?.let {
+                    it.longOrNull ?: it.doubleOrNull?.toLong()
+                } ?: return@mapNotNull null
+
+                if (value.isEmpty()) null else start to value
+            }.sortedBy { it.first }
+
+            if (timedWords.isEmpty()) return@mapNotNull null
+
+            val lineStart = line["start"]?.jsonPrimitive?.let {
+                it.longOrNull ?: it.doubleOrNull?.toLong()
+            } ?: timedWords.first().first
+
+            lineStart to timedWords
+        }.sortedBy { it.first }
+
+        if (enhancedLines.isEmpty()) return null
+
+        val provider = selected["upstreamProvider"]?.jsonPrimitive?.contentOrNull
+            ?: selected["provider"]?.jsonPrimitive?.contentOrNull
+            ?: "LiriQo"
+
+        fun timestamp(value: Long): String {
+            val safe = value.coerceAtLeast(0L)
+            val minutes = safe / 60_000L
+            val seconds = (safe % 60_000L) / 1_000L
+            val millis = safe % 1_000L
+            return "$minutes:${seconds.toString().padStart(2, '0')}.${millis.toString().padStart(3, '0')}"
+        }
+
+        return buildString {
+            append("[re:LiriQo - ")
+            append(provider)
+            appendLine("]")
+            appendLine("[by:SMZZ Music]")
+            enhancedLines.forEach { (lineStart, words) ->
+                append('[')
+                append(timestamp(lineStart))
+                append(']')
+                words.forEach { (wordStart, wordText) ->
+                    append('<')
+                    append(timestamp(wordStart))
+                    append('>')
+                    append(wordText)
+                }
+                appendLine()
+            }
         }
     }
 
@@ -100,23 +227,49 @@ object LrcLib {
         duration: Duration,
         album: String? = null,
         synced: Boolean = true
-    ) = lyrics(
-        artist = artist,
-        title = title,
-        album = album,
-        synced = synced
-    )?.mapCatching { tracks ->
-        tracks.bestMatchingFor(title, duration)
-            ?.let {
-                if (synced) it.syncedLyrics
-                else it.plainLyrics
+    ): Result<Lyrics?>? {
+        if (synced) {
+            val enhanced = try {
+                queryEnhancedLyrics(
+                    artist = artist,
+                    title = title,
+                    duration = duration,
+                    album = album
+                )
+            } catch (exception: CancellationException) {
+                throw exception
+            } catch (_: Exception) {
+                null
             }
-            ?.let {
-                Lyrics(
-                    text = it,
-                    synced = synced
+
+            if (!enhanced.isNullOrBlank()) {
+                return Result.success(
+                    Lyrics(
+                        text = enhanced,
+                        synced = true
+                    )
                 )
             }
+        }
+
+        return lyrics(
+            artist = artist,
+            title = title,
+            album = album,
+            synced = synced
+        )?.mapCatching { tracks ->
+            tracks.bestMatchingFor(title, duration)
+                ?.let {
+                    if (synced) it.syncedLyrics
+                    else it.plainLyrics
+                }
+                ?.let {
+                    Lyrics(
+                        text = it,
+                        synced = synced
+                    )
+                }
+        }
     }
 
     data class Lyrics(
