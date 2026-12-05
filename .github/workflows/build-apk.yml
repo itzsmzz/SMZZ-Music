@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - test/smzz-atmosphere
 
 permissions:
   contents: read
