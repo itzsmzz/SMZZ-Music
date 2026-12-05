@@ -156,10 +156,11 @@ fun Lyrics(
     var lyrics by remember { mutableStateOf<Lyrics?>(null) }
 
     val showSynchronizedLyrics = remember(shouldShowSynchronizedLyrics, lyrics?.synced) {
-        val hasRenderableSyncedLines = lyrics?.synced
-            ?.takeIf { it.isNotBlank() }
-            ?.let { LrcParser.parse(it)?.toLrcFile()?.lines?.values?.any(String::isNotBlank) }
-            == true
+        val hasRenderableSyncedLines = (
+            lyrics?.synced
+                ?.takeIf { it.isNotBlank() }
+                ?.let { lrc -> LrcParser.parse(lrc)?.toLrcFile()?.lines?.values?.any { line -> line.isNotBlank() } }
+            ) == true
 
         shouldShowSynchronizedLyrics && hasRenderableSyncedLines
     }
