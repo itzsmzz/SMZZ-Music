@@ -161,7 +161,8 @@ object LrcParser {
     data class TimedWord(
         val text: String,
         val startTime: Long,
-        val endTime: Long
+        val endTime: Long,
+        val separatorAfter: String = " "
     )
 
     data class TimedLine(
@@ -190,8 +191,14 @@ object LrcParser {
     }
 
     /**
-     * Parses enhanced LRC word timestamps.
-     * Ordinary LRC lines are ignored.
+     * Parses enhanced LRC timestamped segments.
+     *
+     * A segment can be a complete word or a syllable fragment, depending
+     * on how frequently the source places inline timestamps. Whitespace
+     * after each segment is retained so syllables are not separated by
+     * artificial spaces when rendered.
+     *
+     * Ordinary line-only LRC entries are ignored.
      */
     fun parseWordTimings(
         raw: String,
@@ -230,14 +237,16 @@ object LrcParser {
                 val end = matches.getOrNull(index + 1)?.range?.first
                     ?: content.length
 
-                val wordText = content.substring(start, end).trim()
+                val rawSegment = content.substring(start, end)
+                val segmentText = rawSegment.trim()
+                val separatorAfter = rawSegment.takeLastWhile { it.isWhitespace() }
 
-                if (wordText.isBlank()) {
+                if (segmentText.isBlank()) {
                     return@mapIndexedNotNull null
                 }
 
                 ParsedWord(
-                    text = wordText,
+                    text = segmentText,
                     startTime = timestampToMillis(
                         minutes = timestamp.groupValues[1],
                         seconds = timestamp.groupValues[2],
@@ -278,7 +287,8 @@ object LrcParser {
                         endTime = maxOf(
                             endTime,
                             word.startTime + 1L
-                        )
+                        ),
+                        separatorAfter = word.separatorAfter
                     )
                 }
             )
