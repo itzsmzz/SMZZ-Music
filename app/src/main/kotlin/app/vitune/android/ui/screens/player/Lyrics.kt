@@ -155,8 +155,13 @@ fun Lyrics(
 
     var lyrics by remember { mutableStateOf<Lyrics?>(null) }
 
-    val showSynchronizedLyrics = remember(shouldShowSynchronizedLyrics, lyrics) {
-        shouldShowSynchronizedLyrics && lyrics?.synced?.isBlank() != true
+    val showSynchronizedLyrics = remember(shouldShowSynchronizedLyrics, lyrics?.synced) {
+        val hasRenderableSyncedLines = lyrics?.synced
+            ?.takeIf { it.isNotBlank() }
+            ?.let { LrcParser.parse(it)?.toLrcFile()?.lines?.values?.any(String::isNotBlank) }
+            == true
+
+        shouldShowSynchronizedLyrics && hasRenderableSyncedLines
     }
 
     var editing by remember(mediaId, shouldShowSynchronizedLyrics) { mutableStateOf(false) }
@@ -390,7 +395,7 @@ fun Lyrics(
         }
 
         val synchronizedLyrics = remember(lyricsState) {
-            invalidLrc = lyricsState.sentences == null
+            invalidLrc = showSynchronizedLyrics && lyricsState.sentences == null
             lyricsState.sentences?.let {
                 SynchronizedLyrics(it.toImmutableMap()) {
                     binder?.player?.let { player ->
