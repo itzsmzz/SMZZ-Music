@@ -231,31 +231,63 @@ object LrcParser {
             val content = match.groupValues[4]
             val matches = wordTimestampRegex.findAll(content).toList()
 
-            if (matches.isEmpty()) return@mapNotNull null
+            val words = if (matches.isEmpty()) {
+                // Standard LRC only timestamps the complete line. Create
+                // approximate word timings across this line's available
+                // duration so the word-by-word UI still works.
+                val segments = Regex("\\S+\\s*").findAll(content).toList()
+                if (segments.isEmpty()) return@mapNotNull null
 
-            val words = matches.mapIndexedNotNull { index, timestamp ->
-                val start = timestamp.range.last + 1
-                val end = matches.getOrNull(index + 1)?.range?.first
-                    ?: content.length
-
-                val rawSegment = content.substring(start, end)
-                val segmentText = rawSegment.trim()
-                val separatorAfter = rawSegment.takeLastWhile { it.isWhitespace() }
-
-                if (segmentText.isBlank()) {
-                    return@mapIndexedNotNull null
+                val nextLineTimestamp = lineTimestamps.firstOrNull {
+                    it > lineTimestamp
                 }
+                val lineEnd = nextLineTimestamp
+                    ?: duration?.takeIf { it > lineTimestamp }
+                    ?: (lineTimestamp + 4_000L)
+                val lineDuration = (lineEnd - lineTimestamp).coerceAtLeast(segments.size.toLong())
+                val totalWeight = segments.sumOf {
+                    it.value.trimEnd().length.coerceAtLeast(1)
+                }.toLong()
+                var elapsedWeight = 0L
 
-                ParsedWord(
-                    text = segmentText,
-                    startTime = timestampToMillis(
-                        minutes = timestamp.groupValues[1],
-                        seconds = timestamp.groupValues[2],
-                        millis = timestamp.groupValues[3]
-                    ),
-                    separatorAfter = separatorAfter
-                )
-            }.sortedBy { it.startTime }
+                segments.map { segment ->
+                    val segmentText = segment.value.trim()
+                    val separatorAfter = segment.value.takeLastWhile { it.isWhitespace() }
+                    val startTime = lineTimestamp +
+                        (lineDuration * elapsedWeight / totalWeight)
+                    elapsedWeight += segmentText.length.coerceAtLeast(1)
+
+                    ParsedWord(
+                        text = segmentText,
+                        startTime = startTime,
+                        separatorAfter = separatorAfter
+                    )
+                }
+            } else {
+                matches.mapIndexedNotNull { index, timestamp ->
+                    val start = timestamp.range.last + 1
+                    val end = matches.getOrNull(index + 1)?.range?.first
+                        ?: content.length
+
+                    val rawSegment = content.substring(start, end)
+                    val segmentText = rawSegment.trim()
+                    val separatorAfter = rawSegment.takeLastWhile { it.isWhitespace() }
+
+                    if (segmentText.isBlank()) {
+                        return@mapIndexedNotNull null
+                    }
+
+                    ParsedWord(
+                        text = segmentText,
+                        startTime = timestampToMillis(
+                            minutes = timestamp.groupValues[1],
+                            seconds = timestamp.groupValues[2],
+                            millis = timestamp.groupValues[3]
+                        ),
+                        separatorAfter = separatorAfter
+                    )
+                }.sortedBy { it.startTime }
+            }
 
             if (words.isEmpty()) return@mapNotNull null
 
