@@ -11,6 +11,8 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -24,6 +26,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
@@ -498,45 +502,48 @@ if (!lineChanged) continue
                             modifier = Modifier
                                 .padding(vertical = 4.dp, horizontal = 32.dp)
                                 .size(typography.xs.fontSize.dp)
-                        ) else BasicText(
-                            text = if (wordLineIndex >= 0) {
-        buildAnnotatedString {
-            wordLines[wordLineIndex].words.forEachIndexed { wordIndex, word ->
-                if (wordIndex > 0) {
-                    append(wordLines[wordLineIndex].words[wordIndex - 1].separatorAfter)
-                }
+                        ) else if (wordLineIndex >= 0) FlowRow(
+                            horizontalArrangement = Arrangement.Center,
+                            verticalArrangement = Arrangement.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 4.dp, horizontal = 32.dp)
+                        ) {
+                            wordLines[wordLineIndex].words.forEachIndexed { wordIndex, word ->
+                                val isActiveWord = wordIndex == activeWordIndex
+                                val segmentColor by animateColorAsState(
+                                    targetValue = if (isActiveWord) Color.White
+                                    else if (isCurrentLine) {
+                                        colorPalette.onOverlay.copy(alpha = 0.62f)
+                                    } else {
+                                        colorPalette.textDisabled
+                                    },
+                                    animationSpec = tween(durationMillis = 180),
+                                    label = "lyrics-segment-color"
+                                )
+                                val segmentScale by animateFloatAsState(
+                                    targetValue = if (isActiveWord) 1.035f else 1f,
+                                    animationSpec = tween(durationMillis = 180),
+                                    label = "lyrics-segment-scale"
+                                )
 
-                if (wordIndex == activeWordIndex) {
-                    withStyle(
-                        SpanStyle(
-                            color = activeWordColor,
-                            fontWeight = FontWeight.Bold
+                                BasicText(
+                                    text = word.text + word.separatorAfter,
+                                    style = typography.xs.center.medium.color(segmentColor),
+                                    modifier = Modifier.graphicsLayer {
+                                        scaleX = segmentScale
+                                        scaleY = segmentScale
+                                    }
+                                )
+                            }
+                        } else BasicText(
+                            text = sentence.toString(),
+                            style = typography.xs.center.medium.color(color),
+                            modifier = Modifier.padding(
+                                vertical = 4.dp,
+                                horizontal = 32.dp
+                            )
                         )
-                    ) {
-                        append(word.text)
-                    }
-                } else {
-                    withStyle(
-                        SpanStyle(
-                            color = if (isCurrentLine) {
-                                colorPalette.onOverlay.copy(alpha = 0.62f)
-                            } else {
-                                color
-                            },
-                            fontWeight = FontWeight.Normal
-                        )
-                    ) {
-                        append(word.text)
-                    }
-                }
-            }
-        }
-    } else {
-        buildAnnotatedString { append(sentence.toString()) }
-    },
-    style = typography.xs.center.medium.color(color),
-    modifier = Modifier.padding(vertical = 4.dp, horizontal = 32.dp)
-)
                     }
                     item(key = "footer", contentType = 0) {
                         Spacer(modifier = Modifier.height(maxHeight))
