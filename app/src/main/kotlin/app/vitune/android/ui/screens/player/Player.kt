@@ -3,6 +3,7 @@ package app.vitune.android.ui.screens.player
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -10,6 +11,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -44,6 +46,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -105,6 +108,49 @@ import app.vitune.providers.innertube.models.NavigationEndpoint
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlin.math.absoluteValue
+
+
+@Composable
+private fun AnimatedTransportButton(
+    icon: Int,
+    color: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.78f else 1f,
+        label = "transportButtonScale"
+    )
+    val rotation by animateFloatAsState(
+        targetValue = if (pressed) -8f else 0f,
+        label = "transportButtonRotation"
+    )
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+                rotationZ = rotation
+            }
+            .clip(CircleShape)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = ripple(bounded = false),
+                onClick = onClick
+            )
+    ) {
+        Image(
+            painter = painterResource(icon),
+            contentDescription = null,
+            colorFilter = ColorFilter.tint(color),
+            modifier = Modifier.fillMaxSize().padding(2.dp)
+        )
+    }
+}
 
 @Composable
 fun Player(
@@ -297,7 +343,7 @@ fun Player(
                     modifier = Modifier.height(Dimensions.items.collapsedPlayerHeight)
                 ) {
                     AnimatedVisibility(visible = isShowingPrevButtonCollapsed) {
-                        IconButton(
+                        AnimatedTransportButton(
                             icon = R.drawable.play_skip_back,
                             color = colorPalette.text,
                             onClick = { binder?.player?.forceSeekToPrevious() },
@@ -331,7 +377,7 @@ fun Player(
                         )
                     }
 
-                    IconButton(
+                    AnimatedTransportButton(
                         icon = R.drawable.play_skip_forward,
                         color = colorPalette.text,
                         onClick = { binder?.player?.forceSeekToNext() },
