@@ -46,6 +46,7 @@ object PlayerPreferences : GlobalPreferencesHolder() {
     var atmosphereIntensity by float(0.72f)
     var atmosphereMotionSpeed by float(1f)
     var atmosphereBatterySaver by boolean(false)
+    var atmospherePreviewUsesCurrentArtwork by boolean(true)
 
     enum class AtmospherePreset {
         Cinematic, Liquid, Reactive, Balanced
