@@ -58,6 +58,9 @@ class SynchronizedWordLyrics(
     var wordProgress by mutableFloatStateOf(0f)
         private set
 
+    var completedWordIndex by mutableIntStateOf(-1)
+        private set
+
     fun update(): Boolean {
         val position = positionProvider()
 
@@ -75,11 +78,13 @@ class SynchronizedWordLyrics(
                 (word.endTime - word.startTime).coerceAtLeast(1L))
                 .coerceIn(0f, 1f)
         } ?: 0f
+        val newCompletedWordIndex = currentWords.indexOfLast { position >= it.endTime }
 
         val changed = newLineIndex != lineIndex || newWordIndex != wordIndex
         lineIndex = newLineIndex
         wordIndex = newWordIndex
         wordProgress = newWordProgress
+        completedWordIndex = newCompletedWordIndex
 
         return changed
     }
