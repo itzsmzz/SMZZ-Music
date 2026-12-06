@@ -479,10 +479,12 @@ fun Player(
                     )
                 )
         ) {
-            DynamicAtmosphere(
-                artworkUri = metadata?.artworkUri,
-                modifier = Modifier.fillMaxSize()
-            )
+            if (dynamicAtmosphereEnabled) {
+                DynamicAtmosphere(
+                    artworkUri = metadata?.artworkUri,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
 
             if (isLandscape) Row(
             verticalAlignment = Alignment.CenterVertically,
