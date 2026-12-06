@@ -139,6 +139,8 @@
     <string name="playback_speed">Speed</string>
     <string name="playback_pitch">Pitch</string>
     <string name="playback_settings">Speed &amp; pitch</string>
+    <string name="playback_speed_description">Adjust how quickly the current song plays</string>
+    <string name="playback_pitch_description">Adjust the pitch without changing the selected playback speed</string>
     <string name="minimum_speed_value">Why would you do this?!</string>
     <string name="volume_boost">Volume boost</string>
     <string name="queue_loop">Queue loop</string>
