@@ -21,6 +21,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.graphics.Color
 import app.vitune.android.Database
 import app.vitune.android.LocalPlayerServiceBinder
 import app.vitune.android.preferences.PlayerPreferences
@@ -40,10 +42,13 @@ import coil3.compose.AsyncImage
 fun LyricsDialog(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
-) = Dialog(onDismissRequest = onDismiss) {
+) = Dialog(
+    onDismissRequest = onDismiss,
+    properties = DialogProperties(usePlatformDefaultWidth = false)
+) {
     val currentOnDismiss by rememberUpdatedState(onDismiss)
 
-    FullScreenState(shown = PlayerPreferences.lyricsShowSystemBars)
+    FullScreenState(shown = false)
 
     val [colorPalette, _, _, thumbnailShape] = LocalAppearance.current
 
@@ -85,11 +90,8 @@ fun LyricsDialog(
     ) { currentWindow ->
         BoxWithConstraints(
             modifier = modifier
-                .padding(all = 36.dp)
-                .padding(vertical = 32.dp)
-                .clip(thumbnailShape)
                 .fillMaxSize()
-                .background(colorPalette.background1)
+                .background(Color.Black)
                 .pinchToToggle(
                     direction = PinchDirection.In,
                     threshold = 0.9f,
@@ -112,7 +114,13 @@ fun LyricsDialog(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(colorPalette.background0)
-                    .blur(radius = 8.dp)
+                    .blur(radius = 28.dp)
+            )
+
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.48f))
             )
 
             Lyrics(
@@ -123,9 +131,10 @@ fun LyricsDialog(
                 durationProvider = player::getDuration,
                 ensureSongInserted = { Database.insert(currentWindow.mediaItem) },
                 onMenuLaunch = onDismiss,
-                modifier = Modifier.height(maxHeight),
+                modifier = Modifier.fillMaxSize(),
                 shouldKeepScreenAwake = false, // otherwise the keepScreenOn flag resets after dialog closes
-                shouldUpdateLyrics = false
+                shouldUpdateLyrics = false,
+                showControls = false
             )
         }
     }
