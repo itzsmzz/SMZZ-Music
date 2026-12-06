@@ -53,6 +53,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -514,16 +515,26 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
             wordLines[wordLineIndex].words.forEachIndexed { wordIndex, word ->
                 if (wordIndex > 0) append(" ")
 
-                if (wordIndex == activeWordIndex) {
-                    withStyle(
-                        SpanStyle(
-                            fontWeight = FontWeight.Bold,
-                            color = Color.White
+                val fillProgress = when {
+                    wordIndex < activeWordIndex -> 1f
+                    wordIndex == activeWordIndex -> synchronizedWordLyrics?.wordProgress ?: 0f
+                    else -> 0f
+                }.coerceIn(0f, 1f)
+                val split = fillProgress.coerceIn(0.001f, 0.999f)
+
+                withStyle(
+                    SpanStyle(
+                        fontWeight = if (fillProgress > 0f) FontWeight.Bold else FontWeight.Medium,
+                        brush = Brush.horizontalGradient(
+                            colorStops = arrayOf(
+                                0f to Color.White,
+                                split to Color.White,
+                                (split + 0.001f).coerceAtMost(1f) to colorPalette.textDisabled,
+                                1f to colorPalette.textDisabled
+                            )
                         )
-                    ) {
-                        append(word.text)
-                    }
-                } else {
+                    )
+                ) {
                     append(word.text)
                 }
             }
