@@ -77,6 +77,7 @@ fun OtherSettings() {
 
     val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
+    var showAdvancedAtmosphere by rememberSaveable { mutableStateOf(false) }
 
     var isAndroidAutoEnabled by remember {
         val component = ComponentName(context, PlayerMediaBrowserService::class.java)
@@ -111,7 +112,9 @@ fun OtherSettings() {
         Database.queriesCount().distinctUntilChanged()
     }.collectAsState(initial = 0)
 
-    SettingsCategoryScreen(
+    if (showAdvancedAtmosphere) {
+        AtmosphereAdvancedSettings(onBack = { showAdvancedAtmosphere = false })
+    } else SettingsCategoryScreen(
         title = stringResource(R.string.other),
         scrollState = scrollState
     ) {
@@ -227,6 +230,12 @@ fun OtherSettings() {
                     }
                 }
             }
+
+            SettingsEntry(
+                title = stringResource(R.string.atmosphere_advanced_settings),
+                text = stringResource(R.string.atmosphere_advanced_description),
+                onClick = { showAdvancedAtmosphere = true }
+            )
         }
         SettingsGroup(title = stringResource(R.string.lyrics_settings)) {
             SwitchSettingsEntry(
@@ -495,5 +504,6 @@ fun OtherSettings() {
                     .padding(horizontal = 16.dp)
             )
         }
+    }
     }
 }
