@@ -407,5 +407,8 @@
     <string name="atmosphere_battery_saver">Battery-friendly mode</string>
     <string name="atmosphere_battery_saver_description">Reduce motion and visual layers to save resources</string>
     <string name="atmosphere_live_preview">Live preview</string>
+    <string name="atmosphere_preview_source">Preview artwork source</string>
+    <string name="atmosphere_preview_current">Currently playing song</string>
+    <string name="atmosphere_preview_demo">Demo artwork</string>
 
 </resources>
