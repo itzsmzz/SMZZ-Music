@@ -78,6 +78,7 @@ fun OtherSettings() {
     val scrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
     var showAdvancedAtmosphere by rememberSaveable { mutableStateOf(false) }
+    var showLyricsStudio by rememberSaveable { mutableStateOf(false) }
 
     var isAndroidAutoEnabled by remember {
         val component = ComponentName(context, PlayerMediaBrowserService::class.java)
@@ -114,6 +115,8 @@ fun OtherSettings() {
 
     if (showAdvancedAtmosphere) {
         AtmosphereAdvancedSettings(onBack = { showAdvancedAtmosphere = false })
+    } else if (showLyricsStudio) {
+        LyricsStudioSettings(onBack = { showLyricsStudio = false })
     } else SettingsCategoryScreen(
         title = stringResource(R.string.other),
         scrollState = scrollState
@@ -243,6 +246,11 @@ fun OtherSettings() {
                 text = stringResource(R.string.word_by_word_lyrics_description),
                 isChecked = PlayerPreferences.wordByWordLyricsEnabled,
                 onCheckedChange = { PlayerPreferences.wordByWordLyricsEnabled = it }
+            )
+            SettingsEntry(
+                title = stringResource(R.string.lyrics_studio),
+                text = stringResource(R.string.lyrics_studio_description),
+                onClick = { showLyricsStudio = true }
             )
         }
         SettingsGroup(title = stringResource(R.string.android_auto)) {
