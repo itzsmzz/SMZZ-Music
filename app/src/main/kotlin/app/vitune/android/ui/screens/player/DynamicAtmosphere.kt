@@ -1,5 +1,6 @@
 package app.vitune.android.ui.screens.player
 
+import android.graphics.Color as AndroidColor
 import android.net.Uri
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -19,6 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.palette.graphics.Palette
 import coil3.imageLoader
@@ -31,6 +35,9 @@ import app.vitune.android.utils.thumbnail
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 private val defaultAtmosphereColors = listOf(
     Color(0xFF593D70),
@@ -46,14 +53,12 @@ internal fun DynamicAtmosphere(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val preset = if (PlayerPreferences.atmosphereAutomaticMode) PlayerPreferences.AtmospherePreset.Balanced else PlayerPreferences.atmospherePreset
     val intensity = PlayerPreferences.atmosphereIntensity.coerceIn(0.15f, 1f)
     val batterySaver = PlayerPreferences.atmosphereBatterySaver
-    val motionSpeed = if (batterySaver) 0.35f else PlayerPreferences.atmosphereMotionSpeed.coerceIn(0.4f, 1.8f)
+    val motionSpeed = (if (batterySaver) 0.35f else PlayerPreferences.atmosphereMotionSpeed)
+        .coerceIn(0.4f, 1.8f)
 
-    var extractedColors by remember {
-        mutableStateOf(defaultAtmosphereColors)
-    }
+    var extractedColors by remember { mutableStateOf(defaultAtmosphereColors) }
 
     LaunchedEffect(artworkUri) {
         if (artworkUri == null) {
@@ -63,314 +68,144 @@ internal fun DynamicAtmosphere(
 
         val colors = try {
             withContext(Dispatchers.IO) {
-                val request = ImageRequest.Builder(
-                    context.applicationContext
-                )
+                val request = ImageRequest.Builder(context.applicationContext)
                     .data(artworkUri.thumbnail(512))
                     .allowHardware(false)
                     .build()
+                val result = context.applicationContext.imageLoader.execute(request)
+                if (result !is SuccessResult) return@withContext emptyList()
 
-                val result = context.applicationContext
-                    .imageLoader.execute(request)
-
-                if (result !is SuccessResult) {
-                    return@withContext emptyList()
-                }
-
-                val bitmap = result.image.run {
-                    toBitmap(width, height)
-                }
-
-                val palette = Palette.from(bitmap)
-                    .maximumColorCount(12)
-                    .generate()
-
+                val bitmap = result.image.toBitmap(result.image.width, result.image.height)
+                val palette = Palette.from(bitmap).maximumColorCount(12).generate()
                 listOfNotNull(
                     palette.darkVibrantSwatch,
                     palette.vibrantSwatch,
                     palette.darkMutedSwatch,
                     palette.mutedSwatch,
                     palette.lightVibrantSwatch
-                )
-                    .distinctBy { it.rgb }
-                    .take(5)
-                    .map { Color(it.rgb) }
+                ).distinctBy { it.rgb }.take(5).map { Color(it.rgb) }
             }
         } catch (exception: CancellationException) {
             throw exception
         } catch (_: Exception) {
             emptyList()
         }
+        extractedColors = colors.ifEmpty { defaultAtmosphereColors }
+    }
 
-        extractedColors = colors.ifEmpty {
-            defaultAtmosphereColors
+    val color1 by animateColorAsState(extractedColors.getOrElse(0) { defaultAtmosphereColors[0] }, tween(1400), label = "AtmosphereColor1")
+    val color2 by animateColorAsState(extractedColors.getOrElse(1) { defaultAtmosphereColors[1] }, tween(1700), label = "AtmosphereColor2")
+    val color3 by animateColorAsState(extractedColors.getOrElse(2) { defaultAtmosphereColors[2] }, tween(2000), label = "AtmosphereColor3")
+    val color4 by animateColorAsState(extractedColors.getOrElse(3) { defaultAtmosphereColors[3] }, tween(1900), label = "AtmosphereColor4")
+    val color5 by animateColorAsState(extractedColors.getOrElse(4) { defaultAtmosphereColors[4] }, tween(2200), label = "AtmosphereColor5")
+
+    // Automatic mode selects a visual treatment from the artwork's dominant hue.
+    val activePreset = remember(extractedColors, PlayerPreferences.atmosphereAutomaticMode, PlayerPreferences.atmospherePreset) {
+        if (!PlayerPreferences.atmosphereAutomaticMode) {
+            PlayerPreferences.atmospherePreset
+        } else {
+            val hsv = FloatArray(3)
+            AndroidColor.colorToHSV(extractedColors.firstOrNull()?.toArgb() ?: AndroidColor.GRAY, hsv)
+            when (hsv[0]) {
+                in 35f..95f -> PlayerPreferences.AtmospherePreset.Liquid
+                in 160f..265f -> PlayerPreferences.AtmospherePreset.Reactive
+                in 265f..330f -> PlayerPreferences.AtmospherePreset.Cinematic
+                else -> PlayerPreferences.AtmospherePreset.Balanced
+            }
         }
     }
 
-    val color1 by animateColorAsState(
-        extractedColors.getOrElse(0) {
-            defaultAtmosphereColors[0]
-        },
-        animationSpec = tween(1400),
-        label = "AtmosphereColor1"
+    val transition = rememberInfiniteTransition(label = "Atmosphere2")
+    val driftA by transition.animateFloat(
+        0f, 1f,
+        infiniteRepeatable(tween((9000 / motionSpeed).toInt(), easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "driftA"
     )
-
-    val color2 by animateColorAsState(
-        extractedColors.getOrElse(1) {
-            defaultAtmosphereColors[1]
-        },
-        animationSpec = tween(1700),
-        label = "AtmosphereColor2"
+    val driftB by transition.animateFloat(
+        1f, 0f,
+        infiniteRepeatable(tween((12000 / motionSpeed).toInt(), easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "driftB"
     )
-
-    val color3 by animateColorAsState(
-        extractedColors.getOrElse(2) {
-            defaultAtmosphereColors[2]
-        },
-        animationSpec = tween(2000),
-        label = "AtmosphereColor3"
+    val phase by transition.animateFloat(
+        0f, (2f * PI).toFloat(),
+        infiniteRepeatable(tween((4200 / motionSpeed).toInt(), easing = FastOutSlowInEasing), RepeatMode.Restart),
+        label = "pulsePhase"
     )
-
-    val color4 by animateColorAsState(
-        extractedColors.getOrElse(3) {
-            defaultAtmosphereColors[3]
-        },
-        animationSpec = tween(1900),
-        label = "AtmosphereColor4"
-    )
-
-    val color5 by animateColorAsState(
-        extractedColors.getOrElse(4) {
-            defaultAtmosphereColors[4]
-        },
-        animationSpec = tween(2200),
-        label = "AtmosphereColor5"
-    )
-
-    val transition = rememberInfiniteTransition(
-        label = "LiquidGlass"
-    )
-
-    val movement1 by transition.animateFloat(
-        initialValue = 0.12f,
-        targetValue = 0.82f,
-        animationSpec = infiniteRepeatable(
-            tween((9000 / motionSpeed).toInt(), easing = FastOutSlowInEasing),
-            RepeatMode.Reverse
-        ),
-        label = "AtmosphereMovement1"
-    )
-
-    val movement2 by transition.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 0.18f,
-        animationSpec = infiniteRepeatable(
-            tween((11000 / motionSpeed).toInt(), easing = FastOutSlowInEasing),
-            RepeatMode.Reverse
-        ),
-        label = "AtmosphereMovement2"
-    )
-
-    val movement3 by transition.animateFloat(
-        initialValue = 0.12f,
-        targetValue = 0.82f,
-        animationSpec = infiniteRepeatable(
-            animation = tween((13000 / motionSpeed).toInt(), easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "AtmosphereMovement3"
-    )
-
-    val movement4 by transition.animateFloat(
-        initialValue = 0.85f,
-        targetValue = 0.18f,
-        animationSpec = infiniteRepeatable(
-            animation = tween((15000 / motionSpeed).toInt(), easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "AtmosphereMovement4"
-    )
-
     val reflection by transition.animateFloat(
-        initialValue = -0.4f,
-        targetValue = 1.4f,
-        animationSpec = infiniteRepeatable(
-            tween((if (batterySaver) 18000 else 7000).div(motionSpeed).toInt(), easing = FastOutSlowInEasing),
-            RepeatMode.Restart
-        ),
-        label = "GlassReflection"
+        -0.5f, 1.5f,
+        infiniteRepeatable(tween((if (batterySaver) 18000 else 7500).div(motionSpeed).toInt()), RepeatMode.Restart),
+        label = "reflection"
     )
 
     Canvas(modifier = modifier) {
-        val presetBoost = when (preset) {
-            PlayerPreferences.AtmospherePreset.Cinematic -> 1.12f
-            PlayerPreferences.AtmospherePreset.Liquid -> 1.0f
-            PlayerPreferences.AtmospherePreset.Reactive -> 1.18f
-            PlayerPreferences.AtmospherePreset.Balanced -> 0.78f
-        }
-        val alphaScale = intensity * presetBoost * if (batterySaver) 0.62f else 1f
-        val radius = size.maxDimension * 0.72f
+        val w = size.width
+        val h = size.height
+        val max = size.maxDimension
+        val alpha = intensity * if (batterySaver) 0.62f else 1f
+        val pulse = (0.5f + 0.5f * sin(phase)).toFloat()
 
-        drawRect(
-            brush = Brush.linearGradient(
-                colors = listOf(
-                    color1.copy(alpha = 0.18f * alphaScale),
-                    color2.copy(alpha = 0.14f * alphaScale),
-                    color3.copy(alpha = 0.18f * alphaScale)
-                ),
-                start = Offset.Zero,
-                end = Offset(size.width, size.height)
-            )
-        )
+        when (activePreset) {
+            PlayerPreferences.AtmospherePreset.Cinematic -> {
+                // Deep, directional lighting with a moving cinematic key light.
+                drawRect(Brush.verticalGradient(listOf(color2.copy(alpha = 0.32f * alpha), Color.Black.copy(alpha = 0.12f), color1.copy(alpha = 0.2f * alpha))))
+                val center = Offset(w * (0.22f + driftA * 0.56f), h * 0.34f)
+                drawCircle(Brush.radialGradient(listOf(color1.copy(alpha = 0.72f * alpha), color3.copy(alpha = 0.2f * alpha), Color.Transparent), center, max * 0.78f), max * 0.78f, center)
+                drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.10f * alpha), Color.Transparent), Offset(w * 0.5f, h * 0.18f), max * 0.42f), max * 0.42f, Offset(w * 0.5f, h * 0.18f))
+                for (i in 0..4) {
+                    val y = h * (0.58f + i * 0.075f)
+                    drawLine(color2.copy(alpha = (0.075f - i * 0.009f) * alpha), Offset(0f, y), Offset(w, y), strokeWidth = 1.2f)
+                }
+                drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.09f * alpha), Color.Transparent), Offset(w * reflection, 0f), Offset(w * (reflection + 0.34f), h)))
+            }
 
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    color1.copy(alpha = 0.48f * alphaScale),
-                    Color.Transparent
-                ),
-                center = Offset(
-                    size.width * movement1,
-                    size.height * 0.25f
-                ),
-                radius = radius
-            ),
-            radius = radius,
-            center = Offset(
-                size.width * movement1,
-                size.height * 0.25f
-            )
-        )
-
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    color2.copy(alpha = 0.42f * alphaScale),
-                    Color.Transparent
-                ),
-                center = Offset(
-                    size.width * movement2,
-                    size.height * 0.78f
-                ),
-                radius = radius
-            ),
-            radius = radius,
-            center = Offset(
-                size.width * movement2,
-                size.height * 0.78f
-            )
-        )
-
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    color3.copy(alpha = 0.34f * alphaScale),
-                    Color.Transparent
-                ),
-                center = Offset(
-                    size.width * 0.5f,
-                    size.height * 0.5f
-                ),
-                radius = radius * 0.8f
-            ),
-            radius = radius * 0.8f,
-            center = Offset(
-                size.width * 0.5f,
-                size.height * 0.5f
-            )
-        )
-
-        // Fourth organic ambient light field
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    color4.copy(alpha = 0.27f * alphaScale),
-                    Color.Transparent
-                ),
-                center = Offset(
-                    size.width * (0.18f + movement3 * 0.5f),
-                    size.height * 0.55f
-                ),
-                radius = radius * 0.68f
-            ),
-            radius = radius * 0.68f,
-            center = Offset(
-                size.width * (0.18f + movement3 * 0.5f),
-                size.height * 0.55f
-            )
-        )
-
-        // Fifth organic ambient light field
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    color5.copy(alpha = 0.23f * alphaScale),
-                    Color.Transparent
-                ),
-                center = Offset(
-                    size.width * (0.82f - movement4 * 0.25f),
-                    size.height * 0.45f
-                ),
-                radius = radius * 0.58f
-            ),
-            radius = radius * 0.58f,
-            center = Offset(
-                size.width * (0.82f - movement4 * 0.25f),
-                size.height * 0.45f
-            )
-        )
-
-        // Soft glass reflection sweep
-        drawRect(
-            brush = Brush.linearGradient(
-                colors = listOf(
-                    Color.Transparent,
-                    Color.White.copy(alpha = (if (preset == PlayerPreferences.AtmospherePreset.Cinematic) 0.10f else 0.055f) * alphaScale),
-                    Color.White.copy(alpha = 0.025f * alphaScale),
-                    Color.Transparent
-                ),
-                start = Offset(
-                    size.width * reflection,
-                    0f
-                ),
-                end = Offset(
-                    size.width * (reflection + 0.45f),
-                    size.height
+            PlayerPreferences.AtmospherePreset.Liquid -> {
+                // Overlapping soft colour fields drift independently like slow liquid.
+                drawRect(Brush.linearGradient(listOf(color1.copy(alpha = 0.18f * alpha), color2.copy(alpha = 0.14f * alpha), color3.copy(alpha = 0.2f * alpha)), Offset.Zero, Offset(w, h)))
+                val blobs = listOf(
+                    Triple(color1, Offset(w * (0.12f + driftA * 0.48f), h * (0.2f + driftB * 0.12f)), 0.78f),
+                    Triple(color2, Offset(w * (0.84f - driftB * 0.42f), h * (0.72f - driftA * 0.12f)), 0.72f),
+                    Triple(color3, Offset(w * 0.5f, h * (0.42f + driftA * 0.22f)), 0.64f),
+                    Triple(color4, Offset(w * (0.18f + driftB * 0.58f), h * 0.52f), 0.55f),
+                    Triple(color5, Offset(w * (0.8f - driftA * 0.38f), h * 0.3f), 0.48f)
                 )
-            )
-        )
+                blobs.forEach { (color, center, scale) ->
+                    val radius = max * scale
+                    drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.55f * alpha), color.copy(alpha = 0.12f * alpha), Color.Transparent), center, radius), radius, center)
+                }
+                drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.055f * alpha), Color.Transparent), Offset(w * reflection, 0f), Offset(w * (reflection + 0.28f), h)))
+            }
 
-        // Top glass highlight
-        drawRect(
-            brush = Brush.verticalGradient(
-                colors = listOf(
-                    Color.White.copy(alpha = 0.10f),
-                    Color.White.copy(alpha = 0.025f),
-                    Color.Transparent
-                ),
-                startY = 0f,
-                endY = size.height * 0.35f
-            )
-        )
+            PlayerPreferences.AtmospherePreset.Reactive -> {
+                // Animated pulse field and radial spectrum motif; intentionally independent
+                // from the audio pipeline so it cannot interfere with playback or seeking.
+                drawRect(Brush.verticalGradient(listOf(color2.copy(alpha = 0.2f * alpha), Color.Black.copy(alpha = 0.08f), color1.copy(alpha = 0.24f * alpha))))
+                val center = Offset(w * 0.5f, h * 0.48f)
+                val radius = max * (0.22f + pulse * 0.12f)
+                drawCircle(Brush.radialGradient(listOf(color1.copy(alpha = (0.4f + pulse * 0.2f) * alpha), color3.copy(alpha = 0.18f * alpha), Color.Transparent), center, radius * 3.2f), radius * 3.2f, center)
+                for (i in 0 until 48) {
+                    val angle = (i.toFloat() / 48f * 2f * PI).toFloat()
+                    val wave = 0.55f + 0.45f * sin(phase * 1.3f + i * 0.47f)
+                    val inner = max * (0.22f + wave * 0.035f)
+                    val outer = inner + max * (0.035f + pulse * 0.035f)
+                    val start = Offset(center.x + cos(angle) * inner, center.y + sin(angle) * inner)
+                    val end = Offset(center.x + cos(angle) * outer, center.y + sin(angle) * outer)
+                    drawLine(color4.copy(alpha = (0.22f + wave * 0.3f) * alpha), start, end, strokeWidth = max * 0.004f)
+                }
+                for (ring in 1..3) {
+                    val r = max * (0.16f + ring * 0.09f + pulse * 0.025f)
+                    drawCircle(color3.copy(alpha = (0.12f / ring) * alpha), r, center, style = Stroke(width = max * 0.0025f))
+                }
+            }
 
-        // Subtle central glass glow
-        drawCircle(
-            brush = Brush.radialGradient(
-                colors = listOf(
-                    Color.White.copy(alpha = 0.055f * alphaScale),
-                    Color.Transparent
-                ),
-                center = Offset(
-                    size.width * 0.5f,
-                    size.height * 0.35f
-                ),
-                radius = size.maxDimension * 0.55f
-            ),
-            radius = size.maxDimension * 0.55f,
-            center = Offset(
-                size.width * 0.5f,
-                size.height * 0.35f
-            )
-        )
+            PlayerPreferences.AtmospherePreset.Balanced -> {
+                // Low-contrast ambient treatment for a restrained default look.
+                drawRect(Brush.linearGradient(listOf(color1.copy(alpha = 0.12f * alpha), color2.copy(alpha = 0.1f * alpha), color3.copy(alpha = 0.13f * alpha)), Offset.Zero, Offset(w, h)))
+                val c1 = Offset(w * (0.18f + driftA * 0.2f), h * 0.28f)
+                val c2 = Offset(w * (0.82f - driftB * 0.2f), h * 0.72f)
+                drawCircle(Brush.radialGradient(listOf(color1.copy(alpha = 0.38f * alpha), Color.Transparent), c1, max * 0.66f), max * 0.66f, c1)
+                drawCircle(Brush.radialGradient(listOf(color2.copy(alpha = 0.34f * alpha), Color.Transparent), c2, max * 0.62f), max * 0.62f, c2)
+                drawCircle(Brush.radialGradient(listOf(color5.copy(alpha = 0.2f * alpha), Color.Transparent), Offset(w * 0.5f, h * 0.5f), max * 0.48f), max * 0.48f, Offset(w * 0.5f, h * 0.5f))
+            }
+        }
     }
 }
