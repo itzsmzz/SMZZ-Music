@@ -627,14 +627,25 @@ fun Player(
             layoutState = playerBottomSheetState,
             binder = binder,
             beforeContent = {
-                if (playerLayout == PlayerPreferences.PlayerLayout.New) IconButton(
-                    onClick = { trackLoopEnabled = !trackLoopEnabled },
-                    icon = R.drawable.infinite,
-                    enabled = trackLoopEnabled,
+                if (playerLayout == PlayerPreferences.PlayerLayout.New) {
+                    IconButton(
+                        onClick = { trackLoopEnabled = !trackLoopEnabled },
+                        icon = R.drawable.infinite,
+                        enabled = trackLoopEnabled,
+                        modifier = Modifier
+                            .padding(vertical = 8.dp)
+                            .size(20.dp)
+                    )
+                } else Spacer(modifier = Modifier.width(20.dp))
+
+                IconButton(
+                    onClick = { isShowingLyricsDialog = true },
+                    icon = R.drawable.expand,
+                    color = colorPalette.text,
                     modifier = Modifier
                         .padding(vertical = 8.dp)
                         .size(20.dp)
-                ) else Spacer(modifier = Modifier.width(20.dp))
+                )
             },
             afterContent = {
                 IconButton(
