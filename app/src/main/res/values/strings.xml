@@ -142,6 +142,10 @@
     <string name="minimum_speed_value">Why would you do this?!</string>
     <string name="volume_boost">Volume boost</string>
     <string name="queue_loop">Queue loop</string>
+    <string name="repeat_mode">Repeat mode</string>
+    <string name="track_loop">Repeat current song</string>
+    <string name="track_loop_description">Keep repeating the currently playing song</string>
+    <string name="queue_loop_description">Repeat the entire playback queue</string>
     <string name="add_queue_to_playlist">Add queue to playlist</string>
     <string name="id">Id</string>
     <string name="itag">Itag</string>
