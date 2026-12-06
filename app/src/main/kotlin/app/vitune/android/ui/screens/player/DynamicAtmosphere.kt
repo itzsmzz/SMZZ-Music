@@ -26,6 +26,7 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
+import app.vitune.android.preferences.PlayerPreferences
 import app.vitune.android.utils.thumbnail
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -45,6 +46,10 @@ internal fun DynamicAtmosphere(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
+    val preset = PlayerPreferences.atmospherePreset
+    val intensity = PlayerPreferences.atmosphereIntensity.coerceIn(0.15f, 1f)
+    val batterySaver = PlayerPreferences.atmosphereBatterySaver
+    val motionSpeed = if (batterySaver) 0.35f else PlayerPreferences.atmosphereMotionSpeed.coerceIn(0.4f, 1.8f)
 
     var extractedColors by remember {
         mutableStateOf(defaultAtmosphereColors)
@@ -150,7 +155,7 @@ internal fun DynamicAtmosphere(
         initialValue = 0.12f,
         targetValue = 0.82f,
         animationSpec = infiniteRepeatable(
-            tween(9000, easing = FastOutSlowInEasing),
+            tween((9000 / motionSpeed).toInt(), easing = FastOutSlowInEasing),
             RepeatMode.Reverse
         ),
         label = "AtmosphereMovement1"
@@ -160,7 +165,7 @@ internal fun DynamicAtmosphere(
         initialValue = 0.85f,
         targetValue = 0.18f,
         animationSpec = infiniteRepeatable(
-            tween(11000, easing = FastOutSlowInEasing),
+            tween((11000 / motionSpeed).toInt(), easing = FastOutSlowInEasing),
             RepeatMode.Reverse
         ),
         label = "AtmosphereMovement2"
@@ -170,7 +175,7 @@ internal fun DynamicAtmosphere(
         initialValue = 0.12f,
         targetValue = 0.82f,
         animationSpec = infiniteRepeatable(
-            animation = tween(13000, easing = FastOutSlowInEasing),
+            animation = tween((13000 / motionSpeed).toInt(), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "AtmosphereMovement3"
@@ -180,7 +185,7 @@ internal fun DynamicAtmosphere(
         initialValue = 0.85f,
         targetValue = 0.18f,
         animationSpec = infiniteRepeatable(
-            animation = tween(15000, easing = FastOutSlowInEasing),
+            animation = tween((15000 / motionSpeed).toInt(), easing = FastOutSlowInEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "AtmosphereMovement4"
@@ -190,21 +195,28 @@ internal fun DynamicAtmosphere(
         initialValue = -0.4f,
         targetValue = 1.4f,
         animationSpec = infiniteRepeatable(
-            tween(7000, easing = FastOutSlowInEasing),
+            tween((if (batterySaver) 18000 else 7000).div(motionSpeed).toInt(), easing = FastOutSlowInEasing),
             RepeatMode.Restart
         ),
         label = "GlassReflection"
     )
 
     Canvas(modifier = modifier) {
+        val presetBoost = when (preset) {
+            PlayerPreferences.AtmospherePreset.Cinematic -> 1.12f
+            PlayerPreferences.AtmospherePreset.Liquid -> 1.0f
+            PlayerPreferences.AtmospherePreset.Reactive -> 1.18f
+            PlayerPreferences.AtmospherePreset.Balanced -> 0.78f
+        }
+        val alphaScale = intensity * presetBoost * if (batterySaver) 0.62f else 1f
         val radius = size.maxDimension * 0.72f
 
         drawRect(
             brush = Brush.linearGradient(
                 colors = listOf(
-                    color1.copy(alpha = 0.18f),
-                    color2.copy(alpha = 0.14f),
-                    color3.copy(alpha = 0.18f)
+                    color1.copy(alpha = 0.18f * alphaScale),
+                    color2.copy(alpha = 0.14f * alphaScale),
+                    color3.copy(alpha = 0.18f * alphaScale)
                 ),
                 start = Offset.Zero,
                 end = Offset(size.width, size.height)
@@ -214,7 +226,7 @@ internal fun DynamicAtmosphere(
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    color1.copy(alpha = 0.48f),
+                    color1.copy(alpha = 0.48f * alphaScale),
                     Color.Transparent
                 ),
                 center = Offset(
@@ -233,7 +245,7 @@ internal fun DynamicAtmosphere(
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    color2.copy(alpha = 0.42f),
+                    color2.copy(alpha = 0.42f * alphaScale),
                     Color.Transparent
                 ),
                 center = Offset(
@@ -252,7 +264,7 @@ internal fun DynamicAtmosphere(
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    color3.copy(alpha = 0.34f),
+                    color3.copy(alpha = 0.34f * alphaScale),
                     Color.Transparent
                 ),
                 center = Offset(
@@ -272,7 +284,7 @@ internal fun DynamicAtmosphere(
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    color4.copy(alpha = 0.27f),
+                    color4.copy(alpha = 0.27f * alphaScale),
                     Color.Transparent
                 ),
                 center = Offset(
@@ -292,7 +304,7 @@ internal fun DynamicAtmosphere(
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    color5.copy(alpha = 0.23f),
+                    color5.copy(alpha = 0.23f * alphaScale),
                     Color.Transparent
                 ),
                 center = Offset(
@@ -313,8 +325,8 @@ internal fun DynamicAtmosphere(
             brush = Brush.linearGradient(
                 colors = listOf(
                     Color.Transparent,
-                    Color.White.copy(alpha = 0.10f),
-                    Color.White.copy(alpha = 0.025f),
+                    Color.White.copy(alpha = (if (preset == PlayerPreferences.AtmospherePreset.Cinematic) 0.10f else 0.055f) * alphaScale),
+                    Color.White.copy(alpha = 0.025f * alphaScale),
                     Color.Transparent
                 ),
                 start = Offset(
@@ -345,7 +357,7 @@ internal fun DynamicAtmosphere(
         drawCircle(
             brush = Brush.radialGradient(
                 colors = listOf(
-                    Color.White.copy(alpha = 0.055f),
+                    Color.White.copy(alpha = 0.055f * alphaScale),
                     Color.Transparent
                 ),
                 center = Offset(
