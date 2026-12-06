@@ -201,6 +201,17 @@ fun OtherSettings() {
                         onCheckedChange = { PlayerPreferences.atmosphereBatterySaver = it }
                     )
 
+                    SettingsEntry(
+                        title = stringResource(R.string.atmosphere_preview_source),
+                        text = stringResource(
+                            if (PlayerPreferences.atmospherePreviewUsesCurrentArtwork) R.string.atmosphere_preview_current
+                            else R.string.atmosphere_preview_demo
+                        ),
+                        onClick = {
+                            PlayerPreferences.atmospherePreviewUsesCurrentArtwork =
+                                !PlayerPreferences.atmospherePreviewUsesCurrentArtwork
+                        }
+                    )
                     SettingsDescription(text = stringResource(R.string.atmosphere_live_preview))
                     Box(
                         modifier = Modifier
@@ -208,7 +219,9 @@ fun OtherSettings() {
                             .height(120.dp)
                     ) {
                         DynamicAtmosphere(
-                            artworkUri = null,
+                            artworkUri = if (PlayerPreferences.atmospherePreviewUsesCurrentArtwork) {
+                                binder?.player?.mediaMetadata?.artworkUri
+                            } else null,
                             modifier = Modifier.fillMaxWidth().height(120.dp)
                         )
                     }
