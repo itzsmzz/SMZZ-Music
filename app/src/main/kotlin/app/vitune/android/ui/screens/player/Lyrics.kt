@@ -516,15 +516,22 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                 if (wordIndex > 0) append(" ")
 
                 val fillProgress = when {
-                    wordIndex < activeWordIndex -> 1f
+                    wordIndex <= (synchronizedWordLyrics?.completedWordIndex ?: -1) -> 1f
                     wordIndex == activeWordIndex -> synchronizedWordLyrics?.wordProgress ?: 0f
                     else -> 0f
                 }.coerceIn(0f, 1f)
                 val split = fillProgress.coerceIn(0.001f, 0.999f)
-
-                withStyle(
-                    SpanStyle(
-                        fontWeight = if (fillProgress > 0f) FontWeight.Bold else FontWeight.Medium,
+                val wordStyle = when {
+                    fillProgress >= 1f -> SpanStyle(
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
+                    fillProgress <= 0f -> SpanStyle(
+                        fontWeight = FontWeight.Medium,
+                        color = colorPalette.textDisabled
+                    )
+                    else -> SpanStyle(
+                        fontWeight = FontWeight.Bold,
                         brush = Brush.horizontalGradient(
                             colorStops = arrayOf(
                                 0f to Color.White,
@@ -534,7 +541,9 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                             )
                         )
                     )
-                ) {
+                }
+
+                withStyle(wordStyle) {
                     append(word.text)
                 }
             }
