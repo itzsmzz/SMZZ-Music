@@ -40,6 +40,17 @@ object PlayerPreferences : GlobalPreferencesHolder() {
     var isShowingSynchronizedLyrics by boolean(false)
     var wordByWordLyricsEnabled by boolean(true)
 
+    var dynamicAtmosphereEnabled by boolean(true)
+    var atmosphereAutomaticMode by boolean(true)
+    var atmospherePreset by enum(AtmospherePreset.Balanced)
+    var atmosphereIntensity by float(0.72f)
+    var atmosphereMotionSpeed by float(1f)
+    var atmosphereBatterySaver by boolean(false)
+
+    enum class AtmospherePreset {
+        Cinematic, Liquid, Reactive, Balanced
+    }
+
     var isShowingPrevButtonCollapsed by boolean(false)
     var horizontalSwipeToClose by boolean(false)
     var horizontalSwipeToRemoveItem by boolean(false)
