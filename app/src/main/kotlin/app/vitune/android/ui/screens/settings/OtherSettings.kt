@@ -505,5 +505,4 @@ fun OtherSettings() {
             )
         }
     }
-    }
 }
