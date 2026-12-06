@@ -5,6 +5,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.parcelize.Parcelize
@@ -54,6 +55,9 @@ class SynchronizedWordLyrics(
     var wordIndex by mutableIntStateOf(-1)
         private set
 
+    var wordProgress by mutableFloatStateOf(0f)
+        private set
+
     fun update(): Boolean {
         val position = positionProvider()
 
@@ -61,25 +65,22 @@ class SynchronizedWordLyrics(
             it.timestamp <= position
         }
 
-        val newWordIndex = if (newLineIndex >= 0) {
-            lines[newLineIndex].words.indexOfLast { word ->
-                position >= word.startTime &&
-                    position < word.endTime
-            }
-        } else {
-            -1
+        val currentWords = lines.getOrNull(newLineIndex)?.words.orEmpty()
+        val newWordIndex = currentWords.indexOfLast { word ->
+            position >= word.startTime && position < word.endTime
         }
+        val newWord = currentWords.getOrNull(newWordIndex)
+        val newWordProgress = newWord?.let { word ->
+            ((position - word.startTime).toFloat() /
+                (word.endTime - word.startTime).coerceAtLeast(1L))
+                .coerceIn(0f, 1f)
+        } ?: 0f
 
-        if (
-            newLineIndex == lineIndex &&
-            newWordIndex == wordIndex
-        ) {
-            return false
-        }
-
+        val changed = newLineIndex != lineIndex || newWordIndex != wordIndex
         lineIndex = newLineIndex
         wordIndex = newWordIndex
+        wordProgress = newWordProgress
 
-        return true
+        return changed
     }
 }
