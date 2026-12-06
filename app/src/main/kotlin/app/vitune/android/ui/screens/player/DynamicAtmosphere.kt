@@ -54,8 +54,21 @@ internal fun DynamicAtmosphere(
 ) {
     val context = LocalContext.current
     val intensity = PlayerPreferences.atmosphereIntensity.coerceIn(0.15f, 1f)
-    val batterySaver = PlayerPreferences.atmosphereBatterySaver
-    val motionSpeed = (if (batterySaver) 0.35f else PlayerPreferences.atmosphereMotionSpeed)
+    val glowStrength = PlayerPreferences.atmosphereGlowStrength.coerceIn(0f, 1f)
+    val reflectionsEnabled = PlayerPreferences.atmosphereReflectionsEnabled
+    val depthEnabled = PlayerPreferences.atmosphereDepthEnabled
+    val reducedMotion = PlayerPreferences.atmosphereReducedMotion
+    val transitionDuration = PlayerPreferences.atmosphereTransitionDuration.coerceIn(400, 4000)
+    val performanceProfile = PlayerPreferences.atmospherePerformanceProfile
+    val batterySaver = PlayerPreferences.atmosphereBatterySaver ||
+        performanceProfile == PlayerPreferences.AtmospherePerformanceProfile.Battery
+    val profileMotionScale = when (performanceProfile) {
+        PlayerPreferences.AtmospherePerformanceProfile.Quality -> 1.15f
+        PlayerPreferences.AtmospherePerformanceProfile.Balanced -> 1f
+        PlayerPreferences.AtmospherePerformanceProfile.Battery -> 0.55f
+    }
+    val motionSpeed = (if (batterySaver || reducedMotion) 0.4f
+        else PlayerPreferences.atmosphereMotionSpeed * profileMotionScale)
         .coerceIn(0.4f, 1.8f)
 
     var extractedColors by remember { mutableStateOf(defaultAtmosphereColors) }
@@ -93,11 +106,11 @@ internal fun DynamicAtmosphere(
         extractedColors = colors.ifEmpty { defaultAtmosphereColors }
     }
 
-    val color1 by animateColorAsState(extractedColors.getOrElse(0) { defaultAtmosphereColors[0] }, tween(1400), label = "AtmosphereColor1")
-    val color2 by animateColorAsState(extractedColors.getOrElse(1) { defaultAtmosphereColors[1] }, tween(1700), label = "AtmosphereColor2")
-    val color3 by animateColorAsState(extractedColors.getOrElse(2) { defaultAtmosphereColors[2] }, tween(2000), label = "AtmosphereColor3")
-    val color4 by animateColorAsState(extractedColors.getOrElse(3) { defaultAtmosphereColors[3] }, tween(1900), label = "AtmosphereColor4")
-    val color5 by animateColorAsState(extractedColors.getOrElse(4) { defaultAtmosphereColors[4] }, tween(2200), label = "AtmosphereColor5")
+    val color1 by animateColorAsState(extractedColors.getOrElse(0) { defaultAtmosphereColors[0] }, tween((transitionDuration * 0.875f).toInt()), label = "AtmosphereColor1")
+    val color2 by animateColorAsState(extractedColors.getOrElse(1) { defaultAtmosphereColors[1] }, tween((transitionDuration * 1.0625f).toInt()), label = "AtmosphereColor2")
+    val color3 by animateColorAsState(extractedColors.getOrElse(2) { defaultAtmosphereColors[2] }, tween((transitionDuration * 1.25f).toInt()), label = "AtmosphereColor3")
+    val color4 by animateColorAsState(extractedColors.getOrElse(3) { defaultAtmosphereColors[3] }, tween((transitionDuration * 1.1875f).toInt()), label = "AtmosphereColor4")
+    val color5 by animateColorAsState(extractedColors.getOrElse(4) { defaultAtmosphereColors[4] }, tween((transitionDuration * 1.375f).toInt()), label = "AtmosphereColor5")
 
     // Automatic mode selects a visual treatment from the artwork's dominant hue.
     val activePreset = remember(extractedColors, PlayerPreferences.atmosphereAutomaticMode, PlayerPreferences.atmospherePreset) {
@@ -141,7 +154,7 @@ internal fun DynamicAtmosphere(
         val w = size.width
         val h = size.height
         val max = size.maxDimension
-        val alpha = intensity * if (batterySaver) 0.62f else 1f
+        val alpha = intensity * (0.45f + glowStrength * 0.55f) * if (batterySaver) 0.62f else 1f
         val pulse = (0.5f + 0.5f * sin(phase)).toFloat()
 
         when (activePreset) {
@@ -151,11 +164,11 @@ internal fun DynamicAtmosphere(
                 val center = Offset(w * (0.22f + driftA * 0.56f), h * 0.34f)
                 drawCircle(Brush.radialGradient(listOf(color1.copy(alpha = 0.72f * alpha), color3.copy(alpha = 0.2f * alpha), Color.Transparent), center, max * 0.78f), max * 0.78f, center)
                 drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.10f * alpha), Color.Transparent), Offset(w * 0.5f, h * 0.18f), max * 0.42f), max * 0.42f, Offset(w * 0.5f, h * 0.18f))
-                for (i in 0..4) {
+                if (depthEnabled) for (i in 0..4) {
                     val y = h * (0.58f + i * 0.075f)
                     drawLine(color2.copy(alpha = (0.075f - i * 0.009f) * alpha), Offset(0f, y), Offset(w, y), strokeWidth = 1.2f)
                 }
-                drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.09f * alpha), Color.Transparent), Offset(w * reflection, 0f), Offset(w * (reflection + 0.34f), h)))
+                if (reflectionsEnabled) drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.09f * alpha), Color.Transparent), Offset(w * reflection, 0f), Offset(w * (reflection + 0.34f), h)))
             }
 
             PlayerPreferences.AtmospherePreset.Liquid -> {
@@ -172,7 +185,7 @@ internal fun DynamicAtmosphere(
                     val radius = max * scale
                     drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.55f * alpha), color.copy(alpha = 0.12f * alpha), Color.Transparent), center, radius), radius, center)
                 }
-                drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.055f * alpha), Color.Transparent), Offset(w * reflection, 0f), Offset(w * (reflection + 0.28f), h)))
+                if (reflectionsEnabled) drawRect(Brush.linearGradient(listOf(Color.Transparent, Color.White.copy(alpha = 0.055f * alpha), Color.Transparent), Offset(w * reflection, 0f), Offset(w * (reflection + 0.28f), h)))
             }
 
             PlayerPreferences.AtmospherePreset.Reactive -> {
