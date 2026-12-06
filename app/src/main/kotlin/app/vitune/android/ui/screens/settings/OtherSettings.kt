@@ -113,6 +113,14 @@ fun OtherSettings() {
         title = stringResource(R.string.other),
         scrollState = scrollState
     ) {
+        SettingsGroup(title = stringResource(R.string.lyrics_settings)) {
+            SwitchSettingsEntry(
+                title = stringResource(R.string.word_by_word_lyrics),
+                text = stringResource(R.string.word_by_word_lyrics_description),
+                isChecked = PlayerPreferences.wordByWordLyricsEnabled,
+                onCheckedChange = { PlayerPreferences.wordByWordLyricsEnabled = it }
+            )
+        }
         SettingsGroup(title = stringResource(R.string.android_auto)) {
             SwitchSettingsEntry(
                 title = stringResource(R.string.android_auto),
