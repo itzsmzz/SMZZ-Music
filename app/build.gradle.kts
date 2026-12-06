@@ -62,14 +62,14 @@ android {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-DEBUG"
-            manifestPlaceholders["appName"] = "SMZZ Music"
+            manifestPlaceholders["appName"] = "Musizzz"
         }
 
         release {
             versionNameSuffix = "-RELEASE"
             isMinifyEnabled = true
             isShrinkResources = true
-            manifestPlaceholders["appName"] = "SMZZ Music"
+            manifestPlaceholders["appName"] = "Musizzz"
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -82,7 +82,7 @@ android {
 
             applicationIdSuffix = ".nightly"
             versionNameSuffix = "-NIGHTLY"
-            manifestPlaceholders["appName"] = "SMZZ Music"
+            manifestPlaceholders["appName"] = "Musizzz"
             signingConfig = signingConfigs.findByName("ci")
         }
     }
