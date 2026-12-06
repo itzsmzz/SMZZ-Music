@@ -47,6 +47,16 @@ object PlayerPreferences : GlobalPreferencesHolder() {
     var atmosphereMotionSpeed by float(1f)
     var atmosphereBatterySaver by boolean(false)
     var atmospherePreviewUsesCurrentArtwork by boolean(true)
+    var atmosphereGlowStrength by float(0.8f)
+    var atmosphereReflectionsEnabled by boolean(true)
+    var atmosphereDepthEnabled by boolean(true)
+    var atmosphereReducedMotion by boolean(false)
+    var atmosphereTransitionDuration by int(1600)
+    var atmospherePerformanceProfile by enum(AtmospherePerformanceProfile.Balanced)
+
+    enum class AtmospherePerformanceProfile {
+        Quality, Balanced, Battery
+    }
 
     enum class AtmospherePreset {
         Cinematic, Liquid, Reactive, Balanced
