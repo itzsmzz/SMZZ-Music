@@ -430,4 +430,25 @@
     <string name="atmosphere_balanced_profile">Balanced</string>
     <string name="atmosphere_battery_profile">Battery saver</string>
 
+
+    <string name="lyrics_studio">Lyrics Studio</string>
+    <string name="lyrics_studio_description">Customize lyric animations, size, colours and scrolling</string>
+    <string name="lyrics_studio_back">Back to Other settings</string>
+    <string name="lyrics_appearance">Appearance</string>
+    <string name="lyrics_text_size">Lyric text size</string>
+    <string name="lyrics_animation">Animation style</string>
+    <string name="lyrics_animation_smooth">Smooth</string>
+    <string name="lyrics_animation_karaoke">Karaoke</string>
+    <string name="lyrics_animation_fade">Fade</string>
+    <string name="lyrics_animation_pop">Pop</string>
+    <string name="lyrics_colors">Highlight colours</string>
+    <string name="lyrics_color_classic">Classic white</string>
+    <string name="lyrics_color_rgb">RGB spectrum</string>
+    <string name="lyrics_color_artwork">Artwork adaptive</string>
+    <string name="lyrics_animation_speed">Animation speed</string>
+    <string name="lyrics_behavior">Lyrics behaviour</string>
+    <string name="lyrics_auto_scroll">Automatic lyric scrolling</string>
+    <string name="lyrics_dim_inactive">Dim inactive lines</string>
+    <string name="lyrics_studio_note">Word-level effects require enhanced word-timestamp lyrics. Standard LRC remains supported.</string>
+
 </resources>
