@@ -46,7 +46,7 @@ internal fun DynamicAtmosphere(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val preset = PlayerPreferences.atmospherePreset
+    val preset = if (PlayerPreferences.atmosphereAutomaticMode) PlayerPreferences.AtmospherePreset.Balanced else PlayerPreferences.atmospherePreset
     val intensity = PlayerPreferences.atmosphereIntensity.coerceIn(0.15f, 1f)
     val batterySaver = PlayerPreferences.atmosphereBatterySaver
     val motionSpeed = if (batterySaver) 0.35f else PlayerPreferences.atmosphereMotionSpeed.coerceIn(0.4f, 1.8f)
