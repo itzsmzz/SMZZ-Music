@@ -10,6 +10,7 @@ import android.content.Intent
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -53,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -487,9 +489,16 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
             wordLineIndex >= 0
         ) synchronizedWordLyrics.wordIndex else -1
 
+    val isActiveLine = index == synchronizedLyrics.index
     val color by animateColorAsState(
-        if (index == synchronizedLyrics.index) Color.White
-        else colorPalette.textDisabled
+        if (isActiveLine) Color.White else colorPalette.textDisabled,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 260),
+        label = "lyricsLineColor"
+    )
+    val lineEmphasis by animateFloatAsState(
+        targetValue = if (isActiveLine) 1f else 0.86f,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 320),
+        label = "lyricsLineEmphasis"
     )
 
                         if (sentence.isBlank()) Image(
@@ -523,7 +532,13 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
         buildAnnotatedString { append(sentence.toString()) }
     },
     style = typography.xs.center.medium.color(color),
-    modifier = Modifier.padding(vertical = 4.dp, horizontal = 32.dp)
+    modifier = Modifier
+        .graphicsLayer {
+            scaleX = lineEmphasis
+            scaleY = lineEmphasis
+            alpha = 0.68f + (lineEmphasis * 0.32f)
+        }
+        .padding(vertical = 4.dp, horizontal = 32.dp)
 )
                     }
                     item(key = "footer", contentType = 0) {
