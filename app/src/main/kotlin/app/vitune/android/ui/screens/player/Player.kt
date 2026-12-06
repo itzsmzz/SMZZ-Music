@@ -364,37 +364,48 @@ fun Player(
             .padding(bottom = playerBottomSheetState.collapsedBound)
 
         val thumbnailContent: @Composable (modifier: Modifier) -> Unit = { innerModifier ->
-            Pip(
-                numerator = 1,
-                denominator = 1,
+            Box(
+                contentAlignment = Alignment.BottomCenter,
                 modifier = innerModifier
             ) {
-                Thumbnail(
-                    isShowingLyrics = isShowingLyrics,
-                    onShowLyrics = { isShowingLyrics = it },
-                    isShowingStatsForNerds = isShowingStatsForNerds,
-                    onShowStatsForNerds = { isShowingStatsForNerds = it },
-                    onOpenDialog = { isShowingLyricsDialog = true },
-                    likedAt = likedAt,
-                    setLikedAt = { likedAt = it },
-                    modifier = Modifier
-                        .nestedScroll(layoutState.preUpPostDownNestedScrollConnection)
-                        .pinchToToggle(
-                            key = isShowingLyricsDialog,
-                            direction = PinchDirection.Out,
-                            threshold = 1.05f,
-                            onPinch = {
-                                if (isShowingLyrics) isShowingLyricsDialog = true
-                            }
-                        )
-                        .pinchToToggle(
-                            key = isShowingLyricsDialog,
-                            direction = PinchDirection.In,
-                            threshold = .95f,
-                            onPinch = {
-                                pipHandler.enterPictureInPictureMode()
-                            }
-                        )
+                Pip(
+                    numerator = 1,
+                    denominator = 1,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Thumbnail(
+                        isShowingLyrics = isShowingLyrics,
+                        onShowLyrics = { isShowingLyrics = it },
+                        isShowingStatsForNerds = isShowingStatsForNerds,
+                        onShowStatsForNerds = { isShowingStatsForNerds = it },
+                        onOpenDialog = { isShowingLyricsDialog = true },
+                        likedAt = likedAt,
+                        setLikedAt = { likedAt = it },
+                        modifier = Modifier
+                            .nestedScroll(layoutState.preUpPostDownNestedScrollConnection)
+                            .pinchToToggle(
+                                key = isShowingLyricsDialog,
+                                direction = PinchDirection.Out,
+                                threshold = 1.05f,
+                                onPinch = {
+                                    if (isShowingLyrics) isShowingLyricsDialog = true
+                                }
+                            )
+                            .pinchToToggle(
+                                key = isShowingLyricsDialog,
+                                direction = PinchDirection.In,
+                                threshold = .95f,
+                                onPinch = {
+                                    pipHandler.enterPictureInPictureMode()
+                                }
+                            )
+                    )
+                }
+
+                SecondaryTextButton(
+                    text = stringResource(R.string.lyrics),
+                    onClick = { isShowingLyrics = !isShowingLyrics },
+                    modifier = Modifier.padding(bottom = 12.dp)
                 )
             }
         }
