@@ -449,14 +449,16 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                     while (true) {
                         delay(UPDATE_DELAY.milliseconds)
                         val lineChanged = currentSynchronizedLyrics.update()
-synchronizedWordLyrics?.update()
+                        // Word timestamps can change several times within one lyric line.
+                        // Update them on every tick, independently from line scrolling.
+                        synchronizedWordLyrics?.update()
 
-if (!lineChanged) continue
-
-                        lazyListState.animateScrollToItem(
-                            index = currentSynchronizedLyrics.index + 1,
-                            scrollOffset = centerOffset
-                        )
+                        if (lineChanged) {
+                            lazyListState.animateScrollToItem(
+                                index = currentSynchronizedLyrics.index + 1,
+                                scrollOffset = centerOffset
+                            )
+                        }
                     }
                 }
 
@@ -498,15 +500,17 @@ if (!lineChanged) continue
                                 .padding(vertical = 4.dp, horizontal = 32.dp)
                                 .size(typography.xs.fontSize.dp)
                         ) else BasicText(
-                            text = if (wordLineIndex >= 0) {
+                            text = if (PlayerPreferences.wordByWordLyricsEnabled && wordLineIndex >= 0) {
         buildAnnotatedString {
             wordLines[wordLineIndex].words.forEachIndexed { wordIndex, word ->
-
                 if (wordIndex > 0) append(" ")
 
                 if (wordIndex == activeWordIndex) {
                     withStyle(
-                        SpanStyle(fontWeight = FontWeight.Bold)
+                        SpanStyle(
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
                     ) {
                         append(word.text)
                     }
