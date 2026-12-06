@@ -12,6 +12,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -47,6 +48,7 @@ import app.vitune.android.service.PrecacheService
 import app.vitune.android.ui.components.themed.SecondaryTextButton
 import app.vitune.android.ui.components.themed.SliderDialog
 import app.vitune.android.ui.components.themed.SliderDialogBody
+import app.vitune.android.ui.screens.player.DynamicAtmosphere
 import app.vitune.android.ui.screens.Route
 import app.vitune.android.ui.screens.logsRoute
 import app.vitune.android.utils.findActivity
@@ -113,6 +115,106 @@ fun OtherSettings() {
         title = stringResource(R.string.other),
         scrollState = scrollState
     ) {
+        SettingsGroup(title = stringResource(R.string.dynamic_atmosphere_2)) {
+            SwitchSettingsEntry(
+                title = stringResource(R.string.dynamic_atmosphere_enabled),
+                text = stringResource(R.string.dynamic_atmosphere_enabled_description),
+                isChecked = PlayerPreferences.dynamicAtmosphereEnabled,
+                onCheckedChange = { PlayerPreferences.dynamicAtmosphereEnabled = it }
+            )
+
+            AnimatedVisibility(visible = PlayerPreferences.dynamicAtmosphereEnabled) {
+                androidx.compose.foundation.layout.Column {
+                    SwitchSettingsEntry(
+                        title = stringResource(R.string.atmosphere_automatic),
+                        text = stringResource(R.string.atmosphere_automatic_description),
+                        isChecked = PlayerPreferences.atmosphereAutomaticMode,
+                        onCheckedChange = { PlayerPreferences.atmosphereAutomaticMode = it }
+                    )
+
+                    if (!PlayerPreferences.atmosphereAutomaticMode) {
+                        EnumValueSelectorSettingsEntry(
+                            title = stringResource(R.string.atmosphere_preset),
+                            selectedValue = PlayerPreferences.atmospherePreset,
+                            onValueSelect = { PlayerPreferences.atmospherePreset = it },
+                            valueText = {
+                                stringResource(
+                                    when (it) {
+                                        PlayerPreferences.AtmospherePreset.Cinematic -> R.string.atmosphere_cinematic
+                                        PlayerPreferences.AtmospherePreset.Liquid -> R.string.atmosphere_liquid
+                                        PlayerPreferences.AtmospherePreset.Reactive -> R.string.atmosphere_reactive
+                                        PlayerPreferences.AtmospherePreset.Balanced -> R.string.atmosphere_balanced
+                                    }
+                                )
+                            }
+                        )
+                    }
+
+                    var selectingIntensity by remember { mutableStateOf(false) }
+                    SettingsEntry(
+                        title = stringResource(R.string.atmosphere_intensity),
+                        text = "${(PlayerPreferences.atmosphereIntensity * 100).roundToInt()}%",
+                        onClick = { selectingIntensity = true }
+                    )
+                    if (selectingIntensity) SliderDialog(
+                        onDismiss = { selectingIntensity = false },
+                        title = stringResource(R.string.atmosphere_intensity)
+                    ) {
+                        SliderDialogBody(
+                            provideState = {
+                                remember(PlayerPreferences.atmosphereIntensity) {
+                                    mutableFloatStateOf(PlayerPreferences.atmosphereIntensity)
+                                }
+                            },
+                            onSlideComplete = { PlayerPreferences.atmosphereIntensity = it },
+                            min = 0.15f,
+                            max = 1f
+                        )
+                    }
+
+                    var selectingSpeed by remember { mutableStateOf(false) }
+                    SettingsEntry(
+                        title = stringResource(R.string.atmosphere_motion_speed),
+                        text = "${(PlayerPreferences.atmosphereMotionSpeed * 100).roundToInt()}%",
+                        onClick = { selectingSpeed = true }
+                    )
+                    if (selectingSpeed) SliderDialog(
+                        onDismiss = { selectingSpeed = false },
+                        title = stringResource(R.string.atmosphere_motion_speed)
+                    ) {
+                        SliderDialogBody(
+                            provideState = {
+                                remember(PlayerPreferences.atmosphereMotionSpeed) {
+                                    mutableFloatStateOf(PlayerPreferences.atmosphereMotionSpeed)
+                                }
+                            },
+                            onSlideComplete = { PlayerPreferences.atmosphereMotionSpeed = it },
+                            min = 0.4f,
+                            max = 1.8f
+                        )
+                    }
+
+                    SwitchSettingsEntry(
+                        title = stringResource(R.string.atmosphere_battery_saver),
+                        text = stringResource(R.string.atmosphere_battery_saver_description),
+                        isChecked = PlayerPreferences.atmosphereBatterySaver,
+                        onCheckedChange = { PlayerPreferences.atmosphereBatterySaver = it }
+                    )
+
+                    SettingsDescription(text = stringResource(R.string.atmosphere_live_preview))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(120.dp)
+                    ) {
+                        DynamicAtmosphere(
+                            artworkUri = null,
+                            modifier = Modifier.fillMaxWidth().height(120.dp)
+                        )
+                    }
+                }
+            }
+        }
         SettingsGroup(title = stringResource(R.string.lyrics_settings)) {
             SwitchSettingsEntry(
                 title = stringResource(R.string.word_by_word_lyrics),
