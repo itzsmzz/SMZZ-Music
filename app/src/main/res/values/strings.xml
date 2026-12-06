@@ -391,4 +391,21 @@
         <item quantity="one">%1$d song</item>
         <item quantity="other">%1$d songs</item>
     </plurals>
+
+    <string name="dynamic_atmosphere_2">Dynamic Atmosphere 2.0</string>
+    <string name="dynamic_atmosphere_enabled">Enable Dynamic Atmosphere</string>
+    <string name="dynamic_atmosphere_enabled_description">Show adaptive ambient lighting behind the player</string>
+    <string name="atmosphere_automatic">Automatic mode</string>
+    <string name="atmosphere_automatic_description">Adapt the atmosphere to the current artwork</string>
+    <string name="atmosphere_preset">Atmosphere preset</string>
+    <string name="atmosphere_cinematic">Cinematic</string>
+    <string name="atmosphere_liquid">Liquid</string>
+    <string name="atmosphere_reactive">Reactive</string>
+    <string name="atmosphere_balanced">Balanced</string>
+    <string name="atmosphere_intensity">Atmosphere intensity</string>
+    <string name="atmosphere_motion_speed">Animation speed</string>
+    <string name="atmosphere_battery_saver">Battery-friendly mode</string>
+    <string name="atmosphere_battery_saver_description">Reduce motion and visual layers to save resources</string>
+    <string name="atmosphere_live_preview">Live preview</string>
+
 </resources>
