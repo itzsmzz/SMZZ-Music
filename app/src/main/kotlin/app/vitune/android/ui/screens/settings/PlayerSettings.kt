@@ -36,6 +36,54 @@ fun PlayerSettings() = with(PlayerPreferences) {
     var changed by rememberSaveable { mutableStateOf(false) }
 
     SettingsCategoryScreen(title = stringResource(R.string.player)) {
+        SettingsGroup(title = stringResource(R.string.playback_settings)) {
+            var speed by remember(PlayerPreferences.speed) { mutableFloatStateOf(PlayerPreferences.speed) }
+            SliderSettingsEntry(
+                title = stringResource(R.string.playback_speed),
+                text = stringResource(R.string.playback_speed),
+                state = speed,
+                range = 0.5f..2f,
+                onSlide = { speed = it },
+                onSlideComplete = { PlayerPreferences.speed = speed },
+                toDisplay = { "%.2fx".format(it) },
+                steps = 29
+            )
+
+            var pitch by remember(PlayerPreferences.pitch) { mutableFloatStateOf(PlayerPreferences.pitch) }
+            SliderSettingsEntry(
+                title = stringResource(R.string.playback_pitch),
+                text = stringResource(R.string.playback_pitch),
+                state = pitch,
+                range = 0.5f..2f,
+                onSlide = { pitch = it },
+                onSlideComplete = { PlayerPreferences.pitch = pitch },
+                toDisplay = { "%.2fx".format(it) },
+                steps = 29
+            )
+        }
+
+        SettingsGroup(title = stringResource(R.string.repeat_mode)) {
+            SwitchSettingsEntry(
+                title = stringResource(R.string.track_loop),
+                text = stringResource(R.string.track_loop_description),
+                isChecked = PlayerPreferences.trackLoopEnabled,
+                onCheckedChange = {
+                    PlayerPreferences.trackLoopEnabled = it
+                    if (it) PlayerPreferences.queueLoopEnabled = false
+                }
+            )
+
+            SwitchSettingsEntry(
+                title = stringResource(R.string.queue_loop),
+                text = stringResource(R.string.queue_loop_description),
+                isChecked = PlayerPreferences.queueLoopEnabled,
+                onCheckedChange = {
+                    PlayerPreferences.queueLoopEnabled = it
+                    if (it) PlayerPreferences.trackLoopEnabled = false
+                }
+            )
+        }
+
         SettingsGroup(title = stringResource(R.string.player)) {
             SwitchSettingsEntry(
                 title = stringResource(R.string.persistent_queue),
