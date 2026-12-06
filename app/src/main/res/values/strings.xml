@@ -410,5 +410,24 @@
     <string name="atmosphere_preview_source">Preview artwork source</string>
     <string name="atmosphere_preview_current">Currently playing song</string>
     <string name="atmosphere_preview_demo">Demo artwork</string>
+    <string name="atmosphere_advanced_settings">Advanced settings</string>
+    <string name="atmosphere_advanced_title">Atmosphere advanced</string>
+    <string name="atmosphere_advanced_description">Fine-tune the visual engine, motion and performance.</string>
+    <string name="atmosphere_back">Back to Atmosphere</string>
+    <string name="atmosphere_rendering">Rendering</string>
+    <string name="atmosphere_glow_strength">Glow strength</string>
+    <string name="atmosphere_reflections">Moving reflections</string>
+    <string name="atmosphere_reflections_description">Show the animated glass-like light sweep.</string>
+    <string name="atmosphere_depth">Depth layers</string>
+    <string name="atmosphere_depth_description">Use layered lighting for a deeper ambient effect.</string>
+    <string name="atmosphere_motion">Motion</string>
+    <string name="atmosphere_reduced_motion">Reduced motion</string>
+    <string name="atmosphere_reduced_motion_description">Use slower, calmer movement throughout the atmosphere.</string>
+    <string name="atmosphere_transition_duration">Colour transition duration</string>
+    <string name="atmosphere_performance">Performance</string>
+    <string name="atmosphere_performance_profile">Rendering profile</string>
+    <string name="atmosphere_quality">Quality</string>
+    <string name="atmosphere_balanced_profile">Balanced</string>
+    <string name="atmosphere_battery_profile">Battery saver</string>
 
 </resources>
