@@ -39,6 +39,15 @@ object PlayerPreferences : GlobalPreferencesHolder() {
     var isShowingLyrics by boolean(false)
     var isShowingSynchronizedLyrics by boolean(false)
     var wordByWordLyricsEnabled by boolean(true)
+    var lyricsTextScale by float(1f)
+    var lyricsAnimationStyle by enum(LyricsAnimationStyle.Smooth)
+    var lyricsColorMode by enum(LyricsColorMode.Classic)
+    var lyricsAnimationSpeed by float(1f)
+    var lyricsAutoScroll by boolean(true)
+    var lyricsDimInactiveLines by boolean(true)
+
+    enum class LyricsAnimationStyle { Smooth, Karaoke, Fade, Pop }
+    enum class LyricsColorMode { Classic, RGB, Artwork }
 
     var dynamicAtmosphereEnabled by boolean(true)
     var atmosphereAutomaticMode by boolean(true)
