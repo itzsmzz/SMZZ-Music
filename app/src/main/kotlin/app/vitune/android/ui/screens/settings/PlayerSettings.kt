@@ -40,7 +40,7 @@ fun PlayerSettings() = with(PlayerPreferences) {
             var speed by remember(PlayerPreferences.speed) { mutableFloatStateOf(PlayerPreferences.speed) }
             SliderSettingsEntry(
                 title = stringResource(R.string.playback_speed),
-                text = stringResource(R.string.playback_speed),
+                text = stringResource(R.string.playback_speed_description),
                 state = speed,
                 range = 0.5f..2f,
                 onSlide = { speed = it },
@@ -52,7 +52,7 @@ fun PlayerSettings() = with(PlayerPreferences) {
             var pitch by remember(PlayerPreferences.pitch) { mutableFloatStateOf(PlayerPreferences.pitch) }
             SliderSettingsEntry(
                 title = stringResource(R.string.playback_pitch),
-                text = stringResource(R.string.playback_pitch),
+                text = stringResource(R.string.playback_pitch_description),
                 state = pitch,
                 range = 0.5f..2f,
                 onSlide = { pitch = it },
