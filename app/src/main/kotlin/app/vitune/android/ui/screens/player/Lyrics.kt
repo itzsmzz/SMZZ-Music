@@ -11,6 +11,12 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateColor
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -148,6 +154,22 @@ fun Lyrics(
     val currentDurationProvider by rememberUpdatedState(durationProvider)
 
     val (colorPalette, typography) = LocalAppearance.current
+    val lyricsTextScale = PlayerPreferences.lyricsTextScale.coerceIn(0.75f, 1.5f)
+    val lyricsAnimationSpeed = PlayerPreferences.lyricsAnimationSpeed.coerceIn(0.5f, 2f)
+    val lyricsAnimationDuration = (260f / lyricsAnimationSpeed).toInt().coerceIn(80, 1000)
+    val rgbTransition = rememberInfiniteTransition(label = "lyricsRgb")
+    val rgbPrimary by rgbTransition.animateColor(
+        initialValue = Color(0xFFFF3B6B),
+        targetValue = Color(0xFF8B5CFF),
+        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Reverse),
+        label = "lyricsRgbPrimary"
+    )
+    val rgbSecondary by rgbTransition.animateColor(
+        initialValue = Color(0xFF35D9FF),
+        targetValue = Color(0xFFFFC247),
+        animationSpec = infiniteRepeatable(tween(1800, easing = LinearEasing), RepeatMode.Reverse),
+        label = "lyricsRgbSecondary"
+    )
     val context = LocalContext.current
     val menuState = LocalMenuState.current
     val binder = LocalPlayerServiceBinder.current
@@ -444,7 +466,7 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                     val currentSynchronizedLyrics = synchronizedLyrics ?: return@LaunchedEffect
                     val centerOffset = with(density) { (-animatedHeight / 3).roundToPx() }
 
-                    lazyListState.animateScrollToItem(
+                    if (PlayerPreferences.lyricsAutoScroll) lazyListState.animateScrollToItem(
                         index = currentSynchronizedLyrics.index + 1,
                         scrollOffset = centerOffset
                     )
@@ -456,7 +478,7 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                         // Update them on every tick, independently from line scrolling.
                         synchronizedWordLyrics?.update()
 
-                        if (lineChanged) {
+                        if (lineChanged && PlayerPreferences.lyricsAutoScroll) {
                             lazyListState.animateScrollToItem(
                                 index = currentSynchronizedLyrics.index + 1,
                                 scrollOffset = centerOffset
@@ -491,14 +513,21 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
         ) synchronizedWordLyrics.wordIndex else -1
 
     val isActiveLine = index == synchronizedLyrics.index
+    val activeLineColor = when (PlayerPreferences.lyricsColorMode) {
+        PlayerPreferences.LyricsColorMode.RGB -> rgbPrimary
+        PlayerPreferences.LyricsColorMode.Artwork -> colorPalette.onOverlay
+        PlayerPreferences.LyricsColorMode.Classic -> Color.White
+    }
     val color by animateColorAsState(
-        if (isActiveLine) Color.White else colorPalette.textDisabled,
-        animationSpec = androidx.compose.animation.core.tween(durationMillis = 260),
+        if (isActiveLine) activeLineColor else colorPalette.textDisabled,
+        animationSpec = tween(durationMillis = lyricsAnimationDuration),
         label = "lyricsLineColor"
     )
     val lineEmphasis by animateFloatAsState(
-        targetValue = if (isActiveLine) 1f else 0.86f,
-        animationSpec = androidx.compose.animation.core.tween(durationMillis = 320),
+        targetValue = if (isActiveLine) {
+            if (PlayerPreferences.lyricsAnimationStyle == PlayerPreferences.LyricsAnimationStyle.Pop) 1.06f else 1f
+        } else 0.86f,
+        animationSpec = tween(durationMillis = (320f / lyricsAnimationSpeed).toInt().coerceIn(80, 1200)),
         label = "lyricsLineEmphasis"
     )
 
@@ -524,7 +553,7 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                 val wordStyle = when {
                     fillProgress >= 1f -> SpanStyle(
                         fontWeight = FontWeight.Bold,
-                        color = Color.White
+                        color = activeLineColor
                     )
                     fillProgress <= 0f -> SpanStyle(
                         fontWeight = FontWeight.Medium,
@@ -534,8 +563,8 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                         fontWeight = FontWeight.Bold,
                         brush = Brush.horizontalGradient(
                             colorStops = arrayOf(
-                                0f to Color.White,
-                                split to Color.White,
+                                0f to (if (PlayerPreferences.lyricsColorMode == PlayerPreferences.LyricsColorMode.RGB) rgbPrimary else activeLineColor),
+                                split to (if (PlayerPreferences.lyricsColorMode == PlayerPreferences.LyricsColorMode.RGB) rgbSecondary else activeLineColor),
                                 (split + 0.001f).coerceAtMost(1f) to colorPalette.textDisabled,
                                 1f to colorPalette.textDisabled
                             )
@@ -551,12 +580,12 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
     } else {
         buildAnnotatedString { append(sentence.toString()) }
     },
-    style = typography.xs.center.medium.color(color),
+    style = typography.xs.center.medium.color(color).copy(fontSize = typography.xs.fontSize * lyricsTextScale),
     modifier = Modifier
         .graphicsLayer {
             scaleX = lineEmphasis
             scaleY = lineEmphasis
-            alpha = 0.68f + (lineEmphasis * 0.32f)
+            alpha = if (PlayerPreferences.lyricsDimInactiveLines) 0.68f + (lineEmphasis * 0.32f) else 1f
         }
         .padding(vertical = 4.dp, horizontal = 32.dp)
 )
@@ -567,7 +596,7 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                 }
             } else BasicText(
                 text = lyrics?.fixed.orEmpty(),
-                style = typography.xs.center.medium.color(colorPalette.onOverlay),
+                style = typography.xs.center.medium.color(colorPalette.onOverlay).copy(fontSize = typography.xs.fontSize * lyricsTextScale),
                 modifier = Modifier
                     .verticalFadingEdge()
                     .verticalScroll(rememberScrollState())
