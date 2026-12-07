@@ -57,6 +57,8 @@ object PlayerPreferences : GlobalPreferencesHolder() {
     var atmosphereBatterySaver by boolean(false)
     var atmospherePreviewUsesCurrentArtwork by boolean(true)
     var atmosphereGlowStrength by float(0.8f)
+    var atmosphereColorBlend by float(0.35f)
+    var atmosphereDepthLayers by int(5)
     var atmosphereReflectionsEnabled by boolean(true)
     var atmosphereDepthEnabled by boolean(true)
     var atmosphereReducedMotion by boolean(false)
@@ -68,7 +70,7 @@ object PlayerPreferences : GlobalPreferencesHolder() {
     }
 
     enum class AtmospherePreset {
-        Cinematic, Liquid, Reactive, Balanced
+        Cinematic, Liquid, Reactive, Aurora, Balanced
     }
 
     var isShowingPrevButtonCollapsed by boolean(false)
