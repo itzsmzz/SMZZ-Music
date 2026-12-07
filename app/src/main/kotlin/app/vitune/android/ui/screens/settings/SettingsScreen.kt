@@ -98,7 +98,7 @@ fun SettingsScreen() {
                         6 -> LyricsStudioSettings()
                         7 -> SecurityCenterSettings()
                         8 -> About()
-                        9 -> CustomisationStudio()
+                        9 -> CustomisationStudio(onBack = { onTabChanged(0) })
                     }
                 }
             }
