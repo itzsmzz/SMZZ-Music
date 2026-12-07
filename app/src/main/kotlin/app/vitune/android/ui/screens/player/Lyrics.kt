@@ -515,7 +515,7 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
     val isActiveLine = index == synchronizedLyrics.index
     val activeLineColor = when (PlayerPreferences.lyricsColorMode) {
         PlayerPreferences.LyricsColorMode.RGB -> rgbPrimary
-        PlayerPreferences.LyricsColorMode.Artwork -> colorPalette.onOverlay
+        PlayerPreferences.LyricsColorMode.Artwork -> colorPalette.accent
         PlayerPreferences.LyricsColorMode.Classic -> Color.White
     }
     val color by animateColorAsState(
@@ -524,8 +524,10 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
         label = "lyricsLineColor"
     )
     val lineEmphasis by animateFloatAsState(
-        targetValue = if (isActiveLine) {
-            if (PlayerPreferences.lyricsAnimationStyle == PlayerPreferences.LyricsAnimationStyle.Pop) 1.06f else 1f
+        targetValue = if (isActiveLine) when (PlayerPreferences.lyricsAnimationStyle) {
+            PlayerPreferences.LyricsAnimationStyle.Pop -> 1.08f
+            PlayerPreferences.LyricsAnimationStyle.Karaoke -> 1.02f
+            else -> 1f
         } else 0.86f,
         animationSpec = tween(durationMillis = (320f / lyricsAnimationSpeed).toInt().coerceIn(80, 1200)),
         label = "lyricsLineEmphasis"
@@ -585,7 +587,11 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
         .graphicsLayer {
             scaleX = lineEmphasis
             scaleY = lineEmphasis
-            alpha = if (PlayerPreferences.lyricsDimInactiveLines) 0.68f + (lineEmphasis * 0.32f) else 1f
+            alpha = when {
+                PlayerPreferences.lyricsAnimationStyle == PlayerPreferences.LyricsAnimationStyle.Fade && !isActiveLine -> 0.35f
+                PlayerPreferences.lyricsDimInactiveLines -> 0.68f + (lineEmphasis * 0.32f)
+                else -> 1f
+            }
         }
         .padding(vertical = 4.dp, horizontal = 32.dp)
 )
