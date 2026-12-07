@@ -213,7 +213,7 @@ internal fun SecurityCenterSettings() {
                 playbackErrors.forEach { entry ->
                     BasicText(
                         text = entry,
-                        style = typography.xxs.secondary,
+                        style = typography.xxs,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
                     )
                 }
