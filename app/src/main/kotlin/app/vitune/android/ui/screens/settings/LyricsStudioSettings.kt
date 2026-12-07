@@ -7,16 +7,11 @@ import app.vitune.android.R
 import app.vitune.android.preferences.PlayerPreferences
 
 @Composable
-internal fun LyricsStudioSettings(onBack: () -> Unit) {
+internal fun LyricsStudioSettings() {
     SettingsCategoryScreen(
-        title = "Lyrics Studio",
+        title = "Lyrics",
         description = "Personalize how lyrics look and move"
     ) {
-        SettingsEntry(
-            title = "Back to Other settings",
-            onClick = onBack
-        )
-
         SettingsGroup(title = "Appearance") {
             var size = remember(PlayerPreferences.lyricsTextScale) {
                 mutableFloatStateOf(PlayerPreferences.lyricsTextScale)
