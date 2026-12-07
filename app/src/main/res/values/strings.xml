@@ -392,7 +392,7 @@
         <item quantity="other">%1$d songs</item>
     </plurals>
 
-    <string name="dynamic_atmosphere_2">Dynamic Atmosphere 2.0</string>
+    <string name="dynamic_atmosphere_2">Dynamic Atmosphere 3.0</string>
     <string name="dynamic_atmosphere_enabled">Enable Dynamic Atmosphere</string>
     <string name="dynamic_atmosphere_enabled_description">Show adaptive ambient lighting behind the player</string>
     <string name="atmosphere_automatic">Automatic mode</string>
