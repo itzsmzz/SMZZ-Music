@@ -492,6 +492,11 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
     }
 
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+        PlaybackDiagnostics.record(
+            this,
+            "TRACK_TRANSITION reason=$reason mediaId=${mediaItem?.mediaId.orEmpty()} " +
+                "title=${mediaItem?.mediaMetadata?.title.orEmpty()}"
+        )
         if (
             AppearancePreferences.hideExplicit &&
             mediaItem?.mediaMetadata?.extras?.songBundle?.explicit == true
@@ -526,6 +531,23 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
 
     override fun onPlayerError(error: PlaybackException) {
         super.onPlayerError(error)
+
+        val currentItem = player.currentMediaItem
+        val causeChain = generateSequence(error as Throwable?) { it.cause }
+            .take(8)
+            .joinToString(" <- ") { cause ->
+                "${cause.javaClass.simpleName}: ${cause.message.orEmpty()}"
+            }
+        PlaybackDiagnostics.record(
+            this,
+            "PLAYER_ERROR code=${error.errorCode} codeName=${error.errorCodeName} " +
+                "message=${error.message.orEmpty()} " +
+                "mediaId=${currentItem?.mediaId.orEmpty()} " +
+                "title=${currentItem?.mediaMetadata?.title.orEmpty()} " +
+                "positionMs=${player.currentPosition} " +
+                "playbackState=${player.playbackState} " +
+                "playWhenReady=${player.playWhenReady} causeChain=$causeChain"
+        )
 
         if (
             error.findCause<InvalidResponseCodeException>()?.responseCode == 416
