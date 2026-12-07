@@ -7,6 +7,9 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -27,8 +30,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -182,6 +187,32 @@ fun Thumbnail(
             val artworkUri = currentWindow.mediaItem.mediaMetadata.artworkUri
                 ?.thumbnail((Dimensions.thumbnails.player.song - 64.dp).px)
 
+            var showArtworkLoading by remember(artworkUri) { mutableStateOf(true) }
+            LaunchedEffect(artworkUri) {
+                showArtworkLoading = true
+                kotlinx.coroutines.delay(2_000)
+                showArtworkLoading = false
+            }
+            val loadingTransition = rememberInfiniteTransition(label = "artwork-loading")
+            val noteRotation by loadingTransition.animateFloat(
+                initialValue = -12f,
+                targetValue = 12f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 110),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "music-note-vibration"
+            )
+            val noteScale by loadingTransition.animateFloat(
+                initialValue = 0.92f,
+                targetValue = 1.08f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 420),
+                    repeatMode = RepeatMode.Reverse
+                ),
+                label = "music-note-pulse"
+            )
+
             // Album artwork
             AsyncImage(
                 model = artworkUri,
@@ -220,6 +251,23 @@ fun Thumbnail(
                         }
                     }
             )
+
+            if (showArtworkLoading) {
+                Image(
+                    painter = painterResource(R.drawable.music_note),
+                    contentDescription = stringResource(R.string.loading),
+                    colorFilter = ColorFilter.tint(colorPalette.accent),
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .height(56.dp)
+                        .aspectRatio(1f)
+                        .graphicsLayer {
+                            rotationZ = noteRotation
+                            scaleX = noteScale
+                            scaleY = noteScale
+                        }
+                )
+            }
 
             Lyrics(
                 mediaId = currentWindow.mediaItem.mediaId,
