@@ -22,6 +22,7 @@ import app.vitune.android.ui.screens.pipedPlaylistRoute
 import app.vitune.android.ui.screens.playlistRoute
 import app.vitune.android.ui.screens.searchRoute
 import app.vitune.android.ui.screens.settingsRoute
+import app.vitune.android.ui.screens.settings.CustomisationStudio
 import app.vitune.compose.persist.PersistMapCleanup
 import app.vitune.compose.routing.Route0
 import app.vitune.compose.routing.RouteHandler
@@ -74,6 +75,7 @@ fun HomeScreen() {
                     tab(4, R.string.artists, R.drawable.person)
                     tab(5, R.string.albums, R.drawable.disc)
                     tab(6, R.string.local, R.drawable.download)
+                    tab(7, "Customise", R.drawable.color_palette)
                 }
             ) { currentTabIndex ->
                 saveableStateHolder.SaveableStateProvider(key = currentTabIndex) {
@@ -132,6 +134,8 @@ fun HomeScreen() {
                         6 -> HomeLocalSongs(
                             onSearchClick = onSearchClick
                         )
+
+                        7 -> CustomisationStudio()
                     }
                 }
             }
