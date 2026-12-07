@@ -81,7 +81,7 @@ fun SettingsScreen() {
                     tab(3, R.string.database, R.drawable.server, canHide = false)
                     tab(4, R.string.sync, R.drawable.sync, canHide = false)
                     tab(5, R.string.other, R.drawable.shapes, canHide = false)
-                    tab(6, R.string.lyrics_settings, R.drawable.music_note, canHide = false)
+                    tab(6, R.string.lyrics_settings, R.drawable.musical_notes, canHide = false)
                     tab(7, R.string.about, R.drawable.information, canHide = false)
                 }
             ) { currentTabIndex ->
