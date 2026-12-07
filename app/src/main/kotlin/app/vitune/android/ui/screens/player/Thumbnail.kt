@@ -255,7 +255,7 @@ fun Thumbnail(
             if (showArtworkLoading) {
                 Image(
                     painter = painterResource(R.drawable.music_note),
-                    contentDescription = stringResource(R.string.loading),
+                    contentDescription = null,
                     colorFilter = ColorFilter.tint(colorPalette.accent),
                     modifier = Modifier
                         .align(Alignment.Center)
