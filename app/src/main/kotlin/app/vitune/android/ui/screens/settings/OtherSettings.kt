@@ -149,6 +149,7 @@ fun OtherSettings() {
                                         PlayerPreferences.AtmospherePreset.Cinematic -> R.string.atmosphere_cinematic
                                         PlayerPreferences.AtmospherePreset.Liquid -> R.string.atmosphere_liquid
                                         PlayerPreferences.AtmospherePreset.Reactive -> R.string.atmosphere_reactive
+                                        PlayerPreferences.AtmospherePreset.Aurora -> R.string.atmosphere_aurora
                                         PlayerPreferences.AtmospherePreset.Balanced -> R.string.atmosphere_balanced
                                     }
                                 )
