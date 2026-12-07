@@ -22,6 +22,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.vitune.android.BuildConfig
 import app.vitune.android.R
+import app.vitune.android.service.PlaybackDiagnostics
 import app.vitune.core.ui.LocalAppearance
 import app.vitune.android.utils.semiBold
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ internal fun SecurityCenterSettings() {
     var selectedApkHash by remember { mutableStateOf<String?>(null) }
     var expectedHash by remember { mutableStateOf("") }
     var hashError by remember { mutableStateOf<String?>(null) }
+    var playbackErrors by remember { mutableStateOf(PlaybackDiagnostics.getEntries(context)) }
 
     val apkPicker = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -185,6 +187,37 @@ internal fun SecurityCenterSettings() {
                     }
                 }
             )
+        }
+
+        SettingsGroup(title = "Playback Diagnostics") {
+            SettingsDescription(
+                text = "Recent track transitions and player errors are stored on this device. " +
+                    "No stream URLs or account details are recorded."
+            )
+            SettingsEntry(
+                title = "Refresh diagnostics",
+                text = "Load the latest playback history",
+                onClick = { playbackErrors = PlaybackDiagnostics.getEntries(context) }
+            )
+            SettingsEntry(
+                title = "Clear diagnostics",
+                text = "Delete the locally stored history",
+                onClick = {
+                    PlaybackDiagnostics.clear(context)
+                    playbackErrors = emptyList()
+                }
+            )
+            if (playbackErrors.isEmpty()) {
+                SettingsDescription(text = "No playback diagnostics recorded yet.")
+            } else {
+                playbackErrors.forEach { entry ->
+                    BasicText(
+                        text = entry,
+                        style = typography.xxs.secondary,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
+                    )
+                }
+            }
         }
 
         SettingsGroup(title = stringResource(R.string.security_official_updates)) {
