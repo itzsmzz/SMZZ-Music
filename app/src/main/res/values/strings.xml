@@ -402,6 +402,11 @@
     <string name="atmosphere_liquid">Liquid</string>
     <string name="atmosphere_reactive">Reactive</string>
     <string name="atmosphere_balanced">Balanced</string>
+    <string name="atmosphere_aurora">Aurora</string>
+    <string name="atmosphere_color_engine">Colour engine</string>
+    <string name="atmosphere_color_blending">Palette blending</string>
+    <string name="atmosphere_color_blending_description">Blend nearby artwork colours for smoother, more unified lighting.</string>
+    <string name="atmosphere_depth_layers_count">Aurora and depth layers</string>
     <string name="atmosphere_intensity">Atmosphere intensity</string>
     <string name="atmosphere_motion_speed">Animation speed</string>
     <string name="atmosphere_battery_saver">Battery-friendly mode</string>
