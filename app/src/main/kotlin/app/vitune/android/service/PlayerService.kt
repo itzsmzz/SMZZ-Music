@@ -495,7 +495,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
         PlaybackDiagnostics.record(
             this,
             "TRACK_TRANSITION reason=$reason mediaId=${mediaItem?.mediaId.orEmpty()} " +
-                "title=${mediaItem?.mediaMetadata?.title.orEmpty()}"
+                "title=${mediaItem?.mediaMetadata?.title?.toString().orEmpty()}"
         )
         if (
             AppearancePreferences.hideExplicit &&
@@ -543,7 +543,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
             "PLAYER_ERROR code=${error.errorCode} codeName=${error.errorCodeName} " +
                 "message=${error.message.orEmpty()} " +
                 "mediaId=${currentItem?.mediaId.orEmpty()} " +
-                "title=${currentItem?.mediaMetadata?.title.orEmpty()} " +
+                "title=${currentItem?.mediaMetadata?.title?.toString().orEmpty()} " +
                 "positionMs=${player.currentPosition} " +
                 "playbackState=${player.playbackState} " +
                 "playWhenReady=${player.playWhenReady} causeChain=$causeChain"
