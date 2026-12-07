@@ -1,6 +1,7 @@
 package app.vitune.android.ui.screens.player
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Left
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Right
 import androidx.compose.animation.ContentTransform
@@ -216,8 +217,8 @@ fun Thumbnail(
             // Album artwork
             AsyncImage(
                 model = artworkUri,
-                placeholder = painterResource(id = R.drawable.ic_launcher_foreground),
-                error = painterResource(id = R.drawable.ic_launcher_foreground),
+                placeholder = painterResource(id = R.drawable.music_note),
+                error = painterResource(id = R.drawable.music_note),
                 contentDescription = null,
                 contentScale = contentScale,
                 modifier = Modifier
@@ -252,13 +253,17 @@ fun Thumbnail(
                     }
             )
 
-            if (showArtworkLoading) {
+            AnimatedVisibility(
+                visible = showArtworkLoading,
+                enter = fadeIn(animationSpec = tween(durationMillis = 180)),
+                exit = fadeOut(animationSpec = tween(durationMillis = 420)),
+                modifier = Modifier.align(Alignment.Center)
+            ) {
                 Image(
                     painter = painterResource(R.drawable.music_note),
                     contentDescription = null,
                     colorFilter = ColorFilter.tint(colorPalette.accent),
                     modifier = Modifier
-                        .align(Alignment.Center)
                         .height(56.dp)
                         .aspectRatio(1f)
                         .graphicsLayer {
