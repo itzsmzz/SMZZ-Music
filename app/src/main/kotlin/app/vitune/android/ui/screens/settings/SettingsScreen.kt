@@ -82,7 +82,8 @@ fun SettingsScreen() {
                     tab(4, R.string.sync, R.drawable.sync, canHide = false)
                     tab(5, R.string.other, R.drawable.shapes, canHide = false)
                     tab(6, R.string.lyrics_settings, R.drawable.musical_notes, canHide = false)
-                    tab(7, R.string.about, R.drawable.information, canHide = false)
+                    tab(7, R.string.security_center, R.drawable.warning_outline, canHide = false)
+                    tab(8, R.string.about, R.drawable.information, canHide = false)
                 }
             ) { currentTabIndex ->
                 saveableStateHolder.SaveableStateProvider(currentTabIndex) {
@@ -94,7 +95,8 @@ fun SettingsScreen() {
                         4 -> SyncSettings()
                         5 -> OtherSettings()
                         6 -> LyricsStudioSettings()
-                        7 -> About()
+                        7 -> SecurityCenterSettings()
+                        8 -> About()
                     }
                 }
             }
