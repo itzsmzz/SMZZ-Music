@@ -456,4 +456,29 @@
     <string name="lyrics_dim_inactive">Dim inactive lines</string>
     <string name="lyrics_studio_note">Word-level effects require enhanced word-timestamp lyrics. Standard LRC remains supported.</string>
 
+
+    <string name="security_center">Security Center</string>
+    <string name="security_center_description">Check app identity, compare APK fingerprints and find official updates.</string>
+    <string name="security_app_integrity">App identity</string>
+    <string name="security_app_version">Installed version</string>
+    <string name="security_package_name">Package name</string>
+    <string name="security_installed_from">Installation source</string>
+    <string name="security_signing_fingerprint">Signing certificate SHA-256</string>
+    <string name="security_fingerprint_note">This fingerprint identifies the certificate used to sign this installed app. It is not a malware scan or a guarantee that an APK is safe.</string>
+    <string name="security_apk_check">APK checksum checker</string>
+    <string name="security_choose_apk">Choose an APK to calculate its SHA-256</string>
+    <string name="security_choose_apk_description">Select an APK file. SMZZ Music calculates its checksum on this device.</string>
+    <string name="security_calculated_hash">Calculated SHA-256:\n%1$s</string>
+    <string name="security_expected_hash">Trusted SHA-256 checksum</string>
+    <string name="security_hash_match">Checksum matches the trusted value you entered.</string>
+    <string name="security_hash_mismatch">Checksum does not match. Do not install this APK unless you can confirm the correct checksum from the publisher.</string>
+    <string name="security_hash_note">Only compare against a checksum published through a trusted official channel. Calculating a checksum alone does not prove an APK is safe.</string>
+    <string name="security_play_protect">Google Play Protect</string>
+    <string name="security_play_protect_description">Keep Play Protect enabled and allow Android to scan apps. If it warns or blocks an APK, do not bypass the warning unless the publisher and file have been independently verified.</string>
+    <string name="security_open_device_security">Open Android security settings</string>
+    <string name="security_open_device_security_description">Review your device security and app protection settings.</string>
+    <string name="security_official_updates">Official updates</string>
+    <string name="security_github_releases">SMZZ Music releases</string>
+    <string name="security_github_releases_description">Open the official GitHub releases page for APKs and release notes.</string>
+
 </resources>
