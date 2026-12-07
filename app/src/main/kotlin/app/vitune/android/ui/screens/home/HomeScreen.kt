@@ -135,7 +135,7 @@ fun HomeScreen() {
                             onSearchClick = onSearchClick
                         )
 
-                        7 -> CustomisationStudio()
+                        7 -> CustomisationStudio(onBack = { UIStatePreferences.homeScreenTabIndex = 0 })
                     }
                 }
             }
