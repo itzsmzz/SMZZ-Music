@@ -52,6 +52,35 @@ internal fun AtmosphereAdvancedSettings(
             )
         }
 
+        SettingsGroup(title = stringResource(R.string.atmosphere_color_engine)) {
+            var colorBlend by remember(PlayerPreferences.atmosphereColorBlend) {
+                mutableFloatStateOf(PlayerPreferences.atmosphereColorBlend)
+            }
+            SliderSettingsEntry(
+                title = stringResource(R.string.atmosphere_color_blending),
+                text = stringResource(R.string.atmosphere_color_blending_description),
+                state = colorBlend,
+                range = 0f..1f,
+                onSlide = { colorBlend = it },
+                onSlideComplete = { PlayerPreferences.atmosphereColorBlend = colorBlend },
+                toDisplay = { "${(it * 100).toInt()}%" }
+            )
+
+            var depthLayers by remember(PlayerPreferences.atmosphereDepthLayers) {
+                mutableFloatStateOf(PlayerPreferences.atmosphereDepthLayers.toFloat())
+            }
+            SliderSettingsEntry(
+                title = stringResource(R.string.atmosphere_depth_layers_count),
+                text = "",
+                state = depthLayers,
+                range = 2f..8f,
+                onSlide = { depthLayers = it },
+                onSlideComplete = { PlayerPreferences.atmosphereDepthLayers = depthLayers.toInt() },
+                toDisplay = { it.toInt().toString() },
+                steps = 5
+            )
+        }
+
         SettingsGroup(title = stringResource(R.string.atmosphere_motion)) {
             SwitchSettingsEntry(
                 title = stringResource(R.string.atmosphere_reduced_motion),
