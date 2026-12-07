@@ -84,6 +84,7 @@ fun SettingsScreen() {
                     tab(6, R.string.lyrics_settings, R.drawable.musical_notes, canHide = false)
                     tab(7, R.string.security_center, R.drawable.warning_outline, canHide = false)
                     tab(8, R.string.about, R.drawable.information, canHide = false)
+                    tab(9, "Customise", R.drawable.color_palette, canHide = false)
                 }
             ) { currentTabIndex ->
                 saveableStateHolder.SaveableStateProvider(currentTabIndex) {
@@ -97,6 +98,7 @@ fun SettingsScreen() {
                         6 -> LyricsStudioSettings()
                         7 -> SecurityCenterSettings()
                         8 -> About()
+                        9 -> CustomisationStudio()
                     }
                 }
             }
