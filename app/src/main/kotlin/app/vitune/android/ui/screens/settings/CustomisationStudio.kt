@@ -97,7 +97,7 @@ fun CustomisationStudio() {
             "Global Theme" -> AppearanceSettings()
             "Music Player" -> PlayerSettings()
             "Lyrics Studio" -> LyricsStudioSettings()
-            "Animations" -> AtmosphereAdvancedSettings()
+            "Animations" -> AtmosphereAdvancedSettings(onBack = { selectedCategory = null })
             else -> SettingsCategoryScreen(
                 title = selectedCategory ?: "Customisation",
                 description = "Customisation controls for this category"
