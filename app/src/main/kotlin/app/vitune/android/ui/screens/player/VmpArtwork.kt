@@ -3,6 +3,7 @@ package app.vitune.android.ui.screens.player
 import android.content.Context
 import android.graphics.Color as AndroidColor
 import android.view.View
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -78,12 +79,14 @@ fun VmpArtwork(
     }
 
     val selectedVideoId = videoId ?: return
+    var embedFailed by remember(selectedVideoId) { mutableStateOf(false) }
+    if (embedFailed) return
     var webView by remember { mutableStateOf<VmpWebView?>(null) }
 
     AndroidView(
         modifier = modifier,
         factory = { context ->
-            VmpWebView(context).apply {
+            VmpWebView(context) { embedFailed = true }.apply {
                 setBackgroundColor(AndroidColor.BLACK)
                 settings.javaScriptEnabled = true
                 settings.domStorageEnabled = true
@@ -130,10 +133,27 @@ fun VmpArtwork(
     }
 }
 
-private class VmpWebView(context: Context) : WebView(context) {
+private class VmpWebView(
+    context: Context,
+    onEmbedError: () -> Unit
+) : WebView(context) {
+    init {
+        addJavascriptInterface(VmpJavascriptBridge(this, onEmbedError), "VmpBridge")
+    }
+
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
         if (visibility == View.VISIBLE) onResume() else onPause()
+    }
+}
+
+private class VmpJavascriptBridge(
+    private val webView: WebView,
+    private val onEmbedError: () -> Unit
+) {
+    @JavascriptInterface
+    fun onError() {
+        webView.post { onEmbedError() }
     }
 }
 
@@ -146,17 +166,44 @@ private fun youtubeEmbedHtml(videoId: String): String = """
     <head>
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
       <style>
-        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
-        iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+        html, body, #player { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; }
       </style>
     </head>
     <body>
-      <iframe
-        src="https://www.youtube.com/embed/$videoId?autoplay=1&amp;mute=1&amp;playsinline=1&amp;controls=0&amp;loop=1&amp;playlist=$videoId&amp;rel=0&amp;modestbranding=1"
-        title="Official music video"
-        allow="autoplay; encrypted-media; picture-in-picture"
-        referrerpolicy="strict-origin-when-cross-origin">
-      </iframe>
+      <div id="player"></div>
+      <script>
+        var vmpReady = false;
+        function onYouTubeIframeAPIReady() {
+          new YT.Player('player', {
+            width: '100%',
+            height: '100%',
+            videoId: '$videoId',
+            playerVars: {
+              autoplay: 1,
+              controls: 0,
+              loop: 1,
+              playlist: '$videoId',
+              playsinline: 1,
+              rel: 0,
+              modestbranding: 1
+            },
+            events: {
+              onReady: function(event) {
+                vmpReady = true;
+                event.target.mute();
+                event.target.playVideo();
+              },
+              onError: function() {
+                if (window.VmpBridge) window.VmpBridge.onError();
+              }
+            }
+          });
+        }
+        setTimeout(function() {
+          if (!vmpReady && window.VmpBridge) window.VmpBridge.onError();
+        }, 20000);
+      </script>
+      <script src="https://www.youtube.com/iframe_api"></script>
     </body>
     </html>
 """.trimIndent()
