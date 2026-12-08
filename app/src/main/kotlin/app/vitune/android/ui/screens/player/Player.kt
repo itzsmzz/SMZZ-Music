@@ -472,37 +472,63 @@ fun Player(
             modifier = Modifier
                 .fillMaxSize()
                 .clip(shape)
+                .background(
+                    Brush.verticalGradient(
+                        0.5f to colorPalette.background1,
+                        1f to colorPalette.background0
+                    )
+                )
         ) {
-            val currentMedia = mediaItem?.toUiMedia(duration)
-            if (currentMedia != null && binder != null) {
-                FullscreenPlayerStyle(
-                    media = currentMedia,
-                    artwork = metadata?.artworkUri,
-                    binder = binder,
-                    position = position,
-                    isPlaying = shouldBePlaying,
-                    likedAt = likedAt,
-                    onToggleLike = {
-                        likedAt = if (likedAt == null) System.currentTimeMillis() else null
-                    },
-                    onLyrics = { isShowingLyrics = !isShowingLyrics },
-                    onExpandLyrics = { isShowingLyricsDialog = true },
-                    onMore = {
-                        mediaItem?.let { item ->
-                            menuState.display {
-                                PlayerMenu(
-                                    onDismiss = menuState::hide,
-                                    mediaItem = item,
-                                    binder = binder
-                                )
-                            }
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .then(containerModifier)
+            if (dynamicAtmosphereEnabled) {
+                DynamicAtmosphere(
+                    artworkUri = metadata?.artworkUri,
+                    modifier = Modifier.fillMaxSize()
                 )
             }
+
+            if (isLandscape) Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxSize()
+                .then(containerModifier)
+                .padding(top = 32.dp)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .weight(0.66f)
+                    .padding(bottom = 16.dp)
+            ) {
+                thumbnailContent(Modifier.padding(horizontal = 16.dp))
+            }
+
+            controlsContent(
+                Modifier
+                    .padding(vertical = 8.dp)
+                    .fillMaxHeight()
+                    .weight(1f)
+            )
+        } else Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .fillMaxSize()
+                .then(containerModifier)
+                .padding(top = 54.dp)
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.weight(1.25f)
+            ) {
+                thumbnailContent(Modifier.padding(horizontal = 32.dp, vertical = 8.dp))
+            }
+
+            controlsContent(
+                Modifier
+                    .padding(vertical = 8.dp)
+                    .fillMaxWidth()
+                    .weight(1f)
+            )
+        }
         }
 
         var audioDialogOpen by rememberSaveable { mutableStateOf(false) }
