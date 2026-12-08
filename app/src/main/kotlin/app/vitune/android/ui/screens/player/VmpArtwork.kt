@@ -14,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
@@ -93,13 +94,16 @@ fun VmpArtwork(
     var embedFailed by remember(selectedVideoId) { mutableStateOf(false) }
     if (embedFailed) return
     var webView by remember { mutableStateOf<VmpWebView?>(null) }
+    val latestEmbedErrorHandler = rememberUpdatedState {
+        VmpVideoIdCache.remove(cacheKey)
+        embedFailed = true
+    }
 
     AndroidView(
         modifier = modifier,
         factory = { context ->
             VmpWebView(context) {
-                VmpVideoIdCache.remove(cacheKey)
-                embedFailed = true
+                latestEmbedErrorHandler.value()
             }.apply {
                 setBackgroundColor(AndroidColor.BLACK)
                 settings.javaScriptEnabled = true
@@ -211,12 +215,15 @@ private fun youtubeEmbedHtml(videoId: String): String = """
         var vmpPlaybackTimer = null;
 
         function reportVmpFailure() {
-          if (vmpFailureReported || vmpPlaying) return;
+          if (vmpFailureReported) return;
           vmpFailureReported = true;
+          if (vmpPlaybackTimer) clearTimeout(vmpPlaybackTimer);
+          if (vmpApiTimer) clearTimeout(vmpApiTimer);
           if (window.VmpBridge) window.VmpBridge.onError();
         }
 
         function onYouTubeIframeAPIReady() {
+          if (vmpApiTimer) clearTimeout(vmpApiTimer);
           try {
             new YT.Player('player', {
               width: '100%',
