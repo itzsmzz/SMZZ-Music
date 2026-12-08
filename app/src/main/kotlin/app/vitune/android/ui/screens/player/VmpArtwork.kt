@@ -39,6 +39,8 @@ fun VmpArtwork(
         mutableStateOf<String?>(null)
     }
 
+    val cacheKey = "${normalizeVmpText(title)}|${normalizeVmpText(artist)}"
+
     LaunchedEffect(title, artist) {
         videoId = null
 
@@ -46,7 +48,6 @@ fun VmpArtwork(
         val cleanArtist = artist?.trim().orEmpty()
         if (cleanTitle.isBlank() || cleanArtist.isBlank()) return@LaunchedEffect
 
-        val cacheKey = "${normalizeVmpText(cleanTitle)}|${normalizeVmpText(cleanArtist)}"
         VmpVideoIdCache.get(cacheKey)?.let {
             videoId = it
             return@LaunchedEffect
@@ -96,7 +97,10 @@ fun VmpArtwork(
     AndroidView(
         modifier = modifier,
         factory = { context ->
-            VmpWebView(context) { embedFailed = true }.apply {
+            VmpWebView(context) {
+                VmpVideoIdCache.remove(cacheKey)
+                embedFailed = true
+            }.apply {
                 setBackgroundColor(AndroidColor.BLACK)
                 settings.javaScriptEnabled = true
                 settings.cacheMode = WebSettings.LOAD_NO_CACHE
@@ -172,6 +176,11 @@ private object VmpVideoIdCache {
 
     @Synchronized
     fun get(key: String): String? = entries[key]
+
+    @Synchronized
+    fun remove(key: String) {
+        entries.remove(key)
+    }
 
     @Synchronized
     fun put(key: String, videoId: String) {
