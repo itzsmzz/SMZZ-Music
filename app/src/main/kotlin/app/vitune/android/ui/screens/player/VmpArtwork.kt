@@ -55,7 +55,7 @@ fun VmpArtwork(
             )
         }
 
-        videoId = result.getOrNull()
+        videoId = result?.getOrNull()
             ?.items
             ?.firstNotNullOfOrNull { candidate ->
                 val candidateTitle = normalizeVmpText(candidate.info?.name)
