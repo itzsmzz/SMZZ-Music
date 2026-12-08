@@ -85,6 +85,7 @@ fun SettingsScreen() {
                     tab(7, R.string.security_center, R.drawable.warning_outline, canHide = false)
                     tab(8, R.string.about, R.drawable.information, canHide = false)
                     tab(9, "Customise", R.drawable.color_palette, canHide = false)
+                    tab(10, "Notification Studio", R.drawable.information, canHide = false)
                 }
             ) { currentTabIndex ->
                 saveableStateHolder.SaveableStateProvider(currentTabIndex) {
@@ -99,6 +100,7 @@ fun SettingsScreen() {
                         7 -> SecurityCenterSettings()
                         8 -> About()
                         9 -> CustomisationStudio(onBack = { onTabChanged(0) })
+                        10 -> NotificationStudioSettings()
                     }
                 }
             }
