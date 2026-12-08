@@ -27,11 +27,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.media3.common.Player
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -89,6 +92,23 @@ fun Thumbnail(
     showLyricsControls: Boolean = true
 ) {
     val binder = LocalPlayerServiceBinder.current
+    val player = binder?.player
+    var isPlaybackActive by remember(player) {
+        mutableStateOf(player?.isPlaying == true)
+    }
+
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                isPlaybackActive = isPlaying
+            }
+        }
+        player?.addListener(listener)
+        onDispose {
+            player?.removeListener(listener)
+        }
+    }
+
     val [colorPalette, _, _, thumbnailShape] = LocalAppearance.current
 
     val [window, error] = windowState()
@@ -224,6 +244,48 @@ fun Thumbnail(
             )
 
 
+
+            // Optional VMP layer. The album artwork remains underneath as a fallback.
+            if (
+                PlayerPreferences.vmpEnabled &&
+                isPlaybackActive &&
+                window == currentWindow &&
+                !isShowingLyrics &&
+                !isShowingStatsForNerds &&
+                error == null &&
+                !isInPip &&
+                !currentWindow.mediaItem.isLocal
+            ) {
+                VmpArtwork(
+                    title = currentWindow.mediaItem.mediaMetadata.title?.toString(),
+                    artist = currentWindow.mediaItem.mediaMetadata.artist?.toString(),
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .fillMaxSize()
+                )
+                // Keep the artwork's existing tap, long-press and double-tap gestures.
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .fillMaxSize()
+                        .pointerInput(currentWindow.mediaItem.mediaId) {
+                            detectTapGestures(
+                                onTap = { onShowLyrics(true) },
+                                onLongPress = { onShowStatsForNerds(true) },
+                                onDoubleTap = {
+                                    if (likedAt == null) {
+                                        setLikedAt(System.currentTimeMillis())
+                                    }
+                                    coroutineScope.launch {
+                                        val spec = tween<Float>(durationMillis = 500)
+                                        transitionState.animateTo(true, spec)
+                                        transitionState.animateTo(false, spec)
+                                    }
+                                }
+                            )
+                        }
+                )
+            }
 
             Lyrics(
                 mediaId = currentWindow.mediaItem.mediaId,

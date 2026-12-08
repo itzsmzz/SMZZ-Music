@@ -82,6 +82,10 @@ object PlayerPreferences : GlobalPreferencesHolder() {
     var wavySeekBarQuality by enum(WavySeekBarQuality.Great)
     var showLike by boolean(false)
 
+    // SMZZ Music Video Music Picture (VMP)
+    val vmpEnabledProperty = boolean(false)
+    var vmpEnabled by vmpEnabledProperty
+
     // SMZZ Music notification presentation preferences
     val notificationShowArtworkProperty = boolean(true)
     var notificationShowArtwork by notificationShowArtworkProperty
