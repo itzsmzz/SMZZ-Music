@@ -81,6 +81,14 @@ object PlayerPreferences : GlobalPreferencesHolder() {
     var seekBarStyle by enum(SeekBarStyle.Wavy)
     var wavySeekBarQuality by enum(WavySeekBarQuality.Great)
     var showLike by boolean(false)
+
+    // SMZZ Music notification presentation preferences
+    val notificationShowArtworkProperty = boolean(true)
+    var notificationShowArtwork by notificationShowArtworkProperty
+    val notificationShowLikeProperty = boolean(true)
+    var notificationShowLike by notificationShowLikeProperty
+    val notificationShowLoopProperty = boolean(true)
+    var notificationShowLoop by notificationShowLoopProperty
     var showRemaining by boolean(false)
     var lyricsKeepScreenAwake by boolean(false)
     var lyricsShowSystemBars by boolean(true)
