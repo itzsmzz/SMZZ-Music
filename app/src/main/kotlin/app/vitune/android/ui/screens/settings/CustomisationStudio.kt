@@ -104,13 +104,14 @@ fun CustomisationStudio(onBack: () -> Unit = {}) {
                     "Queue" -> QueueStudioSettings()
                     "Lock Screen" -> LockScreenStudioSettings()
                     "Advanced" -> AdvancedStudioSettings()
+                    "Notifications" -> NotificationStudioSettings()
                     else -> SettingsCategoryScreen(
                         title = selectedCategory ?: "Customisation",
                         description = "This section is part of the Studio layout"
                     ) {
                         SettingsGroup(title = "Controls in progress") {
                             SettingsDescription(
-                                text = "Dedicated Home Screen, Navigation and Notifications controls are not connected yet. Existing app settings have not been changed."
+                                text = "Dedicated Home Screen and Navigation controls are not connected yet. Notification controls open Notification Studio."
                             )
                         }
                     }
