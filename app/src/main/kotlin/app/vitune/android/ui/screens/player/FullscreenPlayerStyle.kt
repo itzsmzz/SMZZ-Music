@@ -113,7 +113,7 @@ internal fun FullscreenPlayerStyle(
                 ) {
                     BasicText(
                         if (likedAt == null) "♡" else "♥",
-                        style = typography.xl.copy(color = white)
+                        style = typography.l.copy(color = white)
                     )
                 }
             }
@@ -175,11 +175,10 @@ internal fun FullscreenPlayerStyle(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                IconButton(
-                    icon = R.drawable.lyrics,
-                    color = white,
-                    onClick = onLyrics,
-                    modifier = Modifier.size(24.dp)
+                BasicText(
+                    "Lyrics",
+                    style = typography.s.copy(color = white),
+                    modifier = Modifier.clickable(onClick = onLyrics)
                 )
                 IconButton(
                     icon = R.drawable.expand,
