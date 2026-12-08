@@ -5,6 +5,7 @@ import android.graphics.Color as AndroidColor
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.compose.runtime.Composable
@@ -26,7 +27,7 @@ import kotlinx.coroutines.withContext
 /**
  * Displays a muted official music-video embed for the current track.
  * Only YouTube results marked as official music videos are eligible.
- * No video files are downloaded or cached.
+ * The app does not create a separate video-file cache; playback is streamed by YouTube.
  */
 @Composable
 fun VmpArtwork(
@@ -45,6 +46,12 @@ fun VmpArtwork(
         val cleanArtist = artist?.trim().orEmpty()
         if (cleanTitle.isBlank() || cleanArtist.isBlank()) return@LaunchedEffect
 
+        val cacheKey = "${normalizeVmpText(cleanTitle)}|${normalizeVmpText(cleanArtist)}"
+        VmpVideoIdCache.get(cacheKey)?.let {
+            videoId = it
+            return@LaunchedEffect
+        }
+
         val result = withContext(Dispatchers.IO) {
             Innertube.searchPage(
                 body = SearchBody(
@@ -55,7 +62,7 @@ fun VmpArtwork(
             )
         }
 
-        videoId = result?.getOrNull()
+        val matchedVideoId = result?.getOrNull()
             ?.items
             ?.firstNotNullOfOrNull { candidate ->
                 val candidateTitle = normalizeVmpText(candidate.info?.name)
@@ -76,6 +83,9 @@ fun VmpArtwork(
                         it.matches(Regex("[A-Za-z0-9_-]{11}"))
                 }
             }
+
+        videoId = matchedVideoId
+        matchedVideoId?.let { VmpVideoIdCache.put(cacheKey, it) }
     }
 
     val selectedVideoId = videoId ?: return
@@ -89,6 +99,7 @@ fun VmpArtwork(
             VmpWebView(context) { embedFailed = true }.apply {
                 setBackgroundColor(AndroidColor.BLACK)
                 settings.javaScriptEnabled = true
+                settings.cacheMode = WebSettings.LOAD_NO_CACHE
                 settings.domStorageEnabled = true
                 settings.mediaPlaybackRequiresUserGesture = false
                 settings.loadWithOverviewMode = true
@@ -128,7 +139,6 @@ fun VmpArtwork(
             view?.stopLoading()
             view?.loadUrl("about:blank")
             view?.destroy()
-            if (webView === view) webView = null
         }
     }
 }
@@ -157,6 +167,21 @@ private class VmpJavascriptBridge(
     }
 }
 
+private object VmpVideoIdCache {
+    private val entries = LinkedHashMap<String, String>()
+
+    @Synchronized
+    fun get(key: String): String? = entries[key]
+
+    @Synchronized
+    fun put(key: String, videoId: String) {
+        entries[key] = videoId
+        if (entries.size > 64) {
+            entries.keys.firstOrNull()?.let(entries::remove)
+        }
+    }
+}
+
 private fun normalizeVmpText(value: String?): String =
     value.orEmpty().lowercase().replace(Regex("[^a-z0-9]"), "")
 
@@ -179,7 +204,6 @@ private fun youtubeEmbedHtml(videoId: String): String = """
             height: '100%',
             videoId: '$videoId',
             playerVars: {
-              autoplay: 1,
               controls: 0,
               loop: 1,
               playlist: '$videoId',
