@@ -206,37 +206,61 @@ private fun youtubeEmbedHtml(videoId: String): String = """
     <body>
       <div id="player"></div>
       <script>
-        var vmpReady = false;
-        function onYouTubeIframeAPIReady() {
-          new YT.Player('player', {
-            width: '100%',
-            height: '100%',
-            videoId: '$videoId',
-            playerVars: {
-              controls: 0,
-              loop: 1,
-              playlist: '$videoId',
-              playsinline: 1,
-              rel: 0,
-              modestbranding: 1
-            },
-            events: {
-              onReady: function(event) {
-                vmpReady = true;
-                event.target.mute();
-                event.target.playVideo();
-              },
-              onError: function() {
-                if (window.VmpBridge) window.VmpBridge.onError();
-              }
-            }
-          });
+        var vmpPlaying = false;
+        var vmpFailureReported = false;
+        var vmpPlaybackTimer = null;
+
+        function reportVmpFailure() {
+          if (vmpFailureReported || vmpPlaying) return;
+          vmpFailureReported = true;
+          if (window.VmpBridge) window.VmpBridge.onError();
         }
-        setTimeout(function() {
-          if (!vmpReady && window.VmpBridge) window.VmpBridge.onError();
-        }, 20000);
+
+        function onYouTubeIframeAPIReady() {
+          try {
+            new YT.Player('player', {
+              width: '100%',
+              height: '100%',
+              videoId: '$videoId',
+              playerVars: {
+                controls: 0,
+                loop: 1,
+                playlist: '$videoId',
+                playsinline: 1,
+                rel: 0,
+                modestbranding: 1,
+                enablejsapi: 1,
+                origin: 'https://www.youtube.com'
+              },
+              events: {
+                onReady: function(event) {
+                  event.target.mute();
+                  event.target.playVideo();
+                  vmpPlaybackTimer = setTimeout(reportVmpFailure, 12000);
+                },
+                onStateChange: function(event) {
+                  if (event.data === YT.PlayerState.PLAYING) {
+                    vmpPlaying = true;
+                    if (vmpPlaybackTimer) clearTimeout(vmpPlaybackTimer);
+                  }
+                },
+                onError: reportVmpFailure
+              }
+            });
+          } catch (error) {
+            reportVmpFailure();
+          }
+        }
+
+        // Also catch a blocked or unavailable IFrame API script.
+        var vmpApiTimer = setTimeout(reportVmpFailure, 20000);
+        window.addEventListener('error', function(event) {
+          if (event.target && event.target.tagName === 'SCRIPT') {
+            reportVmpFailure();
+          }
+        }, true);
       </script>
-      <script src="https://www.youtube.com/iframe_api"></script>
+      <script src="https://www.youtube.com/iframe_api" onerror="reportVmpFailure()"></script>
     </body>
     </html>
 """.trimIndent()
