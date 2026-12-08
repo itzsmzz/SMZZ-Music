@@ -385,6 +385,9 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                 updateRepeatMode()
                 updateNotification()
             }
+            subscribe(PlayerPreferences.notificationShowArtworkProperty) { updateNotification() }
+            subscribe(PlayerPreferences.notificationShowLikeProperty) { updateNotification() }
+            subscribe(PlayerPreferences.notificationShowLoopProperty) { updateNotification() }
             subscribe(PlayerPreferences.volumeNormalizationBaseGainProperty) { maybeNormalizeVolume() }
             subscribe(PlayerPreferences.volumeNormalizationProperty) { maybeNormalizeVolume() }
             subscribe(PlayerPreferences.sponsorBlockEnabledProperty) { maybeSponsorBlock() }
@@ -1014,7 +1017,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                 .setContentTitle(mediaMetadata.title?.toString().orEmpty())
                 .setContentText(mediaMetadata.artist?.toString().orEmpty())
                 .setSubText(player.playerError?.message)
-                .setLargeIcon(bitmapProvider.bitmap)
+                .setLargeIcon(bitmapProvider.bitmap.takeIf { PlayerPreferences.notificationShowArtwork })
                 .setAutoCancel(false)
                 .setOnlyAlertOnce(true)
                 .setShowWhen(false)
@@ -1053,16 +1056,20 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                     getString(R.string.skip_forward),
                     notificationActionReceiver.next.pendingIntent
                 )
-                .addAction(
-                    if (isLikedState.value) R.drawable.heart else R.drawable.heart_outline,
-                    getString(R.string.like),
-                    notificationActionReceiver.like.pendingIntent
-                )
-                .addAction(
-                    if (PlayerPreferences.trackLoopEnabled) R.drawable.repeat_on else R.drawable.repeat,
-                    getString(R.string.queue_loop),
-                    notificationActionReceiver.loop.pendingIntent
-                )
+                .let { builder ->
+                    if (PlayerPreferences.notificationShowLike) builder.addAction(
+                        if (isLikedState.value) R.drawable.heart else R.drawable.heart_outline,
+                        getString(R.string.like),
+                        notificationActionReceiver.like.pendingIntent
+                    ) else builder
+                }
+                .let { builder ->
+                    if (PlayerPreferences.notificationShowLoop) builder.addAction(
+                        if (PlayerPreferences.trackLoopEnabled) R.drawable.repeat_on else R.drawable.repeat,
+                        getString(R.string.queue_loop),
+                        notificationActionReceiver.loop.pendingIntent
+                    ) else builder
+                }
                 .setStyle(
                     androidx.media.app.NotificationCompat.MediaStyle()
                         .setShowActionsInCompactView(0, 1, 2)
