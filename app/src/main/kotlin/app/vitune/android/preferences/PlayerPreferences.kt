@@ -40,14 +40,16 @@ object PlayerPreferences : GlobalPreferencesHolder() {
     var isShowingSynchronizedLyrics by boolean(false)
     var wordByWordLyricsEnabled by boolean(true)
     var lyricsTextScale by float(1f)
-    var lyricsAnimationStyle by enum(LyricsAnimationStyle.Smooth)
+    var lyricsAnimationStyle by enum(LyricsAnimationStyle.Mixed)
     var lyricsColorMode by enum(LyricsColorMode.Classic)
+    var lyricsManualActiveColor by int(0xFFFFFFFF.toInt())
+    var lyricsManualInactiveColor by int(0xFF9E9E9E.toInt())
     var lyricsAnimationSpeed by float(1f)
     var lyricsAutoScroll by boolean(true)
     var lyricsDimInactiveLines by boolean(true)
 
-    enum class LyricsAnimationStyle { Smooth, Karaoke, Fade, Pop }
-    enum class LyricsColorMode { Classic, RGB, Artwork }
+    enum class LyricsAnimationStyle { Mixed, Smooth, Karaoke, Fade, Pop }
+    enum class LyricsColorMode { Classic, Manual, RGB, Artwork }
 
     var dynamicAtmosphereEnabled by boolean(true)
     var atmosphereAutomaticMode by boolean(true)
