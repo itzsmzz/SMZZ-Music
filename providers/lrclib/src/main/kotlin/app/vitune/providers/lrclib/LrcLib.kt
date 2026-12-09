@@ -285,6 +285,69 @@ object LrcParser {
         }
     }
 
+    /**
+     * Returns real Enhanced LRC word timings when present, and estimates word
+     * timings for ordinary LRC lines when they are not. Estimated timings are
+     * distributed across the interval before the next lyric line (or track end).
+     */
+    fun parseWordTimingsWithFallback(
+        raw: String,
+        duration: Long? = null
+    ): List<TimedLine> {
+        val enhancedByTimestamp = parseWordTimings(raw, duration)
+            .associateBy { it.timestamp }
+
+        val lyricLines = parse(raw)
+            .orEmpty()
+            .filterIsInstance<Line.Lyric>()
+            .sortedBy { it.timestamp }
+
+        if (lyricLines.isEmpty()) return emptyList()
+
+        return lyricLines.mapNotNull { line ->
+            enhancedByTimestamp[line.timestamp]?.let { return@mapNotNull it }
+
+            val plainText = wordTimestampRegex.replace(line.line, "").trim()
+            val words = plainText.split(Regex("\\s+"))
+                .filter { it.isNotBlank() }
+
+            if (words.isEmpty()) return@mapNotNull null
+
+            val nextLineTimestamp = lyricLines.firstOrNull {
+                it.timestamp > line.timestamp
+            }?.timestamp
+
+            val naturalEnd = nextLineTimestamp
+                ?: duration?.takeIf { it > line.timestamp }
+                ?: (line.timestamp + 3_000L)
+
+            val minimumSpan = words.size * 90L
+            val lineEnd = maxOf(naturalEnd, line.timestamp + minimumSpan)
+            val span = lineEnd - line.timestamp
+            val totalWeight = words.sumOf { it.length.coerceAtLeast(1) }.toLong()
+            var elapsedWeight = 0L
+
+            val timedWords = words.map { word ->
+                val startTime = line.timestamp +
+                    (span * elapsedWeight / totalWeight)
+                elapsedWeight += word.length.coerceAtLeast(1)
+                val endTime = line.timestamp +
+                    (span * elapsedWeight / totalWeight)
+
+                TimedWord(
+                    text = word,
+                    startTime = startTime,
+                    endTime = maxOf(endTime, startTime + 1L)
+                )
+            }
+
+            TimedLine(
+                timestamp = line.timestamp,
+                words = timedWords
+            )
+        }
+    }
+
     private fun <T> Result<T>.handleError(logging: Boolean) =
         onFailure {
             when {
