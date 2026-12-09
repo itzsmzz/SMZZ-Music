@@ -516,10 +516,14 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
     val activeLineColor = when (PlayerPreferences.lyricsColorMode) {
         PlayerPreferences.LyricsColorMode.RGB -> rgbPrimary
         PlayerPreferences.LyricsColorMode.Artwork -> colorPalette.accent
+        PlayerPreferences.LyricsColorMode.Manual -> Color(PlayerPreferences.lyricsManualActiveColor)
         PlayerPreferences.LyricsColorMode.Classic -> Color.White
     }
+    val inactiveLineColor = if (PlayerPreferences.lyricsColorMode == PlayerPreferences.LyricsColorMode.Manual) {
+        Color(PlayerPreferences.lyricsManualInactiveColor)
+    } else colorPalette.textDisabled
     val color by animateColorAsState(
-        if (isActiveLine) activeLineColor else colorPalette.textDisabled,
+        if (isActiveLine) activeLineColor else inactiveLineColor,
         animationSpec = tween(durationMillis = lyricsAnimationDuration),
         label = "lyricsLineColor"
     )
@@ -527,6 +531,7 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
         targetValue = if (isActiveLine) when (PlayerPreferences.lyricsAnimationStyle) {
             PlayerPreferences.LyricsAnimationStyle.Pop -> 1.08f
             PlayerPreferences.LyricsAnimationStyle.Karaoke -> 1.02f
+            PlayerPreferences.LyricsAnimationStyle.Mixed -> 1.04f
             else -> 1f
         } else 0.86f,
         animationSpec = tween(durationMillis = (320f / lyricsAnimationSpeed).toInt().coerceIn(80, 1200)),
@@ -559,7 +564,7 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                     )
                     fillProgress <= 0f -> SpanStyle(
                         fontWeight = FontWeight.Medium,
-                        color = colorPalette.textDisabled
+                        color = inactiveLineColor
                     )
                     else -> SpanStyle(
                         fontWeight = FontWeight.Bold,
@@ -567,8 +572,8 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                             colorStops = arrayOf(
                                 0f to (if (PlayerPreferences.lyricsColorMode == PlayerPreferences.LyricsColorMode.RGB) rgbPrimary else activeLineColor),
                                 split to (if (PlayerPreferences.lyricsColorMode == PlayerPreferences.LyricsColorMode.RGB) rgbSecondary else activeLineColor),
-                                (split + 0.001f).coerceAtMost(1f) to colorPalette.textDisabled,
-                                1f to colorPalette.textDisabled
+                                (split + 0.001f).coerceAtMost(1f) to inactiveLineColor,
+                                1f to inactiveLineColor
                             )
                         )
                     )
