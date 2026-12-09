@@ -55,6 +55,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -449,7 +450,7 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
     if (wordLines.isEmpty()) null
     else SynchronizedWordLyrics(wordLines) {
         binder?.player?.let { player ->
-            player.currentPosition + UPDATE_DELAY +
+            player.currentPosition +
                 lyricsState.offset - (lyrics?.startTime ?: 0L)
         } ?: 0L
     }
@@ -472,10 +473,10 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                     )
 
                     while (true) {
-                        delay(UPDATE_DELAY.milliseconds)
+                        // Sample the playback clock once per display frame so word fills
+                        // don't advance in coarse 50 ms jumps or use a future offset.
+                        withFrameNanos { }
                         val lineChanged = currentSynchronizedLyrics.update()
-                        // Word timestamps can change several times within one lyric line.
-                        // Update them on every tick, independently from line scrolling.
                         synchronizedWordLyrics?.update()
 
                         if (lineChanged && PlayerPreferences.lyricsAutoScroll) {
