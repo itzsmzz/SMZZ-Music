@@ -23,8 +23,8 @@ object WallpaperArtworkStore {
     val fileName = "smzz_album_art_wallpaper.jpg"
 
     suspend fun update(context: Context, artworkUri: Uri?, mediaKey: String) {
-        if (artworkUri == null || mediaKey.isBlank()) return
         val requestGeneration = generation.incrementAndGet()
+        if (artworkUri == null || mediaKey.isBlank()) return
 
         withContext(Dispatchers.IO) {
             runCatching {
@@ -42,7 +42,7 @@ object WallpaperArtworkStore {
                 val result = context.applicationContext.imageLoader.execute(request)
                 if (result !is SuccessResult || requestGeneration != generation.get()) return@runCatching
 
-                val bitmap = result.image.toBitmap()
+                val bitmap = result.image.run { toBitmap(width, height) }
                 val temporary = File(context.cacheDir, "$fileName.tmp")
                 FileOutputStream(temporary).use { stream ->
                     bitmap.compress(android.graphics.Bitmap.CompressFormat.JPEG, 94, stream)
