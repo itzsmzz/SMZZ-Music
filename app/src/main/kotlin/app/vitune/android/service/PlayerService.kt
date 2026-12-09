@@ -510,6 +510,15 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
 
         mediaItemState.update { mediaItem }
 
+        // Prepare the latest album-art wallpaper preview off the playback thread.
+        mediaItem?.let { item ->
+            item.mediaMetadata.artworkUri?.let { artworkUri ->
+                coroutineScope.launch {
+                    WallpaperArtworkStore.update(applicationContext, artworkUri, item.mediaId)
+                }
+            }
+        }
+
         maybeRecoverPlaybackError()
         maybeNormalizeVolume()
         maybeProcessRadio()
