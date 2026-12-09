@@ -436,7 +436,7 @@ val trackDuration = currentDurationProvider().takeIf {
 }
 
 val wordLines = remember(text, trackDuration) {
-    LrcParser.parseWordTimings(text.orEmpty(), trackDuration)
+    LrcParser.parseWordTimingsWithFallback(text.orEmpty(), trackDuration)
 }
 
 val wordLineIndexes = remember(wordLines) {
