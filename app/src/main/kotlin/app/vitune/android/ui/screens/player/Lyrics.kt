@@ -506,11 +506,17 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
     val sentence = entry.value
     val wordLineIndex = wordLineIndexes[entry.key] ?: -1
 
+    val isCurrentWordLine =
+        wordLineIndex >= 0 &&
+            synchronizedWordLyrics?.lineIndex == wordLineIndex
+
     val activeWordIndex =
-        if (
-            synchronizedWordLyrics?.lineIndex == wordLineIndex &&
-            wordLineIndex >= 0
-        ) synchronizedWordLyrics.wordIndex else -1
+        if (isCurrentWordLine) synchronizedWordLyrics?.wordIndex ?: -1
+        else -1
+
+    val completedWordIndex =
+        if (isCurrentWordLine) synchronizedWordLyrics?.completedWordIndex ?: -1
+        else -1
 
     val isActiveLine = index == synchronizedLyrics.index
     val activeLineColor = when (PlayerPreferences.lyricsColorMode) {
@@ -552,7 +558,7 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                 if (wordIndex > 0) append(" ")
 
                 val fillProgress = when {
-                    wordIndex <= (synchronizedWordLyrics?.completedWordIndex ?: -1) -> 1f
+                    wordIndex <= completedWordIndex -> 1f
                     wordIndex == activeWordIndex -> synchronizedWordLyrics?.wordProgress ?: 0f
                     else -> 0f
                 }.coerceIn(0f, 1f)
