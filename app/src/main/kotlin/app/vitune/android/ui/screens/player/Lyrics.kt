@@ -125,8 +125,6 @@ import kotlinx.coroutines.withContext
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-private const val UPDATE_DELAY = 50L
-
 @Composable
 fun Lyrics(
     mediaId: String,
@@ -426,7 +424,7 @@ fun Lyrics(
             lyricsState.sentences?.let {
                 SynchronizedLyrics(it.toImmutableMap()) {
                     binder?.player?.let { player ->
-                        player.currentPosition + UPDATE_DELAY + lyricsState.offset -
+                        player.currentPosition + lyricsState.offset -
                             (lyrics?.startTime ?: 0L)
                     } ?: 0L
                 }
