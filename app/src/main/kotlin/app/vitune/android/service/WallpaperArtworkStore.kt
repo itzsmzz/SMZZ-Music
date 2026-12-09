@@ -24,7 +24,13 @@ object WallpaperArtworkStore {
 
     suspend fun update(context: Context, artworkUri: Uri?, mediaKey: String) {
         val requestGeneration = generation.incrementAndGet()
-        if (artworkUri == null || mediaKey.isBlank()) return
+        if (artworkUri == null || mediaKey.isBlank()) {
+            withContext(Dispatchers.IO) {
+                File(context.cacheDir, fileName).delete()
+                File(context.cacheDir, "$fileName.key").delete()
+            }
+            return
+        }
 
         withContext(Dispatchers.IO) {
             runCatching {
