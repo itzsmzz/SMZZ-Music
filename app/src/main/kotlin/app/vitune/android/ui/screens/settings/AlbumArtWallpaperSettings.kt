@@ -3,19 +3,22 @@ package app.vitune.android.ui.screens.settings
 import android.app.WallpaperManager
 import android.graphics.BitmapFactory
 import android.widget.Toast
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import androidx.compose.runtime.key
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -23,9 +26,17 @@ import java.io.File
 @Composable
 fun AlbumArtWallpaperSettings() {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     val previewFile = remember {
         File(context.cacheDir, app.vitune.android.service.WallpaperArtworkStore.fileName)
+    }
+    var previewVersion by remember { mutableLongStateOf(previewFile.lastModified()) }
+
+    LaunchedEffect(previewFile) {
+        while (true) {
+            delay(750)
+            val latestVersion = previewFile.lastModified()
+            if (latestVersion != previewVersion) previewVersion = latestVersion
+        }
     }
 
     SettingsCategoryScreen(
@@ -34,14 +45,16 @@ fun AlbumArtWallpaperSettings() {
     ) {
         SettingsGroup(title = "Latest artwork") {
             if (previewFile.exists() && previewFile.length() > 0L) {
-                AsyncImage(
+                key(previewVersion) {
+                    AsyncImage(
                     model = previewFile,
                     contentDescription = "Latest album artwork wallpaper preview",
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(260.dp)
                         .padding(horizontal = 20.dp, vertical = 12.dp)
-                )
+                    )
+                }
             } else {
                 SettingsDescription(
                     text = "Play a song with available album artwork. SMZZ Music will prepare its wallpaper preview automatically."
