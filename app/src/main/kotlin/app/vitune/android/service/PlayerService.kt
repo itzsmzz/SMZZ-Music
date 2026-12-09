@@ -514,7 +514,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
         mediaItem?.let { item ->
             item.mediaMetadata.artworkUri?.let { artworkUri ->
                 coroutineScope.launch {
-                    WallpaperArtworkStore.update(applicationContext, artworkUri, item.mediaId)
+                    WallpaperArtworkStore.update(applicationContext, artworkUri, artworkUri.toString())
                 }
             }
         }
