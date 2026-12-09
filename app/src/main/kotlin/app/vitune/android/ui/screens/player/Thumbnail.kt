@@ -53,7 +53,6 @@ import androidx.media3.common.C
 import app.vitune.android.Database
 import app.vitune.android.LocalPlayerServiceBinder
 import app.vitune.android.R
-import app.vitune.android.preferences.PlayerPreferences
 import app.vitune.android.service.LoginRequiredException
 import app.vitune.android.service.PlayableFormatNotFoundException
 import app.vitune.android.service.RestrictedVideoException
@@ -93,22 +92,6 @@ fun Thumbnail(
 ) {
     val binder = LocalPlayerServiceBinder.current
     val player = binder?.player
-    var isPlaybackActive by remember(player) {
-        mutableStateOf(player?.isPlaying == true)
-    }
-
-    DisposableEffect(player) {
-        val listener = object : Player.Listener {
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                isPlaybackActive = isPlaying
-            }
-        }
-        player?.addListener(listener)
-        onDispose {
-            player?.removeListener(listener)
-        }
-    }
-
     val [colorPalette, _, _, thumbnailShape] = LocalAppearance.current
 
     val [window, error] = windowState()
@@ -244,48 +227,6 @@ fun Thumbnail(
             )
 
 
-
-            // Optional VMP layer. The album artwork remains underneath as a fallback.
-            if (
-                PlayerPreferences.vmpEnabled &&
-                isPlaybackActive &&
-                window == currentWindow &&
-                !isShowingLyrics &&
-                !isShowingStatsForNerds &&
-                error == null &&
-                !isInPip &&
-                !currentWindow.mediaItem.isLocal
-            ) {
-                VmpArtwork(
-                    title = currentWindow.mediaItem.mediaMetadata.title?.toString(),
-                    artist = currentWindow.mediaItem.mediaMetadata.artist?.toString(),
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .fillMaxSize()
-                )
-                // Keep the artwork's existing tap, long-press and double-tap gestures.
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.Center)
-                        .fillMaxSize()
-                        .pointerInput(currentWindow.mediaItem.mediaId) {
-                            detectTapGestures(
-                                onTap = { onShowLyrics(true) },
-                                onLongPress = { onShowStatsForNerds(true) },
-                                onDoubleTap = {
-                                    if (likedAt == null) {
-                                        setLikedAt(System.currentTimeMillis())
-                                    }
-                                    coroutineScope.launch {
-                                        val spec = tween<Float>(durationMillis = 500)
-                                        transitionState.animateTo(true, spec)
-                                        transitionState.animateTo(false, spec)
-                                    }
-                                }
-                            )
-                        }
-                )
-            }
 
             Lyrics(
                 mediaId = currentWindow.mediaItem.mediaId,
