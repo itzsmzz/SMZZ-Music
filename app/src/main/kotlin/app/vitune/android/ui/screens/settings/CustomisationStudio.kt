@@ -73,6 +73,7 @@ fun CustomisationStudio(onBack: () -> Unit = {}) {
     }
 
     fun previewPreset(preset: MaterialOsThemePreset) {
+        previewApplied = false
         MaterialOsThemePreview.preset = preset
         hasThemePreview = true
     }
