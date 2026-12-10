@@ -114,7 +114,7 @@ internal object DynamicIslandOverlay {
         }
         val cover = ImageView(context).apply {
             scaleType = ImageView.ScaleType.CENTER_CROP
-            background = GradientDrawable().apply {
+            this.background = GradientDrawable().apply {
                 setColor(Color.DKGRAY)
                 cornerRadius = 10f * density
             }
