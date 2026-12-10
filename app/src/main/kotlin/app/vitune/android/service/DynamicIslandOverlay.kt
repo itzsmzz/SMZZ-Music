@@ -21,7 +21,7 @@ import android.widget.TextView
 import androidx.media3.common.Player
 import app.vitune.android.preferences.PlayerPreferences
 
-/** Service-owned music overlay. Playback actions are delegated to PlayerService. */
+/** SMZZ Dynamic Island v1: service-owned overlay; playback actions stay delegated to PlayerService. */
 internal object DynamicIslandOverlay {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var windowManager: WindowManager? = null
