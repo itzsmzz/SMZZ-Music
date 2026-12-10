@@ -45,6 +45,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawBehind
@@ -480,6 +481,36 @@ fun Player(
                 )
         ) {
             if (dynamicAtmosphereEnabled) {
+                // Use the current track artwork as a soft, full-screen ambient layer.
+                // The enlarged image keeps blurred edges from exposing empty space.
+                metadata?.artworkUri?.let { artworkUri ->
+                    AsyncImage(
+                        model = artworkUri.thumbnail(512),
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                scaleX = 1.18f
+                                scaleY = 1.18f
+                                alpha = 0.62f
+                            }
+                            .blur(48.dp)
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.16f),
+                                    androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.30f),
+                                    androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.42f)
+                                )
+                            )
+                        )
+                )
                 DynamicAtmosphere(
                     artworkUri = metadata?.artworkUri,
                     modifier = Modifier.fillMaxSize()
