@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -17,6 +18,24 @@ import app.vitune.core.ui.LocalAppearance
 import app.vitune.core.ui.ColorMode
 import app.vitune.core.ui.ColorSource
 import app.vitune.core.ui.Darkness
+
+
+enum class MaterialOsThemePreset(
+    val colorSource: ColorSource,
+    val colorMode: ColorMode,
+    val darkness: Darkness
+) {
+    MaterialLight(ColorSource.MaterialYou, ColorMode.Light, Darkness.Normal),
+    MaterialDark(ColorSource.MaterialYou, ColorMode.Dark, Darkness.Normal),
+    LiquidGlass(ColorSource.Dynamic, ColorMode.Dark, Darkness.Normal),
+    Midnight(ColorSource.Default, ColorMode.Dark, Darkness.AMOLED),
+    Graphite(ColorSource.Default, ColorMode.Dark, Darkness.Normal),
+    Adaptive(ColorSource.Dynamic, ColorMode.System, Darkness.Normal)
+}
+
+object MaterialOsThemePreview {
+    var preset by mutableStateOf<MaterialOsThemePreset?>(null)
+}
 
 private data class StudioCategory(
     val title: String,
@@ -45,44 +64,32 @@ fun CustomisationStudio(onBack: () -> Unit = {}) {
     var selectedCategory by remember { mutableStateOf<String?>(null) }
     val (palette, typography) = LocalAppearance.current
     var hasThemePreview by remember { mutableStateOf(false) }
-    val originalColorSource = remember { AppearancePreferences.colorSource }
-    val originalColorMode = remember { AppearancePreferences.colorMode }
-    val originalDarkness = remember { AppearancePreferences.darkness }
+    var previewApplied by remember { mutableStateOf(false) }
 
-    fun previewPreset(preset: String) {
-        when (preset) {
-            "Material OS Light" -> {
-                AppearancePreferences.colorSource = ColorSource.MaterialYou
-                AppearancePreferences.colorMode = ColorMode.Light
-                AppearancePreferences.darkness = Darkness.Normal
-            }
-            "Material OS Dark" -> {
-                AppearancePreferences.colorSource = ColorSource.MaterialYou
-                AppearancePreferences.colorMode = ColorMode.Dark
-                AppearancePreferences.darkness = Darkness.Normal
-            }
-            "Liquid Glass" -> {
-                AppearancePreferences.colorSource = ColorSource.Dynamic
-                AppearancePreferences.colorMode = ColorMode.Dark
-                AppearancePreferences.darkness = Darkness.Normal
-            }
-            "Midnight" -> {
-                AppearancePreferences.colorSource = ColorSource.Default
-                AppearancePreferences.colorMode = ColorMode.Dark
-                AppearancePreferences.darkness = Darkness.AMOLED
-            }
-            "Graphite" -> {
-                AppearancePreferences.colorSource = ColorSource.Default
-                AppearancePreferences.colorMode = ColorMode.Dark
-                AppearancePreferences.darkness = Darkness.Normal
-            }
-            "Adaptive" -> {
-                AppearancePreferences.colorSource = ColorSource.Dynamic
-                AppearancePreferences.colorMode = ColorMode.System
-                AppearancePreferences.darkness = Darkness.Normal
-            }
+    DisposableEffect(Unit) {
+        onDispose {
+            if (!previewApplied) MaterialOsThemePreview.preset = null
         }
+    }
+
+    fun previewPreset(preset: MaterialOsThemePreset) {
+        MaterialOsThemePreview.preset = preset
         hasThemePreview = true
+    }
+
+    fun applyPreview() {
+        val preset = MaterialOsThemePreview.preset ?: return
+        AppearancePreferences.colorSource = preset.colorSource
+        AppearancePreferences.colorMode = preset.colorMode
+        AppearancePreferences.darkness = preset.darkness
+        MaterialOsThemePreview.preset = null
+        hasThemePreview = false
+        previewApplied = true
+    }
+
+    fun discardPreview() {
+        MaterialOsThemePreview.preset = null
+        hasThemePreview = false
     }
 
     if (selectedCategory == null) {
@@ -117,22 +124,16 @@ fun CustomisationStudio(onBack: () -> Unit = {}) {
                 description = "Preview an app-wide colour preset. Apply keeps it; discard restores your previous appearance."
             ) {
                 listOf(
-                    "Material OS Light",
-                    "Material OS Dark",
-                    "Liquid Glass",
-                    "Midnight",
-                    "Graphite",
-                    "Adaptive"
-                ).forEach { preset ->
+                    MaterialOsThemePreset.MaterialLight to ("Material OS Light" to "Material You light palette"),
+                    MaterialOsThemePreset.MaterialDark to ("Material OS Dark" to "Material You dark palette"),
+                    MaterialOsThemePreset.LiquidGlass to ("Liquid Glass" to "Dark adaptive artwork palette; glass surface effects are a separate visual layer"),
+                    MaterialOsThemePreset.Midnight to ("Midnight" to "Deep AMOLED black palette"),
+                    MaterialOsThemePreset.Graphite to ("Graphite" to "Neutral dark palette"),
+                    MaterialOsThemePreset.Adaptive to ("Adaptive" to "Follow system mode with dynamic colours")
+                ).forEach { (preset, labels) ->
                     SettingsEntry(
-                        title = preset,
-                        text = when (preset) {
-                            "Liquid Glass" -> "Dark adaptive artwork palette"
-                            "Midnight" -> "Deep AMOLED black palette"
-                            "Graphite" -> "Neutral dark palette"
-                            "Adaptive" -> "Follow system mode with dynamic colours"
-                            else -> "Material You colour scheme"
-                        },
+                        title = labels.first,
+                        text = labels.second,
                         onClick = { previewPreset(preset) }
                     )
                 }
@@ -140,17 +141,12 @@ fun CustomisationStudio(onBack: () -> Unit = {}) {
                     SettingsEntry(
                         title = "Apply preview",
                         text = "Keep the currently previewed appearance",
-                        onClick = { hasThemePreview = false }
+                        onClick = { applyPreview() }
                     )
                     SettingsEntry(
                         title = "Discard preview",
                         text = "Restore the appearance from before previewing",
-                        onClick = {
-                            AppearancePreferences.colorSource = originalColorSource
-                            AppearancePreferences.colorMode = originalColorMode
-                            AppearancePreferences.darkness = originalDarkness
-                            hasThemePreview = false
-                        }
+                        onClick = { discardPreview() }
                     )
                 }
             }
