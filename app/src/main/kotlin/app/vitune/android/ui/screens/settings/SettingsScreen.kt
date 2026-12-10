@@ -87,6 +87,7 @@ fun SettingsScreen() {
                     tab(9, "Customise", R.drawable.color_palette, canHide = false)
                     tab(10, "Notification Studio", R.drawable.information, canHide = false)
                     tab(11, "Album Art Wallpapers", R.drawable.color_palette, canHide = false)
+                    tab(12, "Dynamic Island", R.drawable.play, canHide = false)
                 }
             ) { currentTabIndex ->
                 saveableStateHolder.SaveableStateProvider(currentTabIndex) {
@@ -103,6 +104,7 @@ fun SettingsScreen() {
                         9 -> CustomisationStudio(onBack = { onTabChanged(0) })
                         10 -> NotificationStudioSettings()
                         11 -> AlbumArtWallpaperSettings()
+                        12 -> DynamicIslandSettings()
                     }
                 }
             }

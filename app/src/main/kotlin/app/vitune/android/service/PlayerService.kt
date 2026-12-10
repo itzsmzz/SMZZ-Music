@@ -388,6 +388,14 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
             subscribe(PlayerPreferences.notificationShowArtworkProperty) { updateNotification() }
             subscribe(PlayerPreferences.notificationShowLikeProperty) { updateNotification() }
             subscribe(PlayerPreferences.notificationShowLoopProperty) { updateNotification() }
+            subscribe(PlayerPreferences.dynamicIslandEnabledProperty) {
+                DynamicIslandOverlay.update(
+                    this@PlayerService, player, bitmapProvider.bitmap,
+                    onPlayPause = { if (player.isPlaying) player.pause() else player.play() },
+                    onPrevious = { player.forceSeekToPrevious() },
+                    onNext = { player.forceSeekToNext() }
+                )
+            }
             subscribe(PlayerPreferences.volumeNormalizationBaseGainProperty) { maybeNormalizeVolume() }
             subscribe(PlayerPreferences.volumeNormalizationProperty) { maybeNormalizeVolume() }
             subscribe(PlayerPreferences.sponsorBlockEnabledProperty) { maybeSponsorBlock() }
@@ -431,6 +439,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
         runCatching {
             maybeSavePlayerQueue()
 
+            DynamicIslandOverlay.hide()
             player.removeListener(this)
             player.stop()
             player.release()
@@ -510,6 +519,12 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
         }
 
         mediaItemState.update { mediaItem }
+        DynamicIslandOverlay.update(
+            this, player, bitmapProvider.bitmap,
+            onPlayPause = { if (player.isPlaying) player.pause() else player.play() },
+            onPrevious = { player.forceSeekToPrevious() },
+            onNext = { player.forceSeekToNext() }
+        )
 
         // Prepare the latest album-art wallpaper preview off the playback thread.
         mediaItem?.let { item ->
@@ -969,6 +984,12 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
         }
 
         updatePlaybackState()
+        DynamicIslandOverlay.update(
+            this, player, bitmapProvider.bitmap,
+            onPlayPause = { if (player.isPlaying) player.pause() else player.play() },
+            onPrevious = { player.forceSeekToPrevious() },
+            onNext = { player.forceSeekToNext() }
+        )
 
         if (
             !events.containsAny(

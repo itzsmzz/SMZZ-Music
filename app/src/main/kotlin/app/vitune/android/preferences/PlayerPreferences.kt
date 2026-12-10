@@ -51,6 +51,8 @@ object PlayerPreferences : GlobalPreferencesHolder() {
     enum class LyricsAnimationStyle { Mixed, Smooth, Karaoke, Fade, Pop }
     enum class LyricsColorMode { Classic, Manual, RGB, Artwork }
 
+    val dynamicIslandEnabledProperty = boolean(false)
+    var dynamicIslandEnabled by dynamicIslandEnabledProperty
     var dynamicAtmosphereEnabled by boolean(true)
     var atmosphereAutomaticMode by boolean(true)
     var atmospherePreset by enum(AtmospherePreset.Balanced)
