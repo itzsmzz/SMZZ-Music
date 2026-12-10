@@ -17,15 +17,16 @@ object PlaybackDiagnostics {
     private const val DUPLICATE_WINDOW_MS = 2_000L
     private const val TIMESTAMP_PATTERN = "yyyy-MM-dd HH:mm:ss"
 
-    private val timestampRegex = Regex("^\\[(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})]\\s*(.*)$")
+    private val timestampRegex =
+        Regex("^\\[(\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2})]\\s*(.*)$")
 
     @Synchronized
     fun record(context: Context, details: String) {
         val now = System.currentTimeMillis()
         val timestamp = SimpleDateFormat(TIMESTAMP_PATTERN, Locale.US).format(Date(now))
         val normalizedDetails = details
-            .replace("\\\\n", " ")
-            .replace('\\n', ' ')
+            .replace("\\n", " ")
+            .replace('\n', ' ')
             .replace(Regex("\\s+"), " ")
             .trim()
             .ifBlank { "Diagnostic details unavailable" }
@@ -34,8 +35,7 @@ object PlaybackDiagnostics {
 
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val entries = readEntries(prefs.getString(KEY_ENTRIES, "").orEmpty())
-        val latest = entries.firstOrNull()
-        val latestMatch = latest?.let(timestampRegex::matchEntire)
+        val latestMatch = entries.firstOrNull()?.let(timestampRegex::matchEntire)
         if (latestMatch != null && latestMatch.groupValues[2] == normalizedDetails) {
             val previousTime = runCatching {
                 SimpleDateFormat(TIMESTAMP_PATTERN, Locale.US)
@@ -47,7 +47,7 @@ object PlaybackDiagnostics {
         }
 
         entries.add(0, entry)
-        prefs.edit().putString(KEY_ENTRIES, entries.take(MAX_ENTRIES).joinToString("\\n")).apply()
+        prefs.edit().putString(KEY_ENTRIES, entries.take(MAX_ENTRIES).joinToString("\n")).apply()
     }
 
     @Synchronized
@@ -55,7 +55,7 @@ object PlaybackDiagnostics {
         val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val raw = prefs.getString(KEY_ENTRIES, "").orEmpty()
         val entries = readEntries(raw)
-        val normalized = entries.joinToString("\\n")
+        val normalized = entries.joinToString("\n")
         if (normalized != raw) {
             prefs.edit().putString(KEY_ENTRIES, normalized).apply()
         }
@@ -63,8 +63,8 @@ object PlaybackDiagnostics {
     }
 
     private fun readEntries(raw: String): MutableList<String> =
-        raw.replace("\\\\n", "\\n")
-            .split("\\n")
+        raw.replace("\\n", "\n")
+            .split('\n')
             .map { it.trim() }
             .filter { it.isNotEmpty() }
             .take(MAX_ENTRIES)
