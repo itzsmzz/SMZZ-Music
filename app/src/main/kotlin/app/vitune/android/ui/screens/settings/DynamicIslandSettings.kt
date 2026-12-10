@@ -19,16 +19,16 @@ fun DynamicIslandSettings() {
     Column {
         SwitchSettingsEntry(
             title = "SMZZ Dynamic Island",
-            text = "Show a floating music pill while a song is playing. It hides when playback is paused or stopped.",
+            text = "Show a music island around the front camera while a song is playing, with artwork-reactive colours and a blurred ambient background. It hides when playback is paused or stopped.",
             isChecked = enabled,
             onCheckedChange = { PlayerPreferences.dynamicIslandEnabled = it }
         )
         SettingsEntry(
             title = "Overlay permission",
             text = if (permissionGranted) {
-                "Permission granted — the floating pill can appear over other apps."
+                "Permission granted — the music island can appear over other apps."
             } else {
-                "Required to show the floating pill over other apps."
+                "Required to show the music island over other apps."
             },
             onClick = {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !permissionGranted) {
@@ -45,7 +45,7 @@ fun DynamicIslandSettings() {
         )
         SettingsEntry(
             title = "How it works",
-            text = "Tap the pill to expand playback controls. Use previous, play/pause and next without opening SMZZ Music.",
+            text = "Tap the compact island to expand the music controls. Use previous, play/pause and next without opening SMZZ Music. No timer or countdown is shown.",
             onClick = { }
         )
     }
