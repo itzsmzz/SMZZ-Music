@@ -14,6 +14,9 @@ import androidx.compose.ui.unit.dp
 import app.vitune.android.preferences.AppearancePreferences
 import app.vitune.android.preferences.PlayerPreferences
 import app.vitune.core.ui.LocalAppearance
+import app.vitune.core.ui.ColorMode
+import app.vitune.core.ui.ColorSource
+import app.vitune.core.ui.Darkness
 
 private data class StudioCategory(
     val title: String,
@@ -41,6 +44,46 @@ private val studioCategories = listOf(
 fun CustomisationStudio(onBack: () -> Unit = {}) {
     var selectedCategory by remember { mutableStateOf<String?>(null) }
     val (palette, typography) = LocalAppearance.current
+    var hasThemePreview by remember { mutableStateOf(false) }
+    val originalColorSource = remember { AppearancePreferences.colorSource }
+    val originalColorMode = remember { AppearancePreferences.colorMode }
+    val originalDarkness = remember { AppearancePreferences.darkness }
+
+    fun previewPreset(preset: String) {
+        when (preset) {
+            "Material OS Light" -> {
+                AppearancePreferences.colorSource = ColorSource.MaterialYou
+                AppearancePreferences.colorMode = ColorMode.Light
+                AppearancePreferences.darkness = Darkness.Normal
+            }
+            "Material OS Dark" -> {
+                AppearancePreferences.colorSource = ColorSource.MaterialYou
+                AppearancePreferences.colorMode = ColorMode.Dark
+                AppearancePreferences.darkness = Darkness.Normal
+            }
+            "Liquid Glass" -> {
+                AppearancePreferences.colorSource = ColorSource.Dynamic
+                AppearancePreferences.colorMode = ColorMode.Dark
+                AppearancePreferences.darkness = Darkness.Normal
+            }
+            "Midnight" -> {
+                AppearancePreferences.colorSource = ColorSource.Default
+                AppearancePreferences.colorMode = ColorMode.Dark
+                AppearancePreferences.darkness = Darkness.AMOLED
+            }
+            "Graphite" -> {
+                AppearancePreferences.colorSource = ColorSource.Default
+                AppearancePreferences.colorMode = ColorMode.Dark
+                AppearancePreferences.darkness = Darkness.Normal
+            }
+            "Adaptive" -> {
+                AppearancePreferences.colorSource = ColorSource.Dynamic
+                AppearancePreferences.colorMode = ColorMode.System
+                AppearancePreferences.darkness = Darkness.Normal
+            }
+        }
+        hasThemePreview = true
+    }
 
     if (selectedCategory == null) {
         SettingsCategoryScreen(
@@ -67,6 +110,49 @@ fun CustomisationStudio(onBack: () -> Unit = {}) {
                     style = typography.xxs.copy(color = palette.textSecondary),
                     modifier = Modifier.padding(horizontal = 32.dp, vertical = 4.dp)
                 )
+            }
+
+            SettingsGroup(
+                title = "Material OS presets",
+                description = "Preview an app-wide colour preset. Apply keeps it; discard restores your previous appearance."
+            ) {
+                listOf(
+                    "Material OS Light",
+                    "Material OS Dark",
+                    "Liquid Glass",
+                    "Midnight",
+                    "Graphite",
+                    "Adaptive"
+                ).forEach { preset ->
+                    SettingsEntry(
+                        title = preset,
+                        text = when (preset) {
+                            "Liquid Glass" -> "Dark adaptive artwork palette"
+                            "Midnight" -> "Deep AMOLED black palette"
+                            "Graphite" -> "Neutral dark palette"
+                            "Adaptive" -> "Follow system mode with dynamic colours"
+                            else -> "Material You colour scheme"
+                        },
+                        onClick = { previewPreset(preset) }
+                    )
+                }
+                if (hasThemePreview) {
+                    SettingsEntry(
+                        title = "Apply preview",
+                        text = "Keep the currently previewed appearance",
+                        onClick = { hasThemePreview = false }
+                    )
+                    SettingsEntry(
+                        title = "Discard preview",
+                        text = "Restore the appearance from before previewing",
+                        onClick = {
+                            AppearancePreferences.colorSource = originalColorSource
+                            AppearancePreferences.colorMode = originalColorMode
+                            AppearancePreferences.darkness = originalDarkness
+                            hasThemePreview = false
+                        }
+                    )
+                }
             }
 
             SettingsGroup(title = "Explore categories") {
