@@ -90,6 +90,7 @@ import app.vitune.android.ui.screens.player.Thumbnail
 import app.vitune.android.ui.screens.playlistRoute
 import app.vitune.android.ui.screens.searchResultRoute
 import app.vitune.android.ui.screens.settingsRoute
+import app.vitune.android.ui.screens.settings.MaterialOsThemePreview
 import app.vitune.android.utils.DisposableListener
 import app.vitune.android.utils.KeyedCrossfade
 import app.vitune.android.utils.LocalMonetCompat
@@ -211,10 +212,14 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
         content: @Composable BoxWithConstraintsScope.() -> Unit
     ) = with(AppearancePreferences) {
         val sampleBitmap = vm.binder.collectProvidedBitmapAsState()
+        val themePreview = MaterialOsThemePreview.preset
+        val effectiveColorSource = themePreview?.colorSource ?: colorSource
+        val effectiveColorMode = themePreview?.colorMode ?: colorMode
+        val effectiveDarkness = themePreview?.darkness ?: darkness
         val appearance = appearance(
-            source = colorSource,
-            mode = colorMode,
-            darkness = darkness,
+            source = effectiveColorSource,
+            mode = effectiveColorMode,
+            darkness = effectiveDarkness,
             fontFamily = fontFamily,
             materialAccentColor = Color(monet.getAccentColor(this@MainActivity)),
             sampleBitmap = sampleBitmap,
@@ -339,7 +344,7 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
 
                     CompositionLocalProvider(
                         LocalAppearance provides LocalAppearance.current.let {
-                            if (it.colorPalette.isDark && AppearancePreferences.darkness == Darkness.AMOLED) {
+                            if (it.colorPalette.isDark && (MaterialOsThemePreview.preset?.darkness ?: AppearancePreferences.darkness) == Darkness.AMOLED) {
                                 it.copy(colorPalette = it.colorPalette.amoled())
                             } else it
                         }
