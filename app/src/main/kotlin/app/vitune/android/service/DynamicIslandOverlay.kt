@@ -129,7 +129,7 @@ internal object DynamicIslandOverlay {
                 )
             }
         }
-        shell.addView(ambient, FrameLayout.LayoutParams(-1, -1))
+        shell.addView(ambient, FrameLayout.LayoutParams(-1, 1))
 
         val scrim = View(context).apply {
             background = GradientDrawable(
@@ -137,7 +137,17 @@ internal object DynamicIslandOverlay {
                 intArrayOf(Color.argb(175, 5, 7, 12), Color.argb(220, 5, 7, 12))
             )
         }
-        shell.addView(scrim, FrameLayout.LayoutParams(-1, -1))
+        shell.addView(scrim, FrameLayout.LayoutParams(-1, 1))
+        // Keep backdrop layers from forcing the wrap-content window to full-screen height.
+        shell.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+            val targetHeight = view.height.coerceAtLeast(1)
+            if (ambient.layoutParams.height != targetHeight) {
+                ambient.layoutParams = ambient.layoutParams.apply { height = targetHeight }
+            }
+            if (scrim.layoutParams.height != targetHeight) {
+                scrim.layoutParams = scrim.layoutParams.apply { height = targetHeight }
+            }
+        }
 
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
