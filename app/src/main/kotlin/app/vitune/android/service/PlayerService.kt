@@ -497,8 +497,9 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
     override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
         PlaybackDiagnostics.record(
             this,
-            "TRACK_TRANSITION reason=$reason mediaId=${mediaItem?.mediaId.orEmpty()} " +
-                "title=${mediaItem?.mediaMetadata?.title?.toString().orEmpty()}"
+            "TRACK_TRANSITION reason=$reason " +
+                "mediaId=${mediaItem?.mediaId?.takeIf(String::isNotBlank) ?: "unavailable"} " +
+                "title=${mediaItem?.mediaMetadata?.title?.toString()?.takeIf(String::isNotBlank) ?: "unavailable"}"
         )
         if (
             AppearancePreferences.hideExplicit &&
@@ -554,8 +555,8 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
             this,
             "PLAYER_ERROR code=${error.errorCode} codeName=${error.errorCodeName} " +
                 "message=${error.message.orEmpty()} " +
-                "mediaId=${currentItem?.mediaId.orEmpty()} " +
-                "title=${currentItem?.mediaMetadata?.title?.toString().orEmpty()} " +
+                "mediaId=${currentItem?.mediaId?.takeIf(String::isNotBlank) ?: "unavailable"} " +
+                "title=${currentItem?.mediaMetadata?.title?.toString()?.takeIf(String::isNotBlank) ?: "unavailable"} " +
                 "positionMs=${player.currentPosition} " +
                 "playbackState=${player.playbackState} " +
                 "playWhenReady=${player.playWhenReady} causeChain=$causeChain"
