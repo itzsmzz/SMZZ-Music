@@ -484,4 +484,7 @@
     <string name="smart_queue">Smart Queue</string>
     <string name="smart_queue_auto_queue">Automatic queue</string>
     <string name="smart_queue_auto_queue_description">Automatically add up to 10 recommendations when only a few tracks remain.</string>
+    <string name="seasonal_effects">Seasonal effects</string>
+    <string name="snowfall_enabled">White snowfall</string>
+    <string name="snowfall_enabled_description">Show falling snow and swipe it away from the screen edges.</string>
 </resources>
