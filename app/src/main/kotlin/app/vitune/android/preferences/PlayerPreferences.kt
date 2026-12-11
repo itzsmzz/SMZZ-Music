@@ -33,6 +33,7 @@ object PlayerPreferences : GlobalPreferencesHolder() {
     var pitch by pitchProperty
     var minimumSilence by long(2_000_000L)
     var persistentQueue by boolean(true)
+    var smartQueueAutoQueue by boolean(false)
     var stopWhenClosed by boolean(false)
     var stopOnMinimumVolume by boolean(true)
 
