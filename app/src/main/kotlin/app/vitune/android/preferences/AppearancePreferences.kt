@@ -24,6 +24,7 @@ object AppearancePreferences : GlobalPreferencesHolder() {
             ColorPaletteMode.System -> ColorMode.System
         }
     )
+    var liquidGlassEnabled by boolean(false)
     var darkness by enum(
         when (OldPreferences.oldColorPaletteName) {
             ColorPaletteName.Default, ColorPaletteName.Dynamic, ColorPaletteName.MaterialYou -> Darkness.Normal
