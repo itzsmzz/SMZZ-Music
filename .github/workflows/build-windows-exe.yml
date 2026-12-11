@@ -1,4 +1,5 @@
 name: Build SMZZ Music Windows EXE
+# Desktop build workflow
 
 on:
   workflow_dispatch:
