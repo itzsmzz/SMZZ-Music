@@ -60,7 +60,6 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
@@ -244,7 +243,7 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
                 .fillMaxSize()
                 .pointerInput(snowfallEnabled) {
                     if (snowfallEnabled) awaitEachGesture {
-                        val down = awaitFirstDown(requireUnconsumed = true)
+                        val down = awaitFirstDown(requireUnconsumed = false)
                         val safeSideSwipe = down.position.y > 40.dp.toPx() &&
                             down.position.y < size.height - 100.dp.toPx() &&
                             (down.position.x < 72.dp.toPx() ||
