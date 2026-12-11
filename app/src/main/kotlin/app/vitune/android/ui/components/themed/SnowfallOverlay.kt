@@ -14,8 +14,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.delay
@@ -63,14 +61,15 @@ fun SnowfallOverlay(modifier: Modifier = Modifier) {
                         down.position.y < 72.dp.toPx() ||
                         down.position.y > size.height - 104.dp.toPx()
 
-                    do {
+                    while (true) {
                         val event = awaitPointerEvent()
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
                         if (edge) {
                             clears.add(SnowClear(change.position, System.nanoTime() / 1_000_000L))
                             change.consume()
                         }
-                    } while (event.changes.any { it.id == down.id && it.pressed })
+                        if (!change.pressed) break
+                    }
                 }
             }
     ) {
