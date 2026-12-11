@@ -27,6 +27,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -50,6 +52,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -57,6 +60,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
@@ -83,6 +88,7 @@ import app.vitune.android.ui.components.BottomSheetMenu
 import app.vitune.android.ui.components.rememberBottomSheetState
 import app.vitune.android.ui.components.themed.LinearProgressIndicator
 import app.vitune.android.ui.components.themed.SnowfallOverlay
+import app.vitune.android.ui.components.themed.SnowClear
 import app.vitune.android.ui.screens.albumRoute
 import app.vitune.android.ui.screens.artistRoute
 import app.vitune.android.ui.screens.home.HomeScreen
@@ -212,6 +218,7 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
         modifier: Modifier = Modifier,
         content: @Composable BoxWithConstraintsScope.() -> Unit
     ) = with(AppearancePreferences) {
+        val snowClears = remember { mutableStateListOf<SnowClear>() }
         val sampleBitmap = vm.binder.collectProvidedBitmapAsState()
         val themePreview = MaterialOsThemePreview.preset
         val effectiveColorSource = themePreview?.colorSource ?: colorSource
@@ -231,7 +238,37 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
         SystemBarAppearance(palette = appearance.colorPalette)
 
         BoxWithConstraints(
-            modifier = Modifier.background(appearance.colorPalette.background0) then modifier.fillMaxSize()
+            modifier = Modifier
+                .background(appearance.colorPalette.background0)
+                .then(modifier)
+                .fillMaxSize()
+                .pointerInput(snowfallEnabled) {
+                    if (snowfallEnabled) awaitEachGesture {
+                        val down = awaitFirstDown(requireUnconsumed = true)
+                        val safeSideSwipe = down.position.y > 40.dp.toPx() &&
+                            down.position.y < size.height - 100.dp.toPx() &&
+                            (down.position.x < 72.dp.toPx() ||
+                                down.position.x > size.width - 72.dp.toPx())
+                        val safeTopSwipe = down.position.y in 40.dp.toPx()..96.dp.toPx()
+                        val safeBottomSwipe = down.position.y in
+                            (size.height - 180.dp.toPx())..(size.height - 100.dp.toPx())
+                        val edgeSwipe = safeSideSwipe || safeTopSwipe || safeBottomSwipe
+                        var lastPoint = down.position
+                        while (true) {
+                            val event = awaitPointerEvent()
+                            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                            if (edgeSwipe && (change.position - lastPoint).getDistance() > 3.dp.toPx()) {
+                                if (snowClears.size >= 64) snowClears.removeAt(0)
+                                snowClears.add(
+                                    SnowClear(change.position, System.nanoTime() / 1_000_000L)
+                                )
+                                change.consume()
+                                lastPoint = change.position
+                            }
+                            if (!change.pressed) break
+                        }
+                    }
+                }
         ) {
             CompositionLocalProvider(
                 LocalAppearance provides appearance,
@@ -245,7 +282,9 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
             ) {
                 content()
             }
-            if (AppearancePreferences.snowfallEnabled) SnowfallOverlay()
+            if (AppearancePreferences.snowfallEnabled) {
+                SnowfallOverlay(clears = snowClears)
+            }
         }
     }
 
