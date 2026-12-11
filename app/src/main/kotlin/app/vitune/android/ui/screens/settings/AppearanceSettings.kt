@@ -57,6 +57,14 @@ fun AppearanceSettings() = with(AppearancePreferences) {
                 )
             }
         }
+        SettingsGroup(title = stringResource(R.string.seasonal_effects)) {
+            SwitchSettingsEntry(
+                title = stringResource(R.string.snowfall_enabled),
+                text = stringResource(R.string.snowfall_enabled_description),
+                isChecked = snowfallEnabled,
+                onCheckedChange = { snowfallEnabled = it }
+            )
+        }
         SettingsGroup(title = stringResource(R.string.shapes)) {
             EnumValueSelectorSettingsEntry(
                 title = stringResource(R.string.thumbnail_roundness),
