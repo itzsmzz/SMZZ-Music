@@ -235,8 +235,7 @@ private fun HomePanel(tracks: List<Track>, selected: Int, onSelect: (Int) -> Uni
                 Column {
                     Text("NOW PLAYING", color = muted, fontSize = 10.sp, letterSpacing = 2.sp)
                     Spacer(Modifier.height(10.dp))
-                    Text("A quieter kind of
-music experience.", fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.SemiBold)
+                    Text("A quieter kind of music experience.", fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.SemiBold)
                     Text("Material OS meets Liquid Glass.", color = muted, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
