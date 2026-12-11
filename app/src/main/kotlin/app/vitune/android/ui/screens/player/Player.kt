@@ -67,6 +67,7 @@ import app.vitune.android.Database
 import app.vitune.android.LocalPlayerServiceBinder
 import app.vitune.android.R
 import app.vitune.android.models.ui.toUiMedia
+import app.vitune.android.preferences.AppearancePreferences
 import app.vitune.android.preferences.PlayerPreferences
 import app.vitune.android.query
 import app.vitune.android.service.PlayerService
@@ -76,6 +77,7 @@ import app.vitune.android.ui.components.BottomSheetState
 import app.vitune.android.ui.components.LocalMenuState
 import app.vitune.android.ui.components.rememberBottomSheetState
 import app.vitune.android.ui.components.themed.BaseMediaItemMenu
+import app.vitune.android.ui.components.themed.LiquidGlassOverlay
 import app.vitune.android.ui.components.themed.IconButton
 import app.vitune.android.ui.components.themed.SecondaryTextButton
 import app.vitune.android.ui.components.themed.SliderDialog
@@ -83,6 +85,7 @@ import app.vitune.android.ui.components.themed.SliderDialogBody
 import app.vitune.android.ui.modifiers.PinchDirection
 import app.vitune.android.ui.modifiers.onSwipe
 import app.vitune.android.ui.modifiers.pinchToToggle
+import app.vitune.android.ui.screens.settings.MaterialOsThemePreview
 import app.vitune.android.utils.DisposableListener
 import app.vitune.android.utils.Pip
 import app.vitune.android.utils.forceSeekToNext
@@ -165,6 +168,7 @@ fun Player(
 ) = with(PlayerPreferences) {
     val menuState = LocalMenuState.current
     val [colorPalette, typography, thumbnailCornerSize] = LocalAppearance.current
+    val glassEnabled = MaterialOsThemePreview.isLiquidGlass || AppearancePreferences.liquidGlassEnabled
     val binder = LocalPlayerServiceBinder.current
 
     val pipHandler = rememberPipHandler()
@@ -480,9 +484,8 @@ fun Player(
                     )
                 )
         ) {
-            if (dynamicAtmosphereEnabled) {
-                // Use the current track artwork as a soft, full-screen ambient layer.
-                // The enlarged image keeps blurred edges from exposing empty space.
+            if (dynamicAtmosphereEnabled || glassEnabled) {
+                // Artwork blur is confined to the player surface; no full-screen window blur.
                 metadata?.artworkUri?.let { artworkUri ->
                     AsyncImage(
                         model = artworkUri.thumbnail(512),
@@ -491,11 +494,11 @@ fun Player(
                         modifier = Modifier
                             .fillMaxSize()
                             .graphicsLayer {
-                                scaleX = 1.18f
-                                scaleY = 1.18f
-                                alpha = 0.62f
+                                scaleX = 1.12f
+                                scaleY = 1.12f
+                                alpha = if (dynamicAtmosphereEnabled) 0.62f else 0.38f
                             }
-                            .blur(48.dp)
+                            .blur(if (dynamicAtmosphereEnabled) 48.dp else 30.dp)
                     )
                 }
                 Box(
@@ -511,9 +514,18 @@ fun Player(
                             )
                         )
                 )
-                DynamicAtmosphere(
-                    artworkUri = metadata?.artworkUri,
-                    modifier = Modifier.fillMaxSize()
+                if (dynamicAtmosphereEnabled) {
+                    DynamicAtmosphere(
+                        artworkUri = metadata?.artworkUri,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+
+            if (glassEnabled) {
+                LiquidGlassOverlay(
+                    modifier = Modifier.fillMaxSize(),
+                    cornerRadius = 12.dp
                 )
             }
 
