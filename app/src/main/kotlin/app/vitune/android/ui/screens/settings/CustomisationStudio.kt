@@ -23,11 +23,12 @@ import app.vitune.core.ui.Darkness
 enum class MaterialOsThemePreset(
     val colorSource: ColorSource,
     val colorMode: ColorMode,
-    val darkness: Darkness
+    val darkness: Darkness,
+    val glass: Boolean = false
 ) {
     MaterialLight(ColorSource.MaterialYou, ColorMode.Light, Darkness.Normal),
     MaterialDark(ColorSource.MaterialYou, ColorMode.Dark, Darkness.Normal),
-    LiquidGlass(ColorSource.Dynamic, ColorMode.Dark, Darkness.Normal),
+    LiquidGlass(ColorSource.Dynamic, ColorMode.Dark, Darkness.Normal, glass = true),
     Midnight(ColorSource.Default, ColorMode.Dark, Darkness.AMOLED),
     Graphite(ColorSource.Default, ColorMode.Dark, Darkness.Normal),
     Adaptive(ColorSource.Dynamic, ColorMode.System, Darkness.Normal)
@@ -35,6 +36,8 @@ enum class MaterialOsThemePreset(
 
 object MaterialOsThemePreview {
     var preset by mutableStateOf<MaterialOsThemePreset?>(null)
+    val isLiquidGlass: Boolean
+        get() = preset?.glass ?: AppearancePreferences.liquidGlassEnabled
 }
 
 private data class StudioCategory(
@@ -83,6 +86,7 @@ fun CustomisationStudio(onBack: () -> Unit = {}) {
         AppearancePreferences.colorSource = preset.colorSource
         AppearancePreferences.colorMode = preset.colorMode
         AppearancePreferences.darkness = preset.darkness
+        AppearancePreferences.liquidGlassEnabled = preset.glass
         MaterialOsThemePreview.preset = null
         hasThemePreview = false
         previewApplied = true
@@ -127,7 +131,7 @@ fun CustomisationStudio(onBack: () -> Unit = {}) {
                 listOf(
                     MaterialOsThemePreset.MaterialLight to ("Material OS Light" to "Material You light palette"),
                     MaterialOsThemePreset.MaterialDark to ("Material OS Dark" to "Material You dark palette"),
-                    MaterialOsThemePreset.LiquidGlass to ("Liquid Glass" to "Dark adaptive artwork palette; glass surface effects are a separate visual layer"),
+                    MaterialOsThemePreset.LiquidGlass to ("Liquid Glass" to "Adaptive artwork tint, blurred ambient backdrop and translucent glass surfaces"),
                     MaterialOsThemePreset.Midnight to ("Midnight" to "Deep AMOLED black palette"),
                     MaterialOsThemePreset.Graphite to ("Graphite" to "Neutral dark palette"),
                     MaterialOsThemePreset.Adaptive to ("Adaptive" to "Follow system mode with dynamic colours")
