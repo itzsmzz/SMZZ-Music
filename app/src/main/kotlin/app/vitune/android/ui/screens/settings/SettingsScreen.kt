@@ -4,6 +4,7 @@ package app.vitune.android.ui.screens.settings
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,8 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -380,7 +383,39 @@ fun SettingsGroup(
     important: Boolean = false,
     trailingContent: @Composable (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
-) = Column(modifier = modifier.fillMaxWidth()) {
+) = Column(
+    modifier = modifier
+        .fillMaxWidth()
+        .then(
+            if (MaterialOsThemePreview.isLiquidGlass) {
+                val glassShape = RoundedCornerShape(22.dp)
+                Modifier
+                    .clip(glassShape)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.105f),
+                                Color.White.copy(alpha = 0.035f),
+                                Color.White.copy(alpha = 0.055f)
+                            )
+                        ),
+                        glassShape
+                    )
+                    .border(
+                        1.dp,
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.30f),
+                                Color.White.copy(alpha = 0.08f),
+                                Color.White.copy(alpha = 0.17f)
+                            )
+                        ),
+                        glassShape
+                    )
+                    .padding(horizontal = 8.dp, vertical = 7.dp)
+            } else Modifier
+        )
+) {
     Row {
         Column {
             SettingsEntryGroupText(title = title)
