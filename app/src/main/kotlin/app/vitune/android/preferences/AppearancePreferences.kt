@@ -25,6 +25,7 @@ object AppearancePreferences : GlobalPreferencesHolder() {
         }
     )
     var liquidGlassEnabled by boolean(false)
+    var snowfallEnabled by boolean(false)
     var darkness by enum(
         when (OldPreferences.oldColorPaletteName) {
             ColorPaletteName.Default, ColorPaletteName.Dynamic, ColorPaletteName.MaterialYou -> Darkness.Normal
