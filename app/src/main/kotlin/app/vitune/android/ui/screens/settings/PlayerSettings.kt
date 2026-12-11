@@ -92,6 +92,15 @@ fun PlayerSettings() = with(PlayerPreferences) {
                 onCheckedChange = { persistentQueue = it }
             )
 
+            SettingsGroup(title = stringResource(R.string.smart_queue)) {
+                SwitchSettingsEntry(
+                    title = stringResource(R.string.smart_queue_auto_queue),
+                    text = stringResource(R.string.smart_queue_auto_queue_description),
+                    isChecked = smartQueueAutoQueue,
+                    onCheckedChange = { smartQueueAutoQueue = it }
+                )
+            }
+
             if (isAtLeastAndroid6) SwitchSettingsEntry(
                 title = stringResource(R.string.resume_playback),
                 text = stringResource(R.string.resume_playback_description),
