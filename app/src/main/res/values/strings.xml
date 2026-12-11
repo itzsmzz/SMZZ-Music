@@ -481,4 +481,7 @@
     <string name="security_github_releases">SMZZ Music releases</string>
     <string name="security_github_releases_description">Open the official GitHub releases page for APKs and release notes.</string>
 
+    <string name="smart_queue">Smart Queue</string>
+    <string name="smart_queue_auto_queue">Automatic queue</string>
+    <string name="smart_queue_auto_queue_description">Automatically add up to 10 recommendations when only a few tracks remain.</string>
 </resources>
