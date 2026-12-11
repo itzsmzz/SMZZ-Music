@@ -7,9 +7,6 @@ plugins {
 group = "com.smzz.music"
 version = "0.1.0"
 
-repositories {
-    mavenCentral()
-}
 
 dependencies {
     implementation(compose.desktop.currentOs)
