@@ -56,10 +56,12 @@ fun SnowfallOverlay(modifier: Modifier = Modifier) {
             .pointerInput(Unit) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    val edge = down.position.x < 88.dp.toPx() ||
-                        down.position.x > size.width - 88.dp.toPx() ||
-                        down.position.y < 72.dp.toPx() ||
-                        down.position.y > size.height - 104.dp.toPx()
+                    val safeVerticalRange = down.position.y > 40.dp.toPx() &&
+                        down.position.y < size.height - 100.dp.toPx()
+                    val edge = safeVerticalRange && (
+                        down.position.x < 72.dp.toPx() ||
+                            down.position.x > size.width - 72.dp.toPx()
+                        )
 
                     while (true) {
                         val event = awaitPointerEvent()
