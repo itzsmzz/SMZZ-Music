@@ -67,7 +67,6 @@ import app.vitune.android.Database
 import app.vitune.android.LocalPlayerServiceBinder
 import app.vitune.android.R
 import app.vitune.android.models.ui.toUiMedia
-import app.vitune.android.preferences.AppearancePreferences
 import app.vitune.android.preferences.PlayerPreferences
 import app.vitune.android.query
 import app.vitune.android.service.PlayerService
@@ -168,7 +167,7 @@ fun Player(
 ) = with(PlayerPreferences) {
     val menuState = LocalMenuState.current
     val [colorPalette, typography, thumbnailCornerSize] = LocalAppearance.current
-    val glassEnabled = MaterialOsThemePreview.isLiquidGlass || AppearancePreferences.liquidGlassEnabled
+    val glassEnabled = MaterialOsThemePreview.isLiquidGlass
     val binder = LocalPlayerServiceBinder.current
 
     val pipHandler = rememberPipHandler()
