@@ -65,6 +65,7 @@ fun SnowfallOverlay(modifier: Modifier = Modifier) {
                         val event = awaitPointerEvent()
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
                         if (edge) {
+                            if (clears.size >= 64) clears.removeAt(0)
                             clears.add(SnowClear(change.position, System.nanoTime() / 1_000_000L))
                             change.consume()
                         }
@@ -79,7 +80,7 @@ fun SnowfallOverlay(modifier: Modifier = Modifier) {
         val bottomHeight = size.height * 0.075f
 
         // Fine, continuously falling white snow.
-        particles.forEachIndexed { index, particle ->
+        particles.forEach { particle ->
             val x = ((particle[0] * size.width) +
                 sin(seconds * 0.42f + particle[4]) * 16f +
                 cos(seconds * 0.19f + particle[4]) * 5f).mod(size.width.coerceAtLeast(1f))
