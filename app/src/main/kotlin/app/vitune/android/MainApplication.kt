@@ -82,6 +82,7 @@ import app.vitune.android.service.downloadState
 import app.vitune.android.ui.components.BottomSheetMenu
 import app.vitune.android.ui.components.rememberBottomSheetState
 import app.vitune.android.ui.components.themed.LinearProgressIndicator
+import app.vitune.android.ui.components.themed.SnowfallOverlay
 import app.vitune.android.ui.screens.albumRoute
 import app.vitune.android.ui.screens.artistRoute
 import app.vitune.android.ui.screens.home.HomeScreen
@@ -244,6 +245,7 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
             ) {
                 content()
             }
+            if (AppearancePreferences.snowfallEnabled) SnowfallOverlay()
         }
     }
 
