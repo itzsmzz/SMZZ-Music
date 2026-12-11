@@ -258,8 +258,7 @@ music experience.", fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeigh
                 Column {
                     Text("YOUR SPACE", color = muted, fontSize = 10.sp, letterSpacing = 1.8.sp)
                     Spacer(Modifier.height(12.dp))
-                    Text("Made for the
-way you listen.", fontSize = 22.sp, fontWeight = FontWeight.SemiBold, lineHeight = 28.sp)
+                    Text("Made for the way you listen.", fontSize = 22.sp, fontWeight = FontWeight.SemiBold, lineHeight = 28.sp)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     FeatureLine("01", "Adaptive atmosphere")
