@@ -137,6 +137,7 @@ fun Queue(
         .asPaddingValues()
 
     var suggestions by persist<Result<List<MediaItem>?>?>(tag = "queue/suggestions")
+    var suggestionsForMediaId by remember { mutableStateOf<String?>(null) }
 
     var mediaItemIndex by remember {
         mutableIntStateOf(if (binder.player.mediaItemCount == 0) -1 else binder.player.currentMediaItemIndex)
@@ -168,29 +169,59 @@ fun Queue(
         }
     }
 
-    LaunchedEffect(mediaItemIndex, shouldLoadSuggestions) {
-        // TODO: I hate all of this
+    val shouldAutoLoadSuggestions by remember {
+        derivedStateOf {
+            PlayerPreferences.smartQueueAutoQueue &&
+                windows.isNotEmpty() &&
+                windows.size - mediaItemIndex <= 3
+        }
+    }
+
+    LaunchedEffect(mediaItemIndex, shouldLoadSuggestions, shouldAutoLoadSuggestions) {
         runCatching {
-            val newMediaId = windows[mediaItemIndex].mediaItem.mediaId
+            val newMediaId = windows.getOrNull(mediaItemIndex)?.mediaItem?.mediaId
+                ?: return@LaunchedEffect
             if (previousMediaId == newMediaId && suggestions?.getOrNull()
                     ?.isNotEmpty() == true
             ) return@LaunchedEffect
             previousMediaId = newMediaId
 
-            if (shouldLoadSuggestions) withContext(Dispatchers.IO) {
-                suggestions = runCatching {
+            if (shouldLoadSuggestions || shouldAutoLoadSuggestions) withContext(Dispatchers.IO) {
+                val loadedSuggestions = runCatching {
                     Innertube.nextPage(
                         NextBody(videoId = newMediaId)
                     )?.mapCatching { page ->
                         page.itemsPage?.items?.map { it.asMediaItem }
                     }
                 }.also { it.exceptionOrNull()?.printStackTrace() }.getOrNull()
+                suggestions = loadedSuggestions
+                suggestionsForMediaId = newMediaId.takeIf {
+                    loadedSuggestions?.getOrNull()?.isNotEmpty() == true
+                }
             }
         }
     }
 
     LaunchedEffect(mediaItemIndex) {
         suggestions = null
+        suggestionsForMediaId = null
+    }
+
+    LaunchedEffect(suggestions, mediaItemIndex, shouldAutoLoadSuggestions, suggestionsForMediaId) {
+        val currentMediaId = windows.getOrNull(mediaItemIndex)?.mediaItem?.mediaId
+            ?: return@LaunchedEffect
+        if (!PlayerPreferences.smartQueueAutoQueue ||
+            !shouldAutoLoadSuggestions ||
+            suggestionsForMediaId != currentMediaId
+        ) return@LaunchedEffect
+
+        val queuedIds = (0 until binder.player.mediaItemCount)
+            .mapTo(HashSet()) { binder.player.getMediaItemAt(it).mediaId }
+        val additions = suggestions?.getOrNull().orEmpty()
+            .filter { queuedIds.add(it.mediaId) }
+            .take(10)
+
+        if (additions.isNotEmpty()) binder.player.addMediaItems(additions)
     }
 
     binder.player.DisposableListener {
@@ -364,6 +395,16 @@ fun Queue(
                         ) {
                             if (visibleSuggestions.isNotEmpty()) HorizontalDivider(
                                 modifier = Modifier.padding(start = 28.dp + Dimensions.thumbnails.song)
+                            )
+                        }
+
+                        item(key = "smart_queue_header") {
+                            if (visibleSuggestions.isNotEmpty()) BasicText(
+                                text = stringResource(R.string.smart_queue),
+                                style = typography.m.semiBold,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 24.dp, vertical = 12.dp)
                             )
                         }
 
