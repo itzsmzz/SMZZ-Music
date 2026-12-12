@@ -150,6 +150,7 @@ fun SeekBar(
             WavySeekBarBody(
                 position = scrubbingPosition ?: animatedPosition.toLong(),
                 duration = media.duration,
+                range = range,
                 poiTimestamp = binder.poiTimestamp,
                 isDragging = isDragging,
                 color = color,
