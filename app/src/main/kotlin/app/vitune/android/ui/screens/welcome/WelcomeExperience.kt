@@ -89,7 +89,7 @@ fun WelcomeExperience(
                 Spacer(Modifier.height(42.dp))
                 WelcomeAction(
                     text = "Enter MUSIZZZ",
-                    onClick = onComplete,
+                    onClick = { choosingStyle = true },
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(Modifier.height(24.dp))
