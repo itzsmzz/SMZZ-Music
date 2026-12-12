@@ -9,7 +9,10 @@ import app.vitune.core.ui.ColorSource
 import app.vitune.core.ui.Darkness
 import app.vitune.core.ui.ThumbnailRoundness
 
+enum class LogoStyle { LiquidChrome, Minimal, FrostedGlass, Metallic, Neon, Ceramic }
+
 object AppearancePreferences : GlobalPreferencesHolder() {
+    var logoStyle by enum(LogoStyle.LiquidChrome)
     var colorSource by enum(
         when (OldPreferences.oldColorPaletteName) {
             ColorPaletteName.Default, ColorPaletteName.PureBlack -> ColorSource.Default
