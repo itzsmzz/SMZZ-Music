@@ -290,10 +290,11 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
     @Suppress("CyclomaticComplexMethod")
     @OptIn(ExperimentalLayoutApi::class)
     fun setContent() = setContent {
-        var showLaunchAnimation by remember { mutableStateOf(true) }
-        LaunchedEffect(Unit) {
-            delay(2_000)
-            showLaunchAnimation = false
+        var welcomeCompleted by remember {
+            mutableStateOf(
+                getSharedPreferences("musizzz_welcome", MODE_PRIVATE)
+                    .getBoolean("completed", false)
+            )
         }
 
         val windowInsets = WindowInsets.systemBars
@@ -425,37 +426,35 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
                 }
             }
 
-            val launchTransition = rememberInfiniteTransition(label = "launch-note")
-            val launchNoteRotation by launchTransition.animateFloat(
-                initialValue = -8f,
-                targetValue = 8f,
-                animationSpec = infiniteRepeatable(
-                    animation = tween(durationMillis = 120),
-                    repeatMode = RepeatMode.Reverse
-                ),
-                label = "launch-note-vibration"
-            )
-
-            AnimatedVisibility(
-                visible = showLaunchAnimation,
-                exit = fadeOut(animationSpec = tween(durationMillis = 600)),
-                modifier = Modifier.fillMaxSize()
-            ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(Color(0xFF777777)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.music_note),
-                        contentDescription = null,
-                        colorFilter = ColorFilter.tint(Color.White),
-                        modifier = Modifier
-                            .size(64.dp)
-                            .graphicsLayer { rotationZ = launchNoteRotation }
-                    )
-                }
+            if (!welcomeCompleted) {
+                app.vitune.android.ui.screens.welcome.WelcomeExperience(
+                    onComplete = {
+                        getSharedPreferences("musizzz_welcome", MODE_PRIVATE)
+                            .edit()
+                            .putBoolean("completed", true)
+                            .apply()
+                        welcomeCompleted = true
+                    },
+                    onStyleSelected = { style ->
+                        when (style) {
+                            app.vitune.android.ui.screens.welcome.WelcomeStyle.MaterialYou -> {
+                                AppearancePreferences.colorSource = app.vitune.core.ui.ColorSource.MaterialYou
+                                AppearancePreferences.colorMode = app.vitune.core.ui.ColorMode.System
+                                AppearancePreferences.darkness = Darkness.Normal
+                            }
+                            app.vitune.android.ui.screens.welcome.WelcomeStyle.Dynamic -> {
+                                AppearancePreferences.colorSource = app.vitune.core.ui.ColorSource.Dynamic
+                                AppearancePreferences.colorMode = app.vitune.core.ui.ColorMode.System
+                                AppearancePreferences.darkness = Darkness.Normal
+                            }
+                            app.vitune.android.ui.screens.welcome.WelcomeStyle.PureBlack -> {
+                                AppearancePreferences.colorSource = app.vitune.core.ui.ColorSource.Default
+                                AppearancePreferences.colorMode = app.vitune.core.ui.ColorMode.Dark
+                                AppearancePreferences.darkness = Darkness.PureBlack
+                            }
+                        }
+                    }
+                )
             }
         }
     }
