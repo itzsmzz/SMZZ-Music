@@ -61,7 +61,7 @@ private val accent = Color(0xFFE7E9ED)
 fun main() = application {
     Window(
         onCloseRequest = ::exitApplication,
-        title = "SMZZ Music",
+        title = "MUSIZZZ",
         state = rememberWindowState(width = 1440.dp, height = 900.dp)
     ) {
         MaterialTheme(colorScheme = darkColorScheme(
@@ -93,7 +93,7 @@ private fun DesktopApp() {
                 Sidebar(page = page, onPage = { page = it }, onImport = {
                     val chooser = JFileChooser().apply {
                         isMultiSelectionEnabled = true
-                        dialogTitle = "Add music to SMZZ Music"
+                        dialogTitle = "Add music to MUSIZZZ"
                         fileFilter = FileNameExtensionFilter("Audio files", "mp3", "wav", "flac", "m4a", "aac", "ogg")
                     }
                     if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
@@ -112,7 +112,7 @@ private fun DesktopApp() {
                         LibraryPanel(tracks, selected, onSelect = { selected = it; playing = false; progress = 0f }, onImport = {
                             val chooser = JFileChooser().apply {
                                 isMultiSelectionEnabled = true
-                                dialogTitle = "Add music to SMZZ Music"
+                                dialogTitle = "Add music to MUSIZZZ"
                                 fileFilter = FileNameExtensionFilter("Audio files", "mp3", "wav", "flac", "m4a", "aac", "ogg")
                             }
                             if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
@@ -132,7 +132,7 @@ private fun DesktopApp() {
                             onImport = {
                                 val chooser = JFileChooser().apply {
                                     isMultiSelectionEnabled = true
-                                    dialogTitle = "Add music to SMZZ Music"
+                                    dialogTitle = "Add music to MUSIZZZ"
                                     fileFilter = FileNameExtensionFilter("Audio files", "mp3", "wav", "flac", "m4a", "aac", "ogg")
                                 }
                                 if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
@@ -175,7 +175,7 @@ private fun Sidebar(page: String, onPage: (String) -> Unit, onImport: () -> Unit
                 Text("SM", color = Color(0xFF101114), fontWeight = FontWeight.Black, fontSize = 14.sp)
             }
             Column {
-                Text("SMZZ MUSIC", fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                Text("MUSIZZZ", fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                 Text("DESKTOP", fontSize = 9.sp, color = muted, letterSpacing = 2.sp)
             }
         }
@@ -205,7 +205,7 @@ private fun Sidebar(page: String, onPage: (String) -> Unit, onImport: () -> Unit
             colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE9EAEC), contentColor = Color(0xFF111317))
         ) { Text("+  Add music", fontWeight = FontWeight.SemiBold) }
         Spacer(Modifier.height(12.dp))
-        Text("SMZZ Music • 0.1.0 preview", color = muted, fontSize = 10.sp)
+        Text("MUSIZZZ • 0.1.0 preview", color = muted, fontSize = 10.sp)
     }
 }
 
@@ -396,7 +396,7 @@ private fun PlayerBar(
             Spacer(Modifier.width(11.dp))
             Column {
                 Text(track?.title ?: "Select a track", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                Text(track?.artist ?: "SMZZ Music Desktop", fontSize = 10.sp, color = muted)
+                Text(track?.artist ?: "MUSIZZZ Desktop", fontSize = 10.sp, color = muted)
             }
         }
         Column(Modifier.weight(1.45f), horizontalAlignment = Alignment.CenterHorizontally) {
