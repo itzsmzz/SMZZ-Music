@@ -234,6 +234,7 @@ private fun ModernControls(
     binder: PlayerService.Binder,
     shouldBePlaying: Boolean,
     position: Long,
+    seekBarColor: androidx.compose.ui.graphics.Color,
     likedAt: Long?,
     setLikedAt: (Long?) -> Unit,
     playButtonRadius: Dp,
