@@ -426,6 +426,7 @@ fun Player(
                 ) {
                     Thumbnail(
                         isShowingLyrics = isShowingLyrics,
+                        isPlaying = shouldBePlaying,
                         onShowLyrics = { isShowingLyrics = it },
                         isShowingStatsForNerds = isShowingStatsForNerds,
                         onShowStatsForNerds = { isShowingStatsForNerds = it },
