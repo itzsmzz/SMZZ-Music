@@ -50,7 +50,8 @@ private val defaultAtmosphereColors = listOf(
 @Composable
 internal fun DynamicAtmosphere(
     artworkUri: Uri?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onPrimaryColor: (Color) -> Unit = {}
 ) {
     val context = LocalContext.current
     val intensity = PlayerPreferences.atmosphereIntensity.coerceIn(0.15f, 1f)
@@ -106,6 +107,10 @@ internal fun DynamicAtmosphere(
             emptyList()
         }
         extractedColors = colors.ifEmpty { defaultAtmosphereColors }
+    }
+
+    LaunchedEffect(extractedColors) {
+        onPrimaryColor(extractedColors.firstOrNull() ?: defaultAtmosphereColors.first())
     }
 
     val blendedColors = remember(extractedColors, colorBlend) {
