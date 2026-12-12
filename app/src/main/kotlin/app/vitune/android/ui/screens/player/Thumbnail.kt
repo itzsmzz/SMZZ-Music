@@ -7,6 +7,10 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.SeekableTransitionState
 import androidx.compose.animation.core.Spring
@@ -49,6 +53,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.media3.common.C
 import app.vitune.android.Database
 import app.vitune.android.preferences.PlayerPreferences
@@ -77,6 +82,7 @@ import java.nio.channels.UnresolvedAddressException
 @Composable
 fun Thumbnail(
     isShowingLyrics: Boolean,
+    isPlaying: Boolean = false,
     onShowLyrics: (Boolean) -> Unit,
     isShowingStatsForNerds: Boolean,
     onShowStatsForNerds: (Boolean) -> Unit,
@@ -98,6 +104,30 @@ fun Thumbnail(
     val [window, error] = windowState()
 
     val coroutineScope = rememberCoroutineScope()
+    val artworkScale by animateFloatAsState(
+        targetValue = if (isPlaying) 1.025f else 0.985f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessLow
+        ),
+        label = "artworkPlaybackScale"
+    )
+    val density = LocalDensity.current
+    val floatingOffset = if (isPlaying) {
+        val floatingTransition = rememberInfiniteTransition(label = "artworkFloating")
+        val offset by floatingTransition.animateFloat(
+            initialValue = -3f,
+            targetValue = 3f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = 3200, easing = LinearEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "artworkFloatOffset"
+        )
+        offset
+    } else {
+        0f
+    }
     val transitionState = remember { SeekableTransitionState(false) }
     val transition = rememberTransition(transitionState)
     val opacity by transition.animateFloat(label = "") {
@@ -215,6 +245,11 @@ fun Thumbnail(
                     }
                     .align(Alignment.Center)
                     .fillMaxWidth()
+                    .graphicsLayer {
+                        scaleX = artworkScale
+                        scaleY = artworkScale
+                        translationY = with(density) { floatingOffset.dp.toPx() }
+                    }
                     .background(colorPalette.background0)
                     .let {
                         if (blurRadius == 0.dp) it else it.blur(radius = blurRadius)
