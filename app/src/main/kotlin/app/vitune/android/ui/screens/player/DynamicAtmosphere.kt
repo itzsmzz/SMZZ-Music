@@ -216,15 +216,6 @@ internal fun DynamicAtmosphere(
                 val center = Offset(w * 0.5f, h * 0.48f)
                 val radius = max * (0.22f + pulse * 0.12f)
                 drawCircle(Brush.radialGradient(listOf(color1.copy(alpha = (0.4f + pulse * 0.2f) * alpha), color3.copy(alpha = 0.18f * alpha), Color.Transparent), center, radius * 3.2f), radius * 3.2f, center)
-                for (i in 0 until 48) {
-                    val angle = (i.toFloat() / 48f * 2f * PI).toFloat()
-                    val wave = 0.55f + 0.45f * sin(phase * 1.3f + i * 0.47f)
-                    val inner = max * (0.22f + wave * 0.035f)
-                    val outer = inner + max * (0.035f + pulse * 0.035f)
-                    val start = Offset(center.x + cos(angle) * inner, center.y + sin(angle) * inner)
-                    val end = Offset(center.x + cos(angle) * outer, center.y + sin(angle) * outer)
-                    drawLine(color4.copy(alpha = (0.22f + wave * 0.3f) * alpha), start, end, strokeWidth = max * 0.004f)
-                }
                 for (ring in 1..3) {
                     val r = max * (0.16f + ring * 0.09f + pulse * 0.025f)
                     drawCircle(color3.copy(alpha = (0.12f / ring) * alpha), r, center, style = Stroke(width = max * 0.0025f))
