@@ -82,6 +82,7 @@ fun Controls(
     setLikedAt: (Long?) -> Unit,
     shouldBePlaying: Boolean,
     position: Long,
+    seekBarColor: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier,
     layout: PlayerPreferences.PlayerLayout = PlayerPreferences.playerLayout
 ) {
@@ -102,6 +103,7 @@ fun Controls(
             binder = binder,
             shouldBePlaying = shouldBePlaying,
             position = position,
+            seekBarColor = seekBarColor,
             likedAt = likedAt,
             setLikedAt = setLikedAt,
             playButtonRadius = playButtonRadius,
@@ -113,6 +115,7 @@ fun Controls(
             binder = binder,
             shouldBePlaying = shouldBePlaying,
             position = position,
+            seekBarColor = seekBarColor,
             likedAt = likedAt,
             setLikedAt = setLikedAt,
             playButtonRadius = playButtonRadius,
@@ -127,6 +130,7 @@ private fun ClassicControls(
     binder: PlayerService.Binder,
     shouldBePlaying: Boolean,
     position: Long,
+    seekBarColor: androidx.compose.ui.graphics.Color,
     likedAt: Long?,
     setLikedAt: (Long?) -> Unit,
     playButtonRadius: Dp,
@@ -147,6 +151,7 @@ private fun ClassicControls(
             binder = binder,
             position = position,
             media = media,
+            color = seekBarColor,
             alwaysShowDuration = true
         )
         Spacer(modifier = Modifier.weight(1f))
@@ -295,7 +300,8 @@ private fun ModernControls(
                 SeekBar(
                     binder = binder,
                     position = position,
-                    media = media
+                    media = media,
+                    color = seekBarColor
                 )
             }
         }
