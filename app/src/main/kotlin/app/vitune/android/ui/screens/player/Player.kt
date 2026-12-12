@@ -773,7 +773,7 @@ fun Player(
                             )
                             BasicText(
                                 text = metadata?.title?.toString().orEmpty(),
-                                style = typography.sm.semiBold,
+                                style = typography.xs.semiBold,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
