@@ -218,8 +218,7 @@ private fun ClassicSeekBarBody(
                 )
 
                 if (drawSteps) for (i in position + 1..range.endInclusive) {
-                    val stepPosition =
-                        (i.toFloat() - range.start) / (range.endInclusive - range.start) * size.width
+                    val stepPosition = seekFraction(i.toLong(), range) * size.width
 
                     drawCircle(
                         color = scrubberColor,
