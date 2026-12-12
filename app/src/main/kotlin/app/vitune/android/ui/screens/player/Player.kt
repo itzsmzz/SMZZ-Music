@@ -33,6 +33,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.ripple
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SnapshotMutationPolicy
@@ -398,6 +400,7 @@ fun Player(
     ) {
         var isShowingStatsForNerds by rememberSaveable { mutableStateOf(false) }
         var isShowingLyricsDialog by rememberSaveable { mutableStateOf(false) }
+        var isAmbientMode by rememberSaveable { mutableStateOf(false) }
 
         if (isShowingLyricsDialog) LyricsDialog(onDismiss = { isShowingLyricsDialog = false })
 
@@ -454,11 +457,20 @@ fun Player(
                     )
                 }
 
-                SecondaryTextButton(
-                    text = stringResource(R.string.lyrics),
-                    onClick = { isShowingLyrics = !isShowingLyrics },
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(bottom = 12.dp)
-                )
+                ) {
+                    SecondaryTextButton(
+                        text = stringResource(R.string.lyrics),
+                        onClick = { isShowingLyrics = !isShowingLyrics }
+                    )
+                    SecondaryTextButton(
+                        text = "Ambient",
+                        onClick = { isAmbientMode = true }
+                    )
+                }
             }
         }
 
@@ -665,6 +677,114 @@ fun Player(
                         text = stringResource(R.string.reset),
                         onClick = { submit(0f) }
                     )
+                }
+            }
+        }
+
+        if (isAmbientMode && mediaItem != null) {
+            Dialog(
+                onDismissRequest = { isAmbientMode = false },
+                properties = DialogProperties(usePlatformDefaultWidth = false)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(androidx.compose.ui.graphics.Color.Black)
+                ) {
+                    metadata?.artworkUri?.let { artworkUri ->
+                        AsyncImage(
+                            model = artworkUri.thumbnail(512),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    scaleX = 1.16f
+                                    scaleY = 1.16f
+                                    alpha = 0.48f
+                                }
+                                .blur(64.dp)
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.38f),
+                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.58f),
+                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.78f)
+                                    )
+                                )
+                            )
+                    )
+                    if (dynamicAtmosphereEnabled) {
+                        DynamicAtmosphere(
+                            artworkUri = metadata?.artworkUri,
+                            modifier = Modifier.fillMaxSize(),
+                            onPrimaryColor = { adaptiveSeekBarColor = it }
+                        )
+                    }
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 24.dp, vertical = 16.dp)
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            SecondaryTextButton(
+                                text = "Close",
+                                onClick = { isAmbientMode = false }
+                            )
+                        }
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1.15f)
+                                .padding(horizontal = 12.dp, vertical = 12.dp)
+                        ) {
+                            Thumbnail(
+                                isShowingLyrics = isShowingLyrics,
+                                isPlaying = shouldBePlaying,
+                                onShowLyrics = { isShowingLyrics = it },
+                                isShowingStatsForNerds = false,
+                                onShowStatsForNerds = {},
+                                onOpenDialog = { isShowingLyricsDialog = true },
+                                likedAt = likedAt,
+                                setLikedAt = { likedAt = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                contentScale = ContentScale.Fit
+                            )
+                        }
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.padding(bottom = 8.dp)
+                        ) {
+                            SecondaryTextButton(
+                                text = stringResource(R.string.lyrics),
+                                onClick = { isShowingLyrics = !isShowingLyrics }
+                            )
+                            BasicText(
+                                text = metadata?.title?.toString().orEmpty(),
+                                style = typography.sm.semiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        controlsContent(
+                            Modifier
+                                .fillMaxWidth()
+                                .weight(0.9f)
+                                .padding(bottom = 8.dp)
+                        )
+                    }
                 }
             }
         }
