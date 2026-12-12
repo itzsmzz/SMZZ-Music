@@ -35,6 +35,25 @@ fun AppearanceSettings() = with(AppearancePreferences) {
     val isDark = isSystemInDarkTheme()
 
     SettingsCategoryScreen(title = stringResource(R.string.appearance)) {
+        SettingsGroup(title = stringResource(R.string.logo_style_group)) {
+            EnumValueSelectorSettingsEntry(
+                title = stringResource(R.string.logo_style),
+                selectedValue = logoStyle,
+                onValueSelect = { logoStyle = it },
+                valueText = {
+                    stringResource(
+                        when (it) {
+                            app.vitune.android.preferences.LogoStyle.LiquidChrome -> R.string.logo_style_liquid_chrome
+                            app.vitune.android.preferences.LogoStyle.Minimal -> R.string.logo_style_minimal
+                            app.vitune.android.preferences.LogoStyle.FrostedGlass -> R.string.logo_style_frosted_glass
+                            app.vitune.android.preferences.LogoStyle.Metallic -> R.string.logo_style_metallic
+                            app.vitune.android.preferences.LogoStyle.Neon -> R.string.logo_style_neon
+                            app.vitune.android.preferences.LogoStyle.Ceramic -> R.string.logo_style_ceramic
+                        }
+                    )
+                }
+            )
+        }
         SettingsGroup(title = stringResource(R.string.colors)) {
             EnumValueSelectorSettingsEntry(
                 title = stringResource(R.string.color_source),
