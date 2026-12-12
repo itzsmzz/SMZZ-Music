@@ -39,6 +39,14 @@
     <string name="videos">Videos</string>
     <string name="about">About</string>
     <string name="appearance">Appearance</string>
+    <string name="logo_style_group">Branding</string>
+    <string name="logo_style">Logo style</string>
+    <string name="logo_style_liquid_chrome">Liquid Chrome M</string>
+    <string name="logo_style_minimal">Minimal M</string>
+    <string name="logo_style_frosted_glass">Frosted Glass</string>
+    <string name="logo_style_metallic">Metallic M</string>
+    <string name="logo_style_neon">Neon M</string>
+    <string name="logo_style_ceramic">Ceramic M</string>
     <string name="colors">Colors</string>
     <string name="shapes">Shapes</string>
     <string name="skip_back">Skip back</string>
