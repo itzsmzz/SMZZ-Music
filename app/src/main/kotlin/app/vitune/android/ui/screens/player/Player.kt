@@ -168,6 +168,7 @@ fun Player(
     val menuState = LocalMenuState.current
     val [colorPalette, typography, thumbnailCornerSize] = LocalAppearance.current
     val glassEnabled = MaterialOsThemePreview.isLiquidGlass
+    var adaptiveSeekBarColor by remember { mutableStateOf(colorPalette.accent) }
     val binder = LocalPlayerServiceBinder.current
 
     val pipHandler = rememberPipHandler()
@@ -468,6 +469,7 @@ fun Player(
                 setLikedAt = { likedAt = it },
                 shouldBePlaying = shouldBePlaying,
                 position = position,
+                seekBarColor = adaptiveSeekBarColor,
                 modifier = innerModifier
             )
         }
@@ -516,7 +518,8 @@ fun Player(
                 if (dynamicAtmosphereEnabled) {
                     DynamicAtmosphere(
                         artworkUri = metadata?.artworkUri,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxSize(),
+                        onPrimaryColor = { adaptiveSeekBarColor = it }
                     )
                 }
             }
