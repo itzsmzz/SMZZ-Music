@@ -24,14 +24,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val WelcomeBackground = Color(0xFF05080D)
-private val WelcomeBlue = Color(0xFF9AD7FF)
+private val WelcomeBackground = Color(0xFF050609)
+private val WelcomeBlue = Color(0xFFB9DFFF)
 private val WelcomeMuted = Color(0xFF9AAFC0)
-private val WelcomeCard = Color(0xFF101A24)
+private val WelcomeCard = Color(0xAA151B24)
 
 enum class WelcomeStyle {
     MaterialYou,
@@ -50,10 +51,24 @@ fun WelcomeExperience(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(WelcomeBackground)
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF090D14), WelcomeBackground, Color(0xFF030405))
+                )
+            )
             .padding(horizontal = 28.dp, vertical = 32.dp),
         contentAlignment = Alignment.Center
     ) {
+        Box(
+            modifier = Modifier
+                .size(280.dp)
+                .align(Alignment.TopEnd)
+                .background(
+                    Brush.radialGradient(
+                        listOf(Color(0x2675BFFF), Color.Transparent)
+                    )
+                )
+        )
         Column(
             modifier = Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.Start,
@@ -148,10 +163,10 @@ fun WelcomeExperience(
                             .fillMaxWidth()
                             .padding(bottom = 12.dp)
                             .clip(RoundedCornerShape(20.dp))
-                            .background(if (selected) Color(0xFF12283A) else WelcomeCard)
+                            .background(if (selected) Color(0xAA193149) else WelcomeCard)
                             .border(
                                 width = 1.dp,
-                                color = if (selected) WelcomeBlue else Color(0xFF263746),
+                                color = if (selected) WelcomeBlue.copy(alpha = 0.85f) else Color.White.copy(alpha = 0.12f),
                                 shape = RoundedCornerShape(20.dp)
                             )
                             .clickable { selectedStyle = style }
@@ -222,7 +237,16 @@ private fun WelcomeAction(
         modifier = modifier
             .height(58.dp)
             .clip(RoundedCornerShape(20.dp))
-            .background(WelcomeBlue)
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFFB9DFFF), Color(0xFF79B9EA))
+                )
+            )
+            .border(
+                1.dp,
+                Color.White.copy(alpha = 0.48f),
+                RoundedCornerShape(20.dp)
+            )
             .clickable(onClick = onClick)
             .padding(horizontal = 22.dp),
         contentAlignment = Alignment.Center
