@@ -6,7 +6,9 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -18,6 +20,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -51,6 +54,11 @@ fun LyricsDialog(
     FullScreenState(shown = false)
 
     val [colorPalette, _, _, thumbnailShape] = LocalAppearance.current
+    val cinematicReveal by animateFloatAsState(
+        targetValue = 1f,
+        animationSpec = tween(durationMillis = 700),
+        label = "cinematicLyricsReveal"
+    )
 
     val player = LocalPlayerServiceBinder.current?.player ?: return@Dialog
     val [window, error] = windowState()
@@ -117,10 +125,33 @@ fun LyricsDialog(
                     .blur(radius = 28.dp)
             )
 
+            // Layered cinematic treatment: retain album-art identity while keeping
+            // lyric text readable against both bright and dark artwork.
             androidx.compose.foundation.layout.Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.48f))
+                    .graphicsLayer { alpha = cinematicReveal }
+                    .background(
+                        Brush.verticalGradient(
+                            colors = listOf(
+                                Color.Black.copy(alpha = 0.66f),
+                                Color.Black.copy(alpha = 0.38f),
+                                Color.Black.copy(alpha = 0.78f)
+                            )
+                        )
+                    )
+            )
+            androidx.compose.foundation.layout.Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.radialGradient(
+                            colors = listOf(
+                                colorPalette.accent.copy(alpha = 0.20f),
+                                Color.Transparent
+                            )
+                        )
+                    )
             )
 
             Lyrics(
