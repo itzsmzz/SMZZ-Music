@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -41,6 +42,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import app.vitune.android.R
+import app.vitune.android.LocalPlayerAwareWindowInsets
 import app.vitune.android.preferences.UIStatePreferences
 import app.vitune.core.ui.LocalAppearance
 import app.vitune.android.utils.center
@@ -61,6 +63,10 @@ fun Scaffold(
     content: @Composable AnimatedVisibilityScope.(Int) -> Unit
 ) {
     val (colorPalette, typography) = LocalAppearance.current
+    val density = LocalDensity.current
+    val playerAwareBottomInset = with(density) {
+        LocalPlayerAwareWindowInsets.current.getBottom(this).toDp()
+    }
     var hiddenTabs by UIStatePreferences.mutableTabStateOf(key)
     val tabs = TabsBuilder.rememberTabs(tabColumnContent)
     // Promote the first four visible tabs into the bottom bar; hidden tabs never leave gaps.
@@ -154,7 +160,15 @@ fun Scaffold(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .padding(horizontal = 12.dp)
+                    .then(
+                        if (playerAwareBottomInset > 0.dp) {
+                            Modifier.padding(bottom = playerAwareBottomInset)
+                        } else {
+                            Modifier.navigationBarsPadding()
+                        }
+                    )
+                    .padding(vertical = 8.dp)
                     .clip(RoundedCornerShape(26.dp))
                     .background(
                         Brush.verticalGradient(
@@ -174,8 +188,7 @@ fun Scaffold(
                         ),
                         RoundedCornerShape(26.dp)
                     )
-                    .padding(horizontal = 4.dp, vertical = 6.dp)
-                    .navigationBarsPadding(),
+                    .padding(horizontal = 4.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
