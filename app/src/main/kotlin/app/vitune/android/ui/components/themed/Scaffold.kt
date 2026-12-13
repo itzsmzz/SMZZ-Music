@@ -117,7 +117,7 @@ fun Scaffold(
                 modifier = Modifier.size(22.dp)
             )
             BasicText(
-                text = stringResource(R.string.settings),
+                text = "Settings",
                 style = typography.s.color(colorPalette.text),
                 modifier = Modifier.padding(start = 16.dp)
             )
@@ -162,7 +162,7 @@ fun Scaffold(
                 primaryTabs.forEach { index ->
                     val tab = tabs.getOrNull(index) ?: return@forEach
                     val selected = tabIndex == index
-                    Column(
+                    if (tab.key !in hiddenTabs) Column(
                         modifier = Modifier
                             .weight(1f)
                             .clip(RoundedCornerShape(18.dp))
