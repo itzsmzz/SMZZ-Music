@@ -29,13 +29,7 @@ object AppearancePreferences : GlobalPreferencesHolder() {
     )
     var liquidGlassEnabled by boolean(false)
     var snowfallEnabled by boolean(false)
-    var darkness by enum(
-        when (OldPreferences.oldColorPaletteName) {
-            ColorPaletteName.Default, ColorPaletteName.Dynamic, ColorPaletteName.MaterialYou -> Darkness.Normal
-            ColorPaletteName.PureBlack -> Darkness.PureBlack
-            ColorPaletteName.AMOLED -> Darkness.AMOLED
-        }
-    )
+    // MUSIZZZ defaults to a true black background for its dark-first appearance.\n    var darkness by enum(Darkness.PureBlack)
     var thumbnailRoundness by enum(ThumbnailRoundness.Medium)
     var fontFamily by enum(BuiltInFontFamily.Poppins)
     var applyFontPadding by boolean(false)
