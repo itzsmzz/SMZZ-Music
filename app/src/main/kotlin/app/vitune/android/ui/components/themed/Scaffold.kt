@@ -93,11 +93,31 @@ fun Scaffold(
         }
     }
 
-    if (showMore) DefaultDialog(onDismiss = { showMore = false }, horizontalPadding = 0.dp) {
+    if (showMore) DefaultDialog(
+        onDismiss = { showMore = false },
+        horizontalPadding = 12.dp,
+        modifier = Modifier
+            .clip(RoundedCornerShape(30.dp))
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        colorPalette.background2.copy(alpha = 0.88f),
+                        colorPalette.background1.copy(alpha = 0.82f)
+                    )
+                )
+            )
+            .border(
+                1.dp,
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.22f), Color.White.copy(alpha = 0.06f))
+                ),
+                RoundedCornerShape(30.dp)
+            )
+    ) {
         BasicText(
             text = stringResource(R.string.tabs),
             style = typography.s.center.semiBold,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(vertical = 8.dp)
         )
         Spacer(Modifier.height(8.dp))
         tabs.forEachIndexed { index, tab ->
@@ -105,12 +125,21 @@ fun Scaffold(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    colorPalette.background2.copy(alpha = 0.72f),
+                                    colorPalette.background1.copy(alpha = 0.58f)
+                                )
+                            )
+                        )
+                        .border(1.dp, Color.White.copy(alpha = 0.07f), RoundedCornerShape(22.dp))
                         .clickable {
                             onTabChange(index)
                             showMore = false
                         }
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                        .padding(horizontal = 18.dp, vertical = 15.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Image(
@@ -130,12 +159,21 @@ fun Scaffold(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(22.dp))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            colorPalette.accent.copy(alpha = 0.18f),
+                            colorPalette.background2.copy(alpha = 0.55f)
+                        )
+                    )
+                )
+                .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(22.dp))
                 .clickable {
                     showMore = false
                     onTopIconButtonClick()
                 }
-                .padding(horizontal = 16.dp, vertical = 12.dp),
+                .padding(horizontal = 18.dp, vertical = 15.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Image(
