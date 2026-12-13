@@ -6,7 +6,7 @@ import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -54,12 +55,6 @@ fun LyricsDialog(
     FullScreenState(shown = false)
 
     val [colorPalette, _, _, thumbnailShape] = LocalAppearance.current
-    val cinematicReveal by animateFloatAsState(
-        targetValue = 1f,
-        animationSpec = tween(durationMillis = 700),
-        label = "cinematicLyricsReveal"
-    )
-
     val player = LocalPlayerServiceBinder.current?.player ?: return@Dialog
     val [window, error] = windowState()
 
@@ -96,6 +91,14 @@ fun LyricsDialog(
         },
         label = ""
     ) { currentWindow ->
+        val cinematicReveal = remember(currentWindow.mediaItem.mediaId) { Animatable(0f) }
+        LaunchedEffect(currentWindow.mediaItem.mediaId) {
+            cinematicReveal.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 900)
+            )
+        }
+
         BoxWithConstraints(
             modifier = modifier
                 .fillMaxSize()
@@ -130,7 +133,7 @@ fun LyricsDialog(
             androidx.compose.foundation.layout.Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .graphicsLayer { alpha = cinematicReveal }
+                    .graphicsLayer { alpha = cinematicReveal.value }
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
@@ -162,7 +165,7 @@ fun LyricsDialog(
                 durationProvider = player::getDuration,
                 ensureSongInserted = { Database.insert(currentWindow.mediaItem) },
                 onMenuLaunch = onDismiss,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().graphicsLayer { alpha = cinematicReveal.value },
                 shouldKeepScreenAwake = false, // otherwise the keepScreenOn flag resets after dialog closes
                 shouldUpdateLyrics = false,
                 showControls = false
