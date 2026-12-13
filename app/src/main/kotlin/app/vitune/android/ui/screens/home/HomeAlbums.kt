@@ -5,6 +5,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -12,9 +13,11 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -59,11 +62,15 @@ fun HomeAlbums(
         label = ""
     )
 
-    val lazyListState = rememberLazyListState()
+    val lazyGridState = rememberLazyGridState()
 
     Box {
-        LazyColumn(
-            state = lazyListState,
+        LazyVerticalGrid(
+            state = lazyGridState,
+            columns = GridCells.Adaptive(
+                Dimensions.thumbnails.album * 2 + Dimensions.items.verticalPadding * 2
+            ),
+            horizontalArrangement = Arrangement.Center,
             contentPadding = LocalPlayerAwareWindowInsets.current
                 .only(WindowInsetsSides.Vertical + WindowInsetsSides.End).asPaddingValues(),
             modifier = Modifier
@@ -72,7 +79,8 @@ fun HomeAlbums(
         ) {
             item(
                 key = "header",
-                contentType = 0
+                contentType = 0,
+                span = { GridItemSpan(maxLineSpan) }
             ) {
                 Header(title = stringResource(R.string.albums)) {
                     HeaderIconButton(
@@ -111,6 +119,7 @@ fun HomeAlbums(
                 AlbumItem(
                     album = album,
                     thumbnailSize = Dimensions.thumbnails.album,
+                    alternative = true,
                     modifier = Modifier
                         .clickable(onClick = { onAlbumClick(album) })
                         .animateItem()
@@ -119,7 +128,7 @@ fun HomeAlbums(
         }
 
         FloatingActionsContainerWithScrollToTop(
-            lazyListState = lazyListState,
+            lazyGridState = lazyGridState,
             icon = R.drawable.search,
             onClick = onSearchClick
         )
