@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -37,6 +38,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.input.pointer.consume
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
@@ -72,6 +76,23 @@ fun Scaffold(
     // Promote the first four visible tabs into the bottom bar; hidden tabs never leave gaps.
     val primaryTabs = tabs.indices.filter { tabs[it].key !in hiddenTabs }.take(4)
     var showMore by remember { mutableStateOf(false) }
+    var navigationWidth by remember { mutableStateOf(0) }
+    var dragOverMore by remember { mutableStateOf(false) }
+
+    // A long-press drag across the dock selects tabs by horizontal position.
+    val navigationTargetCount = primaryTabs.size + 1 // final target is More
+    fun selectNavigationTarget(x: Float) {
+        if (navigationWidth <= 0 || navigationTargetCount <= 0) return
+        val target = ((x / navigationWidth) * navigationTargetCount)
+            .toInt()
+            .coerceIn(0, navigationTargetCount - 1)
+        if (target == primaryTabs.size) {
+            dragOverMore = true
+        } else {
+            dragOverMore = false
+            primaryTabs.getOrNull(target)?.let(onTabChange)
+        }
+    }
 
     if (showMore) DefaultDialog(onDismiss = { showMore = false }, horizontalPadding = 0.dp) {
         BasicText(
@@ -160,6 +181,24 @@ fun Scaffold(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .onSizeChanged { navigationWidth = it.width }
+                    .pointerInput(navigationWidth, primaryTabs, onTabChange) {
+                        detectDragGesturesAfterLongPress(
+                            onDragStart = { offset ->
+                                dragOverMore = false
+                                selectNavigationTarget(offset.x)
+                            },
+                            onDrag = { change, _ ->
+                                selectNavigationTarget(change.position.x)
+                                change.consume()
+                            },
+                            onDragEnd = {
+                                if (dragOverMore) showMore = true
+                                dragOverMore = false
+                            },
+                            onDragCancel = { dragOverMore = false }
+                        )
+                    }
                     .padding(horizontal = 12.dp)
                     .then(
                         if (playerAwareBottomInset > 0.dp) {
