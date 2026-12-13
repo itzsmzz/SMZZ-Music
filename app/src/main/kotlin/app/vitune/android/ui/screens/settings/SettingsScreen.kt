@@ -77,6 +77,7 @@ fun SettingsScreen() {
                 onTopIconButtonClick = pop,
                 tabIndex = tabIndex,
                 onTabChange = onTabChanged,
+                bottomNavigation = true,
                 tabColumnContent = {
                     tab(0, R.string.appearance, R.drawable.color_palette, canHide = false)
                     tab(1, R.string.player, R.drawable.play, canHide = false)
