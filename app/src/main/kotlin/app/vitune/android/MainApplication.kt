@@ -82,6 +82,7 @@ import app.vitune.android.ui.screens.artistRoute
 import app.vitune.android.ui.screens.home.HomeScreen
 import app.vitune.android.ui.screens.player.Player
 import app.vitune.android.ui.screens.player.Thumbnail
+import app.vitune.android.ui.screens.welcome.StartupMusicNoteAnimation
 import app.vitune.android.ui.screens.playlistRoute
 import app.vitune.android.ui.screens.searchResultRoute
 import app.vitune.android.ui.screens.settingsRoute
@@ -285,6 +286,8 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
             )
         }
 
+        var startupAnimationFinished by remember { mutableStateOf(false) }
+
         val windowInsets = WindowInsets.systemBars
 
         AppWrapper(
@@ -414,7 +417,11 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
                 }
             }
 
-            if (!welcomeCompleted) {
+            if (!startupAnimationFinished) {
+                StartupMusicNoteAnimation(
+                    onFinished = { startupAnimationFinished = true }
+                )
+            } else if (!welcomeCompleted) {
                 app.vitune.android.ui.screens.welcome.WelcomeExperience(
                     onComplete = {
                         getSharedPreferences("musizzz_welcome", MODE_PRIVATE)
