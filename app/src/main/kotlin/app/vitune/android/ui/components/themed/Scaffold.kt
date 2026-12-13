@@ -60,6 +60,8 @@ fun Scaffold(
     val (colorPalette, typography) = LocalAppearance.current
     var hiddenTabs by UIStatePreferences.mutableTabStateOf(key)
     val tabs = TabsBuilder.rememberTabs(tabColumnContent)
+    // Promote the first four visible tabs into the bottom bar; hidden tabs never leave gaps.
+    val primaryTabs = tabs.indices.filter { tabs[it].key !in hiddenTabs }.take(4)
     var showMore by remember { mutableStateOf(false) }
 
     if (showMore) DefaultDialog(onDismiss = { showMore = false }, horizontalPadding = 0.dp) {
@@ -70,7 +72,7 @@ fun Scaffold(
         )
         Spacer(Modifier.height(8.dp))
         tabs.forEachIndexed { index, tab ->
-            if (index >= 4 || tab.key in hiddenTabs) {
+            if (index !in primaryTabs) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -155,7 +157,6 @@ fun Scaffold(
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val primaryTabs = listOf(0, 1, 2, 3)
                 primaryTabs.forEach { index ->
                     val tab = tabs.getOrNull(index) ?: return@forEach
                     val selected = tabIndex == index
@@ -186,6 +187,7 @@ fun Scaffold(
                         )
                     }
                 }
+                val moreSelected = tabIndex !in primaryTabs
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -197,12 +199,12 @@ fun Scaffold(
                     Image(
                         painter = painterResource(R.drawable.ellipsis_horizontal),
                         contentDescription = "More",
-                        colorFilter = ColorFilter.tint(if (tabIndex >= 4) colorPalette.accent else colorPalette.textSecondary),
+                        colorFilter = ColorFilter.tint(if (moreSelected) colorPalette.accent else colorPalette.textSecondary),
                         modifier = Modifier.size(21.dp)
                     )
                     BasicText(
                         text = "More",
-                        style = typography.xs.semiBold.center.copy(color = if (tabIndex >= 4) colorPalette.accent else colorPalette.textSecondary)
+                        style = typography.xs.semiBold.center.copy(color = if (moreSelected) colorPalette.accent else colorPalette.textSecondary)
                     )
                 }
             }
