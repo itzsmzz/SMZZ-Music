@@ -4,11 +4,13 @@ import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateColorAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -171,6 +173,11 @@ fun Player(
     val [colorPalette, typography, thumbnailCornerSize] = LocalAppearance.current
     val glassEnabled = MaterialOsThemePreview.isLiquidGlass
     var adaptiveSeekBarColor by remember { mutableStateOf(colorPalette.accent) }
+    val miniPlayerAccent by animateColorAsState(
+        targetValue = adaptiveSeekBarColor,
+        animationSpec = androidx.compose.animation.core.tween(durationMillis = 650),
+        label = "miniPlayerAdaptiveAccent"
+    )
     val binder = LocalPlayerServiceBinder.current
 
     val pipHandler = rememberPipHandler()
@@ -260,8 +267,28 @@ fun Player(
                         ) else modifier
                     }
                     .fillMaxSize()
-                    .clip(shape)
-                    .background(colorPalette.background1)
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                colorPalette.background2.copy(alpha = 0.94f),
+                                miniPlayerAccent.copy(alpha = 0.10f),
+                                colorPalette.background1.copy(alpha = 0.96f)
+                            )
+                        )
+                    )
+                    .border(
+                        1.dp,
+                        Brush.verticalGradient(
+                            listOf(
+                                androidx.compose.ui.graphics.Color.White.copy(alpha = 0.20f),
+                                miniPlayerAccent.copy(alpha = 0.16f),
+                                androidx.compose.ui.graphics.Color.White.copy(alpha = 0.045f)
+                            )
+                        ),
+                        RoundedCornerShape(24.dp)
+                    )
                     .drawBehind {
                         drawRect(
                             color = colorPalette.collapsedPlayerProgressBar,
@@ -283,15 +310,28 @@ fun Player(
                     contentAlignment = Alignment.Center,
                     modifier = Modifier.height(Dimensions.items.collapsedPlayerHeight)
                 ) {
-                    AsyncImage(
-                        model = metadata?.artworkUri?.thumbnail(Dimensions.thumbnails.song.px),
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .clip(thumbnailCornerSize.coerceAtMost(ThumbnailRoundness.Heavy.dp).roundedShape)
-                            .background(colorPalette.background0)
-                            .size(48.dp)
-                    )
+                    AnimatedContent(
+                        targetState = mediaItem?.mediaId,
+                        transitionSpec = {
+                            fadeIn(androidx.compose.animation.core.tween(320)) +
+                                androidx.compose.animation.scaleIn(
+                                    initialScale = 0.94f,
+                                    animationSpec = androidx.compose.animation.core.tween(420)
+                                ) togetherWith
+                                fadeOut(androidx.compose.animation.core.tween(220))
+                        },
+                        label = "miniPlayerArtworkTransition"
+                    ) {
+                        AsyncImage(
+                            model = metadata?.artworkUri?.thumbnail(Dimensions.thumbnails.song.px),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(15.dp))
+                                .background(colorPalette.background0)
+                                .size(52.dp)
+                        )
+                    }
                 }
 
                 Column(
