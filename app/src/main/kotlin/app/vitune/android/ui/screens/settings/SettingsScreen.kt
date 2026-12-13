@@ -355,11 +355,12 @@ fun SettingsCategoryScreen(
 ) {
     val (colorPalette, typography) = LocalAppearance.current
 
-    Column(
+    // Keep the scroll indicator on the viewport layer, outside the scrolling
+    // Column, so it never moves with the settings content.
+    androidx.compose.foundation.layout.Box(
         modifier = modifier
             .background(colorPalette.background0)
             .fillMaxSize()
-            .let { if (scrollState != null) it.verticalScroll(state = scrollState) else it }
             .drawWithContent {
                 drawContent()
                 val state = scrollState
@@ -371,49 +372,55 @@ fun SettingsCategoryScreen(
                     val thumbHeight = (viewport * viewport / (viewport + state.maxValue))
                         .coerceIn(minimumThumb.coerceAtMost(viewport), viewport)
                     val travel = (viewport - thumbHeight).coerceAtLeast(0f)
-                    val thumbTop = travel * (state.value.toFloat() / state.maxValue.toFloat()).coerceIn(0f, 1f)
+                    val progress = (state.value.toFloat() / state.maxValue.toFloat()).coerceIn(0f, 1f)
+                    val thumbTop = travel * progress
                     val right = size.width - 3.dp.toPx()
 
                     drawRoundRect(
-                        color = Color.White.copy(alpha = 0.08f),
+                        color = Color.White.copy(alpha = 0.07f),
                         topLeft = Offset(right - trackWidth, 0f),
                         size = Size(trackWidth, viewport),
                         cornerRadius = CornerRadius(trackWidth)
                     )
                     drawRoundRect(
-                        color = colorPalette.accent.copy(alpha = 0.72f),
+                        color = colorPalette.accent.copy(alpha = 0.78f),
                         topLeft = Offset(right - thumbWidth, thumbTop),
                         size = Size(thumbWidth, thumbHeight),
                         cornerRadius = CornerRadius(thumbWidth)
                     )
                     drawRoundRect(
-                        color = Color.White.copy(alpha = 0.30f),
+                        color = Color.White.copy(alpha = 0.32f),
                         topLeft = Offset(right - thumbWidth + 1.dp.toPx(), thumbTop + 3.dp.toPx()),
                         size = Size(1.dp.toPx(), (thumbHeight - 6.dp.toPx()).coerceAtLeast(0f)),
                         cornerRadius = CornerRadius(1.dp.toPx())
                     )
                 }
             }
-            .padding(
-                LocalPlayerAwareWindowInsets.current
-                    .only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
-                    .asPaddingValues()
-            )
     ) {
-        Header(title = title) {
-            description?.let { description ->
-                BasicText(
-                    text = description,
-                    style = typography.s.secondary
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .let { if (scrollState != null) it.verticalScroll(state = scrollState) else it }
+                .padding(
+                    LocalPlayerAwareWindowInsets.current
+                        .only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
+                        .asPaddingValues()
                 )
-                SettingsGroupSpacer()
+        ) {
+            Header(title = title) {
+                description?.let { description ->
+                    BasicText(
+                        text = description,
+                        style = typography.s.secondary
+                    )
+                    SettingsGroupSpacer()
+                }
             }
-        }
 
-        content()
+            content()
+        }
     }
 }
-
 @Composable
 fun SettingsGroup(
     title: String,
