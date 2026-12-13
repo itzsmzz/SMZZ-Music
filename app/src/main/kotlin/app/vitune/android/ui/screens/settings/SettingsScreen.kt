@@ -21,6 +21,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
@@ -356,6 +360,40 @@ fun SettingsCategoryScreen(
             .background(colorPalette.background0)
             .fillMaxSize()
             .let { if (scrollState != null) it.verticalScroll(state = scrollState) else it }
+            .drawWithContent {
+                drawContent()
+                val state = scrollState
+                if (state != null && state.maxValue > 0 && size.height > 0f) {
+                    val trackWidth = 2.dp.toPx()
+                    val thumbWidth = 4.dp.toPx()
+                    val minimumThumb = 44.dp.toPx()
+                    val viewport = size.height
+                    val thumbHeight = (viewport * viewport / (viewport + state.maxValue))
+                        .coerceIn(minimumThumb.coerceAtMost(viewport), viewport)
+                    val travel = (viewport - thumbHeight).coerceAtLeast(0f)
+                    val thumbTop = travel * (state.value.toFloat() / state.maxValue.toFloat()).coerceIn(0f, 1f)
+                    val right = size.width - 3.dp.toPx()
+
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.08f),
+                        topLeft = Offset(right - trackWidth, 0f),
+                        size = Size(trackWidth, viewport),
+                        cornerRadius = CornerRadius(trackWidth)
+                    )
+                    drawRoundRect(
+                        color = colorPalette.accent.copy(alpha = 0.72f),
+                        topLeft = Offset(right - thumbWidth, thumbTop),
+                        size = Size(thumbWidth, thumbHeight),
+                        cornerRadius = CornerRadius(thumbWidth)
+                    )
+                    drawRoundRect(
+                        color = Color.White.copy(alpha = 0.30f),
+                        topLeft = Offset(right - thumbWidth + 1.dp.toPx(), thumbTop + 3.dp.toPx()),
+                        size = Size(1.dp.toPx(), (thumbHeight - 6.dp.toPx()).coerceAtLeast(0f)),
+                        cornerRadius = CornerRadius(1.dp.toPx())
+                    )
+                }
+            }
             .padding(
                 LocalPlayerAwareWindowInsets.current
                     .only(WindowInsetsSides.Vertical + WindowInsetsSides.End)
