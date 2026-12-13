@@ -70,6 +70,7 @@ fun SearchScreen(
                 onTopIconButtonClick = pop,
                 tabIndex = tabIndex,
                 onTabChange = onTabChanged,
+                bottomNavigation = true,
                 tabColumnContent = {
                     tab(0, R.string.online, R.drawable.globe, canHide = false)
                     tab(1, R.string.library, R.drawable.library)
