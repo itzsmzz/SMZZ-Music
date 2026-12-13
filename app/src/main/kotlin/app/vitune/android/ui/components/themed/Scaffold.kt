@@ -119,7 +119,7 @@ fun Scaffold(
                 modifier = Modifier.size(22.dp)
             )
             BasicText(
-                text = "Settings",
+                text = if (topIconButtonId == R.drawable.chevron_back) "Back" else "Settings",
                 style = typography.s.copy(color = colorPalette.text),
                 modifier = Modifier.padding(start = 16.dp)
             )
