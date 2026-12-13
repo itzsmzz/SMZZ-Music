@@ -1,5 +1,8 @@
 package app.vitune.android.ui.screens.home
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,6 +32,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -133,6 +139,9 @@ fun QuickPicks(
 
     val scrollState = rememberScrollState()
     val quickPicksLazyGridState = rememberLazyGridState()
+    var albumsExpanded by rememberSaveable { mutableStateOf(true) }
+    var artistsExpanded by rememberSaveable { mutableStateOf(true) }
+    var playlistsExpanded by rememberSaveable { mutableStateOf(true) }
 
     val endPaddingValues = windowInsets.only(WindowInsetsSides.End).asPaddingValues()
 
@@ -263,69 +272,111 @@ fun QuickPicks(
                 }
 
                 related.albums?.let { albums ->
-                    BasicText(
-                        text = stringResource(R.string.related_albums),
-                        style = typography.m.semiBold,
+                    Row(
                         modifier = sectionTextModifier
-                    )
+                            .fillMaxWidth()
+                            .clickable { albumsExpanded = !albumsExpanded },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.related_albums),
+                            style = typography.m.semiBold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        BasicText(
+                            text = if (albumsExpanded) "Hide" else "Show",
+                            style = typography.xs.semiBold.secondary
+                        )
+                    }
 
-                    LazyRow(contentPadding = endPaddingValues) {
-                        items(
-                            items = albums,
-                            key = Innertube.AlbumItem::key
-                        ) { album ->
-                            AlbumItem(
-                                album = album,
-                                thumbnailSize = Dimensions.thumbnails.album,
-                                alternative = true,
-                                modifier = Modifier.clickable { onAlbumClick(album) }
-                            )
+                    AnimatedVisibility(
+                        visible = albumsExpanded,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        LazyRow(contentPadding = endPaddingValues) {
+                            items(items = albums, key = Innertube.AlbumItem::key) { album ->
+                                AlbumItem(
+                                    album = album,
+                                    thumbnailSize = Dimensions.thumbnails.album,
+                                    alternative = true,
+                                    modifier = Modifier.clickable { onAlbumClick(album) }
+                                )
+                            }
                         }
                     }
                 }
 
                 related.artists?.let { artists ->
-                    BasicText(
-                        text = stringResource(R.string.similar_artists),
-                        style = typography.m.semiBold,
+                    Row(
                         modifier = sectionTextModifier
-                    )
+                            .fillMaxWidth()
+                            .clickable { artistsExpanded = !artistsExpanded },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.similar_artists),
+                            style = typography.m.semiBold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        BasicText(
+                            text = if (artistsExpanded) "Hide" else "Show",
+                            style = typography.xs.semiBold.secondary
+                        )
+                    }
 
-                    LazyRow(contentPadding = endPaddingValues) {
-                        items(
-                            items = artists,
-                            key = Innertube.ArtistItem::key
-                        ) { artist ->
-                            ArtistItem(
-                                artist = artist,
-                                thumbnailSize = Dimensions.thumbnails.artist,
-                                alternative = true,
-                                modifier = Modifier.clickable { onArtistClick(artist) }
-                            )
+                    AnimatedVisibility(
+                        visible = artistsExpanded,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        LazyRow(contentPadding = endPaddingValues) {
+                            items(items = artists, key = Innertube.ArtistItem::key) { artist ->
+                                ArtistItem(
+                                    artist = artist,
+                                    thumbnailSize = Dimensions.thumbnails.artist,
+                                    alternative = true,
+                                    modifier = Modifier.clickable { onArtistClick(artist) }
+                                )
+                            }
                         }
                     }
                 }
 
                 related.playlists?.let { playlists ->
-                    BasicText(
-                        text = stringResource(R.string.recommended_playlists),
-                        style = typography.m.semiBold,
+                    Row(
                         modifier = Modifier
                             .padding(horizontal = 16.dp)
                             .padding(top = 24.dp, bottom = 8.dp)
-                    )
+                            .fillMaxWidth()
+                            .clickable { playlistsExpanded = !playlistsExpanded },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        BasicText(
+                            text = stringResource(R.string.recommended_playlists),
+                            style = typography.m.semiBold,
+                            modifier = Modifier.weight(1f)
+                        )
+                        BasicText(
+                            text = if (playlistsExpanded) "Hide" else "Show",
+                            style = typography.xs.semiBold.secondary
+                        )
+                    }
 
-                    LazyRow(contentPadding = endPaddingValues) {
-                        items(
-                            items = playlists,
-                            key = Innertube.PlaylistItem::key
-                        ) { playlist ->
-                            PlaylistItem(
-                                playlist = playlist,
-                                thumbnailSize = Dimensions.thumbnails.playlist,
-                                alternative = true,
-                                modifier = Modifier.clickable { onPlaylistClick(playlist) }
-                            )
+                    AnimatedVisibility(
+                        visible = playlistsExpanded,
+                        enter = fadeIn(),
+                        exit = fadeOut()
+                    ) {
+                        LazyRow(contentPadding = endPaddingValues) {
+                            items(items = playlists, key = Innertube.PlaylistItem::key) { playlist ->
+                                PlaylistItem(
+                                    playlist = playlist,
+                                    thumbnailSize = Dimensions.thumbnails.playlist,
+                                    alternative = true,
+                                    modifier = Modifier.clickable { onPlaylistClick(playlist) }
+                                )
+                            }
                         }
                     }
                 }
