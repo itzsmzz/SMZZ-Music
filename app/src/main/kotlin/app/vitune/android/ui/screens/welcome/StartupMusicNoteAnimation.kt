@@ -25,9 +25,9 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
-private val NoteBackground = Color(0xFFDCE1E9)
-private val NotePrimary = Color(0xFF344D6B)
-private val NoteRipple = Color(0xFF7896B8)
+private val NoteBackground = Color(0xFF050609)
+private val NotePrimary = Color(0xFFB9DFFF)
+private val NoteRipple = Color(0xFF75BFFF)
 
 /**
  * Short Material You-inspired startup motion.
@@ -80,6 +80,15 @@ fun StartupMusicNoteAnimation(
                 }
         ) {
             val center = Offset(size.width / 2f, size.height / 2f)
+            drawCircle(
+                brush = androidx.compose.ui.graphics.Brush.radialGradient(
+                    colors = listOf(NoteRipple.copy(alpha = 0.18f), Color.Transparent),
+                    center = center,
+                    radius = size.minDimension * 0.52f
+                ),
+                radius = size.minDimension * 0.52f,
+                center = center
+            )
             val radius = size.minDimension * 0.39f
             if (ripple.value > 0f) {
                 drawCircle(
