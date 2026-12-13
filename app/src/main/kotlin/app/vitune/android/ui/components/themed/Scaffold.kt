@@ -115,7 +115,7 @@ fun Scaffold(
             )
             BasicText(
                 text = "Settings",
-                style = typography.s.color(colorPalette.text),
+                style = typography.s.copy(color = colorPalette.text),
                 modifier = Modifier.padding(start = 16.dp)
             )
         }
@@ -182,7 +182,7 @@ fun Scaffold(
                         }
                         BasicText(
                             text = tab.title(),
-                            style = typography.xs.semiBold.center.color(if (selected) colorPalette.accent else colorPalette.textSecondary)
+                            style = typography.xs.semiBold.center.copy(color = if (selected) colorPalette.accent else colorPalette.textSecondary)
                         )
                     }
                 }
@@ -202,7 +202,7 @@ fun Scaffold(
                     )
                     BasicText(
                         text = "More",
-                        style = typography.xs.semiBold.center.color(if (tabIndex >= 4) colorPalette.accent else colorPalette.textSecondary)
+                        style = typography.xs.semiBold.center.copy(color = if (tabIndex >= 4) colorPalette.accent else colorPalette.textSecondary)
                     )
                 }
             }
