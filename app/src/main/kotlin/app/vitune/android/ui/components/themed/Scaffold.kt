@@ -18,11 +18,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.BasicText
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,7 +68,7 @@ fun Scaffold(
             style = typography.s.center.semiBold,
             modifier = Modifier.align(Alignment.CenterHorizontally)
         )
-        Spacer(Modifier.padding(top = 8.dp))
+        Spacer(Modifier.height(8.dp))
         tabs.forEachIndexed { index, tab ->
             if (index >= 4 || tab.key in hiddenTabs) {
                 Row(
@@ -148,7 +149,7 @@ fun Scaffold(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(colorPalette.background1)
+                    .background(colorPalette.background0)
                     .padding(horizontal = 4.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.SpaceEvenly,
                 verticalAlignment = Alignment.CenterVertically
@@ -193,7 +194,7 @@ fun Scaffold(
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     Image(
-                        painter = painterResource(R.drawable.more),
+                        painter = painterResource(R.drawable.ellipsis_horizontal),
                         contentDescription = "More",
                         colorFilter = ColorFilter.tint(if (tabIndex >= 4) colorPalette.accent else colorPalette.textSecondary),
                         modifier = Modifier.size(21.dp)
