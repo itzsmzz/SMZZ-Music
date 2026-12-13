@@ -311,7 +311,7 @@ fun Player(
                     modifier = Modifier.height(Dimensions.items.collapsedPlayerHeight)
                 ) {
                     AnimatedContent(
-                        targetState = mediaItem?.mediaId,
+                        targetState = mediaItem,
                         transitionSpec = {
                             fadeIn(androidx.compose.animation.core.tween(320)) +
                                 androidx.compose.animation.scaleIn(
@@ -321,9 +321,9 @@ fun Player(
                                 fadeOut(androidx.compose.animation.core.tween(220))
                         },
                         label = "miniPlayerArtworkTransition"
-                    ) {
+                    ) { artworkItem ->
                         AsyncImage(
-                            model = metadata?.artworkUri?.thumbnail(Dimensions.thumbnails.song.px),
+                            model = artworkItem?.mediaMetadata?.artworkUri?.thumbnail(Dimensions.thumbnails.song.px),
                             contentDescription = null,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
