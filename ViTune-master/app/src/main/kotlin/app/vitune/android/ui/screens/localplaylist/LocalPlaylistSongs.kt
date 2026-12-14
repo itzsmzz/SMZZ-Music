@@ -119,6 +119,20 @@ fun LocalPlaylistSongs(
     )
 
     var isRenaming by rememberSaveable { mutableStateOf(false) }
+    var isEditingCover by rememberSaveable { mutableStateOf(false) }
+
+    if (isEditingCover) TextFieldDialog(
+        hintText = stringResource(R.string.playlist_cover_url),
+        initialTextInput = playlist.thumbnail.orEmpty(),
+        onDismiss = { isEditingCover = false },
+        onAccept = { text ->
+            query {
+                Database.update(playlist.copy(thumbnail = text.trim().takeIf { it.isNotEmpty() }))
+            }
+            isEditingCover = false
+        }
+    )
+
 
     if (isRenaming) TextFieldDialog(
         hintText = stringResource(R.string.enter_playlist_name_prompt),
@@ -242,6 +256,15 @@ fun LocalPlaylistSongs(
                                                     )
                                                 }
                                             }
+
+                                            MenuEntry(
+                                                icon = R.drawable.disc,
+                                                text = stringResource(R.string.set_playlist_cover),
+                                                onClick = {
+                                                    menuState.hide()
+                                                    isEditingCover = true
+                                                }
+                                            )
 
                                             MenuEntry(
                                                 icon = R.drawable.pencil,
