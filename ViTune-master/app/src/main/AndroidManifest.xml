@@ -193,6 +193,18 @@
             tools:ignore="ExportedReceiver,Instantiatable" />
 
         <receiver
+            android:name=".service.MusizzzWidgetProvider"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="app.vitune.android.widget.UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_musizzz_info" />
+        </receiver>
+
+        <receiver
             android:name="androidx.media3.session.MediaButtonReceiver"
             android:exported="true">
 
