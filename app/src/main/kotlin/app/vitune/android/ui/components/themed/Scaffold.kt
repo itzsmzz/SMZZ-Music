@@ -24,6 +24,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -67,6 +69,7 @@ fun Scaffold(
 ) {
     val (colorPalette, typography) = LocalAppearance.current
     val density = LocalDensity.current
+    val hapticFeedback = LocalHapticFeedback.current
     val playerAwareBottomInset = with(density) {
         LocalPlayerAwareWindowInsets.current.getBottom(this).toDp()
     }
@@ -77,14 +80,19 @@ fun Scaffold(
     var showMore by remember { mutableStateOf(false) }
     var navigationWidth by remember { mutableStateOf(0) }
     var dragOverMore by remember { mutableStateOf(false) }
+    var lastDragTarget by remember { mutableStateOf(-1) }
 
     // A long-press drag across the dock selects tabs by horizontal position.
     val navigationTargetCount = primaryTabs.size + 1 // final target is More
-    fun selectNavigationTarget(x: Float) {
+    fun selectNavigationTarget(x: Float, provideHaptic: Boolean = false) {
         if (navigationWidth <= 0 || navigationTargetCount <= 0) return
         val target = ((x / navigationWidth) * navigationTargetCount)
             .toInt()
             .coerceIn(0, navigationTargetCount - 1)
+        if (provideHaptic && target != lastDragTarget) {
+            hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+        lastDragTarget = target
         if (target == primaryTabs.size) {
             dragOverMore = true
         } else {
@@ -223,17 +231,22 @@ fun Scaffold(
                         detectDragGesturesAfterLongPress(
                             onDragStart = { offset ->
                                 dragOverMore = false
+                                lastDragTarget = -1
                                 selectNavigationTarget(offset.x)
                             },
                             onDrag = { change, _ ->
-                                selectNavigationTarget(change.position.x)
+                                selectNavigationTarget(change.position.x, provideHaptic = true)
                                 change.consume()
                             },
                             onDragEnd = {
                                 if (dragOverMore) showMore = true
                                 dragOverMore = false
+                                lastDragTarget = -1
                             },
-                            onDragCancel = { dragOverMore = false }
+                            onDragCancel = {
+                                dragOverMore = false
+                                lastDragTarget = -1
+                            }
                         )
                     }
                     .padding(horizontal = 12.dp)
