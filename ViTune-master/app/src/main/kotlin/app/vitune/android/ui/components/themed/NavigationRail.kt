@@ -34,8 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.listSaver
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,12 +65,7 @@ import kotlinx.parcelize.Parcelize
 class TabsBuilder @PublishedApi internal constructor() {
     companion object {
         @Composable
-        inline fun rememberTabs(crossinline content: TabsBuilder.() -> Unit) = rememberSaveable(
-            saver = listSaver(
-                save = { it },
-                restore = { it.toImmutableList() }
-            )
-        ) {
+        inline fun rememberTabs(crossinline content: TabsBuilder.() -> Unit) = remember {
             TabsBuilder().apply(content).tabs.values.toImmutableList()
         }
     }
