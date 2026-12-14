@@ -14,6 +14,7 @@ import app.vitune.android.ui.screens.builtInPlaylistRoute
 import app.vitune.android.ui.screens.builtinplaylist.BuiltInPlaylistScreen
 import app.vitune.android.ui.screens.localPlaylistRoute
 import app.vitune.android.ui.screens.localplaylist.LocalPlaylistScreen
+import app.vitune.android.ui.screens.insights.ListeningInsightsScreen
 import app.vitune.android.ui.screens.mood.MoodScreen
 import app.vitune.android.ui.screens.mood.MoreAlbumsScreen
 import app.vitune.android.ui.screens.mood.MoreMoodsScreen
@@ -74,6 +75,7 @@ fun HomeScreen() {
                     tab(4, R.string.artists, R.drawable.person)
                     tab(5, R.string.albums, R.drawable.disc)
                     tab(6, R.string.local, R.drawable.download)
+                    tab(7, R.string.listening_insights, R.drawable.chart_bar)
                 }
             ) { currentTabIndex ->
                 saveableStateHolder.SaveableStateProvider(key = currentTabIndex) {
@@ -132,6 +134,8 @@ fun HomeScreen() {
                         6 -> HomeLocalSongs(
                             onSearchClick = onSearchClick
                         )
+
+                        7 -> ListeningInsightsScreen()
                     }
                 }
             }
