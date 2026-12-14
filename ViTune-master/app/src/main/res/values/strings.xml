@@ -19,6 +19,9 @@
     <string name="past_year">Past year</string>
     <string name="all_time">All time</string>
     <string name="songs">Songs</string>
+    <string name="listening_insights">Insights</string>
+    <string name="playlist_cover_url">Playlist cover image URL</string>
+    <string name="set_playlist_cover">Set playlist cover</string>
     <string name="playlists">Playlists</string>
     <string name="albums">Albums</string>
     <string name="artists">Artists</string>
