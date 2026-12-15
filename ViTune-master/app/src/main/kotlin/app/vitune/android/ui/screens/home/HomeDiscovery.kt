@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.PullToRefreshBox
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.runtime.Composable
@@ -35,6 +36,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.times
+import kotlinx.coroutines.launch
 import app.vitune.android.LocalPlayerAwareWindowInsets
 import app.vitune.android.LocalPlayerServiceBinder
 import app.vitune.android.R
@@ -106,11 +109,24 @@ fun HomeDiscovery(
         .padding(endPaddingValues)
 
     var discoverPage by persist<Result<Innertube.DiscoverPage>>("home/discovery")
+    var isRefreshing by remember { androidx.compose.runtime.mutableStateOf(false) }
+    val refreshScope = rememberCoroutineScope()
 
     LaunchedEffect(Unit) {
         if (discoverPage?.isSuccess != true) discoverPage = Innertube.discoverPage()
     }
 
+    PullToRefreshBox(
+        isRefreshing = isRefreshing,
+        onRefresh = {
+            refreshScope.launch {
+                isRefreshing = true
+                try { discoverPage = Innertube.discoverPage() }
+                finally { isRefreshing = false }
+            }
+        },
+        modifier = Modifier.fillMaxSize()
+    ) {
     BoxWithConstraints {
         val widthFactor = if (isLandscape && maxWidth * 0.475f >= 320.dp) 0.475f else 0.75f
         val moodSnapLayoutInfoProvider = rememberSnapLayoutInfo(
@@ -350,6 +366,7 @@ fun HomeDiscovery(
             icon = R.drawable.search,
             onClick = onSearchClick
         )
+    }
     }
 }
 
