@@ -72,6 +72,7 @@ fun Scaffold(
     key: String,
     topIconButtonId: Int,
     onTopIconButtonClick: () -> Unit,
+    onAccountButtonClick: (() -> Unit)? = null,
     tabIndex: Int,
     onTabChange: (Int) -> Unit,
     tabColumnContent: TabsBuilder.() -> Unit,
@@ -219,6 +220,41 @@ fun Scaffold(
                 style = typography.s.copy(color = colorPalette.text),
                 modifier = Modifier.padding(start = 16.dp)
             )
+        }
+
+        if (onAccountButtonClick != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                colorPalette.accent.copy(alpha = 0.15f),
+                                colorPalette.background2.copy(alpha = 0.58f)
+                            )
+                        )
+                    )
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(22.dp))
+                    .clickable {
+                        showMore = false
+                        onAccountButtonClick()
+                    }
+                    .padding(horizontal = 18.dp, vertical = 15.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.person),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(colorPalette.accent),
+                    modifier = Modifier.size(22.dp)
+                )
+                BasicText(
+                    text = "Account",
+                    style = typography.s.copy(color = colorPalette.text),
+                    modifier = Modifier.padding(start = 16.dp)
+                )
+            }
         }
     }
 
