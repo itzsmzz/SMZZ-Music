@@ -1,6 +1,11 @@
 package app.vitune.android.ui.components.themed
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Down
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Up
 import androidx.compose.animation.AnimatedVisibilityScope
@@ -284,52 +289,77 @@ fun Scaffold(
                 primaryTabs.forEach { index ->
                     val tab = tabs.getOrNull(index) ?: return@forEach
                     val selected = tabIndex == index
-                    if (tab.key !in hiddenTabs) Column(
+                    if (tab.key !in hiddenTabs) Row(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(18.dp))
+                            .height(48.dp)
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(
+                                if (selected) colorPalette.accent.copy(alpha = 0.20f)
+                                else Color.Transparent
+                            )
                             .clickable { onTabChange(index) }
-                            .padding(vertical = 5.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .padding(horizontal = 4.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(18.dp))
-                                .background(if (selected) colorPalette.accent.copy(alpha = 0.18f) else androidx.compose.ui.graphics.Color.Transparent)
-                                .padding(horizontal = 18.dp, vertical = 4.dp)
+                        Image(
+                            painter = painterResource(tab.icon),
+                            contentDescription = tab.title(),
+                            colorFilter = ColorFilter.tint(
+                                if (selected) colorPalette.accent else colorPalette.textSecondary
+                            ),
+                            modifier = Modifier.size(21.dp)
+                        )
+                        AnimatedVisibility(
+                            visible = selected,
+                            enter = fadeIn() + expandHorizontally(),
+                            exit = fadeOut() + shrinkHorizontally()
                         ) {
-                            Image(
-                                painter = painterResource(tab.icon),
-                                contentDescription = tab.title(),
-                                colorFilter = ColorFilter.tint(if (selected) colorPalette.accent else colorPalette.textSecondary),
-                                modifier = Modifier.size(21.dp)
+                            BasicText(
+                                text = tab.title(),
+                                style = typography.xs.semiBold.center.copy(color = colorPalette.accent),
+                                modifier = Modifier.padding(start = 7.dp, end = 5.dp),
+                                maxLines = 1
                             )
                         }
-                        BasicText(
-                            text = tab.title(),
-                            style = typography.xs.semiBold.center.copy(color = if (selected) colorPalette.accent else colorPalette.textSecondary)
-                        )
                     }
                 }
                 val moreSelected = tabIndex !in primaryTabs
-                Column(
+                Row(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(18.dp))
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(
+                            if (moreSelected) colorPalette.accent.copy(alpha = 0.20f)
+                            else Color.Transparent
+                        )
                         .clickable { showMore = true }
-                        .padding(vertical = 5.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .padding(horizontal = 4.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ellipsis_horizontal),
                         contentDescription = "More",
-                        colorFilter = ColorFilter.tint(if (moreSelected) colorPalette.accent else colorPalette.textSecondary),
+                        colorFilter = ColorFilter.tint(
+                            if (moreSelected) colorPalette.accent else colorPalette.textSecondary
+                        ),
                         modifier = Modifier.size(21.dp)
                     )
-                    BasicText(
-                        text = "More",
-                        style = typography.xs.semiBold.center.copy(color = if (moreSelected) colorPalette.accent else colorPalette.textSecondary)
-                    )
+                    AnimatedVisibility(
+                        visible = moreSelected,
+                        enter = fadeIn() + expandHorizontally(),
+                        exit = fadeOut() + shrinkHorizontally()
+                    ) {
+                        BasicText(
+                            text = "More",
+                            style = typography.xs.semiBold.center.copy(color = colorPalette.accent),
+                            modifier = Modifier.padding(start = 7.dp, end = 5.dp),
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }
