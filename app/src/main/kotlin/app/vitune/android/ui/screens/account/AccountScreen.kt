@@ -95,7 +95,7 @@ fun AccountScreen() {
                     .border(1.dp, Color.White.copy(alpha = 0.16f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                BasicText("♪", style = typography.xxxl.copy(color = palette.accent))
+                BasicText("♪", style = typography.xxl.copy(color = palette.accent))
             }
             BasicText(
                 "Welcome to MUSIZZZ",
