@@ -177,7 +177,7 @@ fun AccountScreen() {
                     .padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                BasicText("Account setup", style = typography.l.semiBold.copy(color = palette.text))
+                BasicText("Account setup", style = typography.xl.semiBold.copy(color = palette.text))
                 BasicText(
                     "The account screen design is in place. Secure sign-in and cloud services still need to be connected before account creation can be enabled.",
                     style = typography.s.copy(color = palette.textSecondary)
@@ -227,7 +227,7 @@ private fun AccountFeatureRow(
                 .background(palette.accent.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
-            BasicText(icon, style = typography.l.semiBold.copy(color = palette.accent))
+            BasicText(icon, style = typography.xl.semiBold.copy(color = palette.accent))
         }
         Column(modifier = Modifier.weight(1f)) {
             BasicText(title, style = typography.s.semiBold.copy(color = palette.text))
