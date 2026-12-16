@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "1087978418876",
+    "project_id": "musizzz-e7d9d",
+    "storage_bucket": "musizzz-e7d9d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1087978418876:android:992f3ea117d71ae61c56b9",
+        "android_client_info": {
+          "package_name": "app.vitune.android"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBUyscOvi83QZlFiMUc8Ld5p3HFGE5yRvc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1087978418876:android:4a2ab1d75a0718d31c56b9",
+        "android_client_info": {
+          "package_name": "app.vitune.android.debug"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBUyscOvi83QZlFiMUc8Ld5p3HFGE5yRvc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
