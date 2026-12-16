@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.chaquo)
+    id("com.google.gms.google-services")
 }
 
 android {
@@ -178,6 +179,8 @@ chaquopy {
 }
 
 dependencies {
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-messaging")
     coreLibraryDesugaring(libs.desugaring)
 
     implementation(projects.compose.persist)
