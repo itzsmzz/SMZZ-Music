@@ -243,7 +243,7 @@ fun Scaffold(
                             if (fromEdge && !changedTab) {
                                 dragDistance += dragAmount
                                 if (abs(dragDistance) >= swipeThreshold) {
-                                    val visibleTabs = tabs.indices.filter { tabs[it].key !in hiddenTabs }
+                                    val visibleTabs = tabs.indices.filter { tabs[it].key !in hiddenTabs || it == tabIndex }
                                     val currentPosition = visibleTabs.indexOf(tabIndex)
                                     val targetPosition = if (dragDistance < 0f) currentPosition + 1 else currentPosition - 1
                                     visibleTabs.getOrNull(targetPosition)?.let(onTabChange)
