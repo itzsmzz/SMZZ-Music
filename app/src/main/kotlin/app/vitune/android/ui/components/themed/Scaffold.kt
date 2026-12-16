@@ -291,7 +291,7 @@ fun Scaffold(
                     val selected = tabIndex == index
                     if (tab.key !in hiddenTabs) Row(
                         modifier = Modifier
-                            .weight(1f)
+                            .weight(if (selected) 1.55f else 0.86f)
                             .height(48.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .background(
@@ -328,7 +328,7 @@ fun Scaffold(
                 val moreSelected = tabIndex !in primaryTabs
                 Row(
                     modifier = Modifier
-                        .weight(1f)
+                        .weight(if (moreSelected) 1.55f else 0.86f)
                         .height(48.dp)
                         .clip(RoundedCornerShape(20.dp))
                         .background(
