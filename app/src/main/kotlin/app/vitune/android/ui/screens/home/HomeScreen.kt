@@ -31,7 +31,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -247,9 +246,8 @@ private fun OfflineConnectionCard(onRetry: () -> Unit) {
             contentAlignment = Alignment.Center
         ) {
             Image(
-                painter = painterResource(R.drawable.globe),
+                painter = painterResource(R.drawable.cloud_off),
                 contentDescription = null,
-                colorFilter = ColorFilter.tint(colorPalette.accent),
                 modifier = Modifier.size(30.dp)
             )
         }
