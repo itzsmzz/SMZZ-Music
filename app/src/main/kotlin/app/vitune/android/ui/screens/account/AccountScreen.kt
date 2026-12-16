@@ -148,10 +148,10 @@ fun AccountScreen() {
             style = typography.m.semiBold.copy(color = palette.text)
         )
 
-        AccountFeatureRow("☁", "Cloud sync", "Keep supported playlists and preferences in sync", palette, typography)
-        AccountFeatureRow("♫", "Listening statistics", "Your top tracks, artists and listening trends", palette, typography)
-        AccountFeatureRow("♧", "Friends & sharing", "Share profiles and playlists when you're ready", palette, typography)
-        AccountFeatureRow("◈", "Privacy & security", "Control your account, visibility and data", palette, typography)
+        AccountFeatureRow("☁", "Cloud sync", "Keep supported playlists and preferences in sync")
+        AccountFeatureRow("♫", "Listening statistics", "Your top tracks, artists and listening trends")
+        AccountFeatureRow("♧", "Friends & sharing", "Share profiles and playlists when you're ready")
+        AccountFeatureRow("◈", "Privacy & security", "Control your account, visibility and data")
 
         Spacer(modifier = Modifier.weight(1f))
         BasicText(
@@ -201,9 +201,8 @@ private fun AccountFeatureRow(
     icon: String,
     title: String,
     description: String,
-    palette: app.vitune.core.ui.ColorPalette,
-    typography: app.vitune.core.ui.Typography
 ) {
+    val (palette, typography) = LocalAppearance.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
