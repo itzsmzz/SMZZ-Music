@@ -11,6 +11,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.VisibilityThreshold
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Image
@@ -19,6 +20,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -42,11 +44,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
@@ -58,6 +62,7 @@ import app.vitune.core.ui.LocalAppearance
 import app.vitune.android.utils.center
 import app.vitune.android.utils.semiBold
 import kotlinx.collections.immutable.toImmutableList
+import androidx.compose.foundation.layout.BoxWithConstraints
 
 @Composable
 fun Scaffold(
@@ -78,6 +83,17 @@ fun Scaffold(
     val playerAwareBottomInset = with(density) {
         LocalPlayerAwareWindowInsets.current.getBottom(this).toDp()
     }
+    // Keep the dock motion synchronized with the mini-player's player-aware inset.
+    val animatedPlayerInset by animateDpAsState(
+        targetValue = playerAwareBottomInset,
+        animationSpec = tween(durationMillis = 320),
+        label = "navigationPlayerInset"
+    )
+    val dockScale by animateFloatAsState(
+        targetValue = if (playerAwareBottomInset > 0.dp) 0.985f else 1f,
+        animationSpec = tween(durationMillis = 320),
+        label = "navigationDockScale"
+    )
     var hiddenTabs by UIStatePreferences.mutableTabStateOf(key)
     val tabs = TabsBuilder.rememberTabs(tabColumnContent)
     // Promote the first four visible tabs into the bottom bar; hidden tabs never leave gaps.
@@ -208,6 +224,43 @@ fun Scaffold(
             modifier = modifier
                 .fillMaxSize()
                 .background(colorPalette.background0)
+                .pointerInput(tabIndex, tabs, hiddenTabs) {
+                    var fromEdge = false
+                    var dragDistance = 0f
+                    var changedTab = false
+                    val edgeWidth = 28.dp.toPx()
+                    val swipeThreshold = 56.dp.toPx()
+                    detectHorizontalDragGestures(
+                        onDragStart = { start ->
+                            fromEdge = start.x <= edgeWidth || start.x >= size.width - edgeWidth
+                            dragDistance = 0f
+                            changedTab = false
+                        },
+                        onHorizontalDrag = { change, dragAmount ->
+                            if (fromEdge && !changedTab) {
+                                dragDistance += dragAmount
+                                if (abs(dragDistance) >= swipeThreshold) {
+                                    val visibleTabs = tabs.indices.filter { tabs[it].key !in hiddenTabs }
+                                    val currentPosition = visibleTabs.indexOf(tabIndex)
+                                    val targetPosition = if (dragDistance < 0f) currentPosition + 1 else currentPosition - 1
+                                    visibleTabs.getOrNull(targetPosition)?.let(onTabChange)
+                                    changedTab = true
+                                    change.consume()
+                                }
+                            }
+                        },
+                        onDragEnd = {
+                            fromEdge = false
+                            dragDistance = 0f
+                            changedTab = false
+                        },
+                        onDragCancel = {
+                            fromEdge = false
+                            dragDistance = 0f
+                            changedTab = false
+                        }
+                    )
+                }
         ) {
             AnimatedContent(
                 targetState = tabIndex,
@@ -228,7 +281,13 @@ fun Scaffold(
                 content = content,
                 label = "home-tab-content"
             )
-            Row(
+            val selectedNavigationIndex = primaryTabs.indexOf(tabIndex).let {
+                if (it >= 0) it else primaryTabs.size
+            }
+            val navigationItemCount = primaryTabs.size + 1
+            val totalNavigationWeight = navigationItemCount * 0.86f + 0.69f
+
+            BoxWithConstraints(
                 modifier = Modifier
                     .fillMaxWidth()
                     .onSizeChanged { navigationWidth = it.width }
@@ -256,13 +315,17 @@ fun Scaffold(
                     }
                     .padding(horizontal = 12.dp)
                     .then(
-                        if (playerAwareBottomInset > 0.dp) {
-                            Modifier.padding(bottom = playerAwareBottomInset)
+                        if (animatedPlayerInset > 0.dp) {
+                            Modifier.padding(bottom = animatedPlayerInset)
                         } else {
                             Modifier.navigationBarsPadding()
                         }
                     )
                     .padding(vertical = 8.dp)
+                    .graphicsLayer {
+                        scaleX = dockScale
+                        scaleY = dockScale
+                    }
                     .clip(RoundedCornerShape(26.dp))
                     .background(
                         Brush.verticalGradient(
@@ -282,83 +345,154 @@ fun Scaffold(
                         ),
                         RoundedCornerShape(26.dp)
                     )
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(horizontal = 4.dp, vertical = 6.dp)
+                    .height(48.dp)
             ) {
-                primaryTabs.forEach { index ->
-                    val tab = tabs.getOrNull(index) ?: return@forEach
-                    val selected = tabIndex == index
-                    if (tab.key !in hiddenTabs) Row(
+                val pillOffset by animateDpAsState(
+                    targetValue = maxWidth * (selectedNavigationIndex * 0.86f / totalNavigationWeight),
+                    animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
+                    label = "navigationMorphOffset"
+                )
+                val pillWidth by animateDpAsState(
+                    targetValue = maxWidth * (1.55f / totalNavigationWeight),
+                    animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
+                    label = "navigationMorphWidth"
+                )
+
+                // One shared glass pill travels between destinations.
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .offset(x = pillOffset)
+                        .size(width = pillWidth, height = 48.dp)
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    colorPalette.accent.copy(alpha = 0.24f),
+                                    colorPalette.accent.copy(alpha = 0.13f)
+                                )
+                            )
+                        )
+                        .border(
+                            1.dp,
+                            Color.White.copy(alpha = 0.10f),
+                            RoundedCornerShape(20.dp)
+                        )
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxSize(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    primaryTabs.forEach { index ->
+                        val tab = tabs.getOrNull(index) ?: return@forEach
+                        val selected = tabIndex == index
+                        val iconScale by animateFloatAsState(
+                            targetValue = if (selected) 1.12f else 1f,
+                            animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
+                            label = "navigationIconScale"
+                        )
+                        Row(
+                            modifier = Modifier
+                                .weight(if (selected) 1.55f else 0.86f)
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(20.dp))
+                                .clickable { onTabChange(index) }
+                                .padding(horizontal = 4.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Image(
+                                painter = painterResource(tab.icon),
+                                contentDescription = tab.title(),
+                                colorFilter = ColorFilter.tint(
+                                    if (selected) colorPalette.accent else colorPalette.textSecondary
+                                ),
+                                modifier = Modifier
+                                    .size(21.dp)
+                                    .graphicsLayer {
+                                        scaleX = iconScale
+                                        scaleY = iconScale
+                                    }
+                            )
+                            AnimatedVisibility(
+                                visible = selected,
+                                enter = fadeIn() + expandHorizontally(),
+                                exit = fadeOut() + shrinkHorizontally()
+                            ) {
+                                BasicText(
+                                    text = tab.title(),
+                                    style = typography.xs.semiBold.center.copy(color = colorPalette.accent),
+                                    modifier = Modifier.padding(start = 7.dp, end = 5.dp),
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+
+                    val moreSelected = tabIndex !in primaryTabs
+                    val moreIconScale by animateFloatAsState(
+                        targetValue = if (moreSelected) 1.12f else 1f,
+                        animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
+                        label = "navigationMoreIconScale"
+                    )
+                    Row(
                         modifier = Modifier
-                            .weight(if (selected) 1.55f else 0.86f)
+                            .weight(if (moreSelected) 1.55f else 0.86f)
                             .height(48.dp)
                             .clip(RoundedCornerShape(20.dp))
-                            .background(
-                                if (selected) colorPalette.accent.copy(alpha = 0.20f)
-                                else Color.Transparent
-                            )
-                            .clickable { onTabChange(index) }
+                            .clickable { showMore = true }
                             .padding(horizontal = 4.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Image(
-                            painter = painterResource(tab.icon),
-                            contentDescription = tab.title(),
-                            colorFilter = ColorFilter.tint(
-                                if (selected) colorPalette.accent else colorPalette.textSecondary
-                            ),
-                            modifier = Modifier.size(21.dp)
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            Image(
+                                painter = painterResource(R.drawable.ellipsis_horizontal),
+                                contentDescription = "More",
+                                colorFilter = ColorFilter.tint(
+                                    if (moreSelected) colorPalette.accent else colorPalette.textSecondary
+                                ),
+                                modifier = Modifier
+                                    .size(21.dp)
+                                    .graphicsLayer {
+                                        scaleX = moreIconScale
+                                        scaleY = moreIconScale
+                                    }
+                            )
+                            // Count badge tells users how many extra destinations are in More.
+                            if (hiddenTabs.isNotEmpty()) {
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .offset(x = 5.dp, y = (-5).dp)
+                                        .size(15.dp)
+                                        .clip(RoundedCornerShape(50))
+                                        .background(colorPalette.accent),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    BasicText(
+                                        text = hiddenTabs.size.toString(),
+                                        style = typography.xs.semiBold.center.copy(color = colorPalette.background0),
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                        }
                         AnimatedVisibility(
-                            visible = selected,
+                            visible = moreSelected,
                             enter = fadeIn() + expandHorizontally(),
                             exit = fadeOut() + shrinkHorizontally()
                         ) {
                             BasicText(
-                                text = tab.title(),
+                                text = "More",
                                 style = typography.xs.semiBold.center.copy(color = colorPalette.accent),
                                 modifier = Modifier.padding(start = 7.dp, end = 5.dp),
                                 maxLines = 1
                             )
                         }
-                    }
-                }
-                val moreSelected = tabIndex !in primaryTabs
-                Row(
-                    modifier = Modifier
-                        .weight(if (moreSelected) 1.55f else 0.86f)
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(
-                            if (moreSelected) colorPalette.accent.copy(alpha = 0.20f)
-                            else Color.Transparent
-                        )
-                        .clickable { showMore = true }
-                        .padding(horizontal = 4.dp),
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Image(
-                        painter = painterResource(R.drawable.ellipsis_horizontal),
-                        contentDescription = "More",
-                        colorFilter = ColorFilter.tint(
-                            if (moreSelected) colorPalette.accent else colorPalette.textSecondary
-                        ),
-                        modifier = Modifier.size(21.dp)
-                    )
-                    AnimatedVisibility(
-                        visible = moreSelected,
-                        enter = fadeIn() + expandHorizontally(),
-                        exit = fadeOut() + shrinkHorizontally()
-                    ) {
-                        BasicText(
-                            text = "More",
-                            style = typography.xs.semiBold.center.copy(color = colorPalette.accent),
-                            modifier = Modifier.padding(start = 7.dp, end = 5.dp),
-                            maxLines = 1
-                        )
                     }
                 }
             }
