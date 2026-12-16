@@ -21,6 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -54,6 +56,7 @@ import app.vitune.core.ui.utils.isCompositionLaunched
 import app.vitune.providers.github.GitHub
 import app.vitune.providers.github.models.Release
 import app.vitune.providers.github.requests.releases
+import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.time.Duration
@@ -175,6 +178,9 @@ fun About() = SettingsCategoryScreen(
     val [_, typography] = LocalAppearance.current
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var fcmToken by rememberSaveable { mutableStateOf<String?>(null) }
+    var fcmTokenStatus by rememberSaveable { mutableStateOf("Not retrieved yet") }
 
     var hasPermission by remember(isCompositionLaunched()) {
         mutableStateOf(
@@ -222,6 +228,37 @@ fun About() = SettingsCategoryScreen(
     }
 
     var newVersionDialogOpened by rememberSaveable { mutableStateOf(false) }
+
+    SettingsGroup(title = "MUSIZZZ Notifications") {
+        SettingsEntry(
+            title = "FCM device token",
+            text = fcmToken?.let { "Token ready • ${it.take(12)}…" } ?: fcmTokenStatus,
+            onClick = {
+                fcmTokenStatus = "Retrieving device token…"
+                FirebaseMessaging.getInstance().token
+                    .addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            fcmToken = task.result
+                            fcmTokenStatus = "Token ready. Use Copy FCM token below."
+                        } else {
+                            fcmTokenStatus = task.exception?.localizedMessage
+                                ?: "Unable to retrieve token. Check your internet connection."
+                        }
+                    }
+            }
+        )
+        SecondaryTextButton(
+            text = "Copy FCM token",
+            onClick = {
+                fcmToken?.let { clipboard.setText(AnnotatedString(it)) }
+                    ?: run { fcmTokenStatus = "Tap FCM device token above first." }
+            }
+        )
+        BasicText(
+            text = "Keep this token private. It identifies this app installation.",
+            style = typography.xs.semiBold.center
+        )
+    }
 
     SettingsGroup(title = stringResource(R.string.version)) {
         SettingsEntry(
