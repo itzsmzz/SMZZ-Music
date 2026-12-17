@@ -1,6 +1,7 @@
 package app.vitune.android.ui.screens.player
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Left
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Right
 import androidx.compose.animation.ContentTransform
@@ -30,8 +31,10 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -44,6 +47,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
@@ -74,7 +78,8 @@ import app.vitune.android.utils.windowState
 import app.vitune.core.ui.Dimensions
 import app.vitune.core.ui.LocalAppearance
 import app.vitune.core.ui.utils.px
-import coil3.compose.AsyncImage
+import coil3.compose.SubcomposeAsyncImage
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.net.UnknownHostException
 import java.nio.channels.UnresolvedAddressException
@@ -218,13 +223,21 @@ fun Thumbnail(
 
 
 
-            // Album artwork
-            AsyncImage(
+            var showSongLogo by remember(currentWindow.mediaItem.mediaId) {
+                mutableStateOf(true)
+            }
+            LaunchedEffect(currentWindow.mediaItem.mediaId) {
+                delay(850)
+                showSongLogo = false
+            }
+
+            // Album artwork with the animated MUSIZZZ note loader.
+            SubcomposeAsyncImage(
                 model = artworkUri,
-                placeholder = painterResource(id = R.drawable.music_note),
-                error = painterResource(id = R.drawable.music_note),
                 contentDescription = null,
                 contentScale = contentScale,
+                loading = { MusizzzNoteLoader() },
+                error = { MusizzzNoteLoader() },
                 modifier = Modifier
                     .pointerInput(Unit) {
                         detectTapGestures(
@@ -262,7 +275,27 @@ fun Thumbnail(
                     }
             )
 
-
+            // Signature transition: chrome M on black, then reveal the new artwork.
+            AnimatedVisibility(
+                visible = showSongLogo,
+                enter = fadeIn(tween(120)),
+                exit = fadeOut(tween(650)),
+                modifier = Modifier.matchParentSize()
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(R.drawable.musizzz_logo_liquid_chrome),
+                        contentDescription = "MUSIZZZ",
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
 
             Lyrics(
                 mediaId = currentWindow.mediaItem.mediaId,
@@ -338,5 +371,48 @@ fun Thumbnail(
                 modifier = Modifier.height(height.px.dp)
             )
         }
+    }
+}
+
+
+@Composable
+private fun MusizzzNoteLoader() {
+    val pulse = rememberInfiniteTransition(label = "musizzzNoteLoader")
+    val alpha by pulse.animateFloat(
+        initialValue = 0.58f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 900, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "noteAlpha"
+    )
+    val scale by pulse.animateFloat(
+        initialValue = 0.94f,
+        targetValue = 1.04f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1100, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "noteScale"
+    )
+
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(R.drawable.music_note),
+            contentDescription = null,
+            modifier = Modifier
+                .size(68.dp)
+                .graphicsLayer {
+                    this.alpha = alpha
+                    scaleX = scale
+                    scaleY = scale
+                }
+        )
     }
 }
