@@ -29,11 +29,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.vitune.core.ui.LocalAppearance
 import app.vitune.android.utils.semiBold
-import app.vitune.android.ui.screens.listenTogetherRoute
 import app.vitune.android.utils.center
 
 @Composable
-fun AccountScreen() {
+fun AccountScreen(onListenTogether: () -> Unit = {}) {
     val (palette, typography) = LocalAppearance.current
     var showSetupNotice by remember { mutableStateOf(false) }
 
@@ -153,7 +152,7 @@ fun AccountScreen() {
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
                 .background(palette.accent.copy(alpha = 0.16f))
                 .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
-                .clickable { listenTogetherRoute() }.padding(16.dp),
+                .clickable(onClick = onListenTogether).padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
             BasicText("Open Listen Together  →", style = typography.s.semiBold.copy(color = palette.accent))
