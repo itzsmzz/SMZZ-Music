@@ -25,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.vitune.core.ui.LocalAppearance
@@ -45,7 +44,7 @@ fun AccountScreen() {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                BasicText("Your MUSIZZZ account", style = typography.xl.semiBold.copy(color = palette.text))
+                BasicText("Your MUSIZZZ account", style = typography.m.semiBold.copy(color = palette.text))
                 BasicText(
                     "One place for your music identity.",
                     style = typography.xs.copy(color = palette.textSecondary),
@@ -95,11 +94,11 @@ fun AccountScreen() {
                     .border(1.dp, Color.White.copy(alpha = 0.16f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                BasicText("♪", style = typography.xxl.copy(color = palette.accent))
+                BasicText("♪", style = typography.m.copy(color = palette.accent))
             }
             BasicText(
                 "Welcome to MUSIZZZ",
-                style = typography.xl.semiBold.copy(color = palette.text)
+                style = typography.m.semiBold.copy(color = palette.text)
             )
             BasicText(
                 "You're listening as a guest",
@@ -107,9 +106,8 @@ fun AccountScreen() {
             )
             BasicText(
                 "Create an account to keep your profile and music preferences available across your devices.",
-                style = typography.xs.copy(color = palette.textSecondary),
+                style = typography.xs.copy(color = palette.textSecondary).center,
                 modifier = Modifier.padding(horizontal = 4.dp),
-                textAlign = TextAlign.Center
             )
             Box(
                 modifier = Modifier
@@ -156,9 +154,8 @@ fun AccountScreen() {
         Spacer(modifier = Modifier.weight(1f))
         BasicText(
             "Guest mode stays free to use. No account is required to play music.",
-            style = typography.xs.copy(color = palette.textSecondary),
+            style = typography.xs.copy(color = palette.textSecondary).center,
             modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
         )
     }
 
@@ -177,7 +174,7 @@ fun AccountScreen() {
                     .padding(22.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                BasicText("Account setup", style = typography.xl.semiBold.copy(color = palette.text))
+                BasicText("Account setup", style = typography.m.semiBold.copy(color = palette.text))
                 BasicText(
                     "The account screen design is in place. Secure sign-in and cloud services still need to be connected before account creation can be enabled.",
                     style = typography.s.copy(color = palette.textSecondary)
@@ -227,7 +224,7 @@ private fun AccountFeatureRow(
                 .background(palette.accent.copy(alpha = 0.14f)),
             contentAlignment = Alignment.Center
         ) {
-            BasicText(icon, style = typography.xl.semiBold.copy(color = palette.accent))
+            BasicText(icon, style = typography.m.semiBold.copy(color = palette.accent))
         }
         Column(modifier = Modifier.weight(1f)) {
             BasicText(title, style = typography.s.semiBold.copy(color = palette.text))
