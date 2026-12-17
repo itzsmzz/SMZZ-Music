@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -35,6 +37,13 @@ fun ListenTogetherScreen() {
     var members by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("Ready to connect") }
+    var chatInput by remember { mutableStateOf("") }
+    var songInput by remember { mutableStateOf("") }
+    var chatMessages by remember { mutableStateOf(listOf<Pair<String, String>>()) }
+    var suggestions by remember { mutableStateOf(listOf<Pair<String, String>>()) }
+    var approvedQueue by remember { mutableStateOf(listOf<String>()) }
+    var latestReaction by remember { mutableStateOf("") }
+    var isHost by remember { mutableStateOf(false) }
 
     fun withGuest(action: (String) -> Unit) {
         val auth = FirebaseAuth.getInstance()
@@ -65,19 +74,33 @@ fun ListenTogetherScreen() {
                         status = "Room not found or closed."
                     } else {
                         members = snapshot.child("members").childrenCount.toInt()
-                        status = if (snapshot.child("hostUid").getValue(String::class.java) == user)
-                            "You're hosting this private room." else "Connected to the listening room."
+                        isHost = snapshot.child("hostUid").getValue(String::class.java) == user
+                        status = if (isHost) "You're hosting this private room." else "Connected to the listening room."
+                        chatMessages = snapshot.child("chat").children.mapNotNull { item ->
+                            val message = item.child("text").getValue(String::class.java) ?: return@mapNotNull null
+                            (item.child("name").getValue(String::class.java) ?: "Guest") to message
+                        }.takeLast(30)
+                        suggestions = snapshot.child("suggestions").children.mapNotNull { item ->
+                            val title = item.child("title").getValue(String::class.java) ?: return@mapNotNull null
+                            item.key.orEmpty() to title
+                        }
+                        approvedQueue = snapshot.child("queue").children.mapNotNull {
+                            it.child("title").getValue(String::class.java)
+                        }
+                        latestReaction = snapshot.child("latestReaction").child("emoji").getValue(String::class.java).orEmpty()
                     }
                 }
                 override fun onCancelled(error: DatabaseError) { status = error.message }
             }
             ref.addValueEventListener(listener)
+            ref.child("members").child(user).child("online").onDisconnect().setValue(false)
+            ref.child("members").child(user).child("online").setValue(true)
             onDispose { ref.removeEventListener(listener) }
         }
     }
 
     Column(
-        Modifier.fillMaxSize().background(palette.background0).padding(18.dp),
+        Modifier.fillMaxSize().background(palette.background0).verticalScroll(rememberScrollState()).padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -102,7 +125,7 @@ fun ListenTogetherScreen() {
                         val initial = mapOf(
                             "hostUid" to user,
                             "createdAt" to now,
-                            "members" to mapOf(user to mapOf("joinedAt" to now)),
+                            "members" to mapOf(user to mapOf("joinedAt" to now, "online" to true, "name" to "Guest")),
                             "playback" to mapOf("isPlaying" to false, "positionMs" to 0L, "updatedAt" to now),
                             "queue" to emptyMap<String, Any>()
                         )
@@ -125,7 +148,7 @@ fun ListenTogetherScreen() {
                     busy = true
                     withGuest { user ->
                         val ref = db.child("rooms").child(codeInput)
-                        ref.child("members").child(user).setValue(mapOf("joinedAt" to System.currentTimeMillis()))
+                        ref.child("members").child(user).setValue(mapOf("joinedAt" to System.currentTimeMillis(), "online" to true, "name" to "Guest"))
                             .addOnSuccessListener { roomCode = codeInput; busy = false; status = "Joined room." }
                             .addOnFailureListener { busy = false; status = it.localizedMessage ?: "Couldn't join. Check code and database rules." }
                     }
@@ -134,6 +157,56 @@ fun ListenTogetherScreen() {
                 BasicText("Room code", style = typography.xs.copy(color = palette.textSecondary))
                 BasicText(roomCode ?: "", style = typography.xxl.semiBold.copy(color = palette.accent, letterSpacing = 5.sp))
                 BasicText("$members people connected", style = typography.s.copy(color = palette.textSecondary))
+                if (latestReaction.isNotBlank()) BasicText("Latest reaction  $latestReaction", style = typography.s.semiBold.copy(color = palette.accent))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("🔥", "❤️", "😂", "👏", "🎶").forEach { emoji ->
+                        Box(Modifier.clip(RoundedCornerShape(14.dp)).background(palette.background0).clickable {
+                            db.child("rooms").child(roomCode!!).child("latestReaction").setValue(
+                                mapOf("emoji" to emoji, "uid" to uid, "at" to System.currentTimeMillis())
+                            )
+                        }.padding(10.dp)) { BasicText(emoji) }
+                    }
+                }
+                BasicText("Collaborative queue", style = typography.s.semiBold.copy(color = palette.text))
+                BasicTextField(value = songInput, onValueChange = { songInput = it.take(100) },
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(palette.background0).padding(13.dp),
+                    textStyle = TextStyle(color = palette.text, fontSize = 14.sp), singleLine = true,
+                    decorationBox = { inner -> if (songInput.isEmpty()) BasicText("Suggest a song title", style = typography.xs.copy(color = palette.textSecondary)); inner() })
+                RoomAction("Suggest song", songInput.isNotBlank()) {
+                    db.child("rooms").child(roomCode!!).child("suggestions").push().setValue(
+                        mapOf("title" to songInput.trim(), "by" to uid, "at" to System.currentTimeMillis())
+                    ).addOnSuccessListener { songInput = "" }
+                }
+                suggestions.forEach { (key, title) ->
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                        BasicText(title, style = typography.xs.copy(color = palette.text))
+                        if (isHost) BasicText("Approve", style = typography.xs.semiBold.copy(color = palette.accent), modifier = Modifier.clickable {
+                            val room = db.child("rooms").child(roomCode!!)
+                            room.child("queue").push().setValue(mapOf("title" to title, "approvedAt" to System.currentTimeMillis()))
+                            room.child("suggestions").child(key).removeValue()
+                        }.padding(8.dp))
+                    }
+                }
+                if (approvedQueue.isNotEmpty()) {
+                    BasicText("Approved queue", style = typography.xs.semiBold.copy(color = palette.textSecondary))
+                    approvedQueue.forEach { BasicText("♫  $it", style = typography.xs.copy(color = palette.text)) }
+                }
+                BasicText("Room chat", style = typography.s.semiBold.copy(color = palette.text))
+                chatMessages.takeLast(8).forEach { (name, message) ->
+                    BasicText("$name  $message", style = typography.xs.copy(color = palette.text))
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    BasicTextField(value = chatInput, onValueChange = { chatInput = it.take(240) },
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(palette.background0).padding(13.dp),
+                        textStyle = TextStyle(color = palette.text, fontSize = 14.sp), singleLine = true,
+                        decorationBox = { inner -> if (chatInput.isEmpty()) BasicText("Write a message…", style = typography.xs.copy(color = palette.textSecondary)); inner() })
+                    BasicText("Send", style = typography.xs.semiBold.copy(color = palette.accent), modifier = Modifier.clickable {
+                        val message = chatInput.trim()
+                        if (message.isNotEmpty()) db.child("rooms").child(roomCode!!).child("chat").push().setValue(
+                            mapOf("text" to message, "name" to "Guest", "uid" to uid, "at" to System.currentTimeMillis())
+                        ).addOnSuccessListener { chatInput = "" }
+                    }.padding(8.dp))
+                }
                 RoomAction("Leave room", true) {
                     val code = roomCode
                     val user = uid
