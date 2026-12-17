@@ -40,7 +40,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import app.vitune.android.Database
-import app.vitune.android.models.EventWithSong
 import app.vitune.android.utils.semiBold
 import app.vitune.core.ui.LocalAppearance
 import java.io.File
@@ -117,7 +116,7 @@ fun WrappedScreen() {
             }
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 BasicText(periodLabel, style = typography.xs.copy(color = palette.textSecondary))
-                BasicText("Your soundtrack.", style = typography.xl.semiBold.copy(color = palette.text))
+                BasicText("Your soundtrack.", style = typography.xxl.semiBold.copy(color = palette.text))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 WrappedMetric("LISTENING TIME", if (hours > 0) "${hours}h ${minutes}m" else "${totalMs / 60_000L}m", Modifier.weight(1f))
