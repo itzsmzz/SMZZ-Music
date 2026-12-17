@@ -110,6 +110,10 @@ fun RouteHandlerScope.GlobalRoutes() {
         WrappedScreen()
     }
 
+    listenTogetherRoute {
+        ListenTogetherScreen()
+    }
+
     searchRoute { initialText ->
         SearchScreen(
             initialText = initialText,
