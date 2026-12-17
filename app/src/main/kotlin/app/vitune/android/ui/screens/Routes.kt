@@ -104,7 +104,11 @@ fun RouteHandlerScope.GlobalRoutes() {
         AccountScreen(onListenTogether = { listenTogetherRoute() }, onFriendActivity = { friendActivityRoute() })
     }
 
-    friendActivityRoute {\n        FriendActivityScreen()\n    }\n\n    listeningStatsRoute {
+    friendActivityRoute {
+        FriendActivityScreen()
+    }
+
+    listeningStatsRoute {
         ListeningStatsScreen()
     }
 
