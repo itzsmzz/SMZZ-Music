@@ -21,6 +21,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.vitune.android.utils.semiBold
+import app.vitune.android.LocalPlayerServiceBinder
+import androidx.media3.common.Player
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import app.vitune.core.ui.LocalAppearance
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
@@ -44,6 +48,10 @@ fun ListenTogetherScreen() {
     var approvedQueue by remember { mutableStateOf(listOf<String>()) }
     var latestReaction by remember { mutableStateOf("") }
     var isHost by remember { mutableStateOf(false) }
+    var lastRequestedTrack by remember { mutableStateOf("") }
+    val binder = LocalPlayerServiceBinder.current
+    val player = binder?.player
+    val scope = rememberCoroutineScope()
 
     fun withGuest(action: (String) -> Unit) {
         val auth = FirebaseAuth.getInstance()
@@ -96,6 +104,75 @@ fun ListenTogetherScreen() {
             ref.child("members").child(user).child("online").onDisconnect().setValue(false)
             ref.child("members").child(user).child("online").setValue(true)
             onDispose { ref.removeEventListener(listener) }
+        }
+    }
+
+    // The host is the single source of truth for room playback.
+    LaunchedEffect(roomCode, uid, isHost, player) {
+        val code = roomCode
+        val user = uid
+        val activePlayer = player
+        if (code != null && user != null && isHost && activePlayer != null) {
+            val playbackRef = db.child("rooms").child(code).child("playback")
+            while (true) {
+                val item = activePlayer.currentMediaItem
+                if (item != null) {
+                    val metadata = item.mediaMetadata
+                    playbackRef.updateChildren(
+                        mapOf(
+                            "trackId" to item.mediaId,
+                            "title" to metadata.title?.toString().orEmpty(),
+                            "artist" to metadata.artist?.toString().orEmpty(),
+                            "isPlaying" to activePlayer.isPlaying,
+                            "positionMs" to activePlayer.currentPosition.coerceAtLeast(0L),
+                            "updatedAt" to ServerValue.TIMESTAMP
+                        )
+                    )
+                }
+                delay(1500)
+            }
+        }
+    }
+
+    // Joiners resolve the host's track through MUSIZZZ's existing YouTube search/player
+    // pipeline, then follow the host's play state and position without publishing feedback.
+    DisposableEffect(roomCode, uid, isHost, player) {
+        val code = roomCode
+        val user = uid
+        val activePlayer = player
+        if (code == null || user == null || isHost || activePlayer == null) {
+            onDispose { }
+        } else {
+            val playbackRef = db.child("rooms").child(code).child("playback")
+            val listener = object : ValueEventListener {
+                override fun onDataChange(snapshot: DataSnapshot) {
+                    val title = snapshot.child("title").getValue(String::class.java).orEmpty()
+                    val artist = snapshot.child("artist").getValue(String::class.java).orEmpty()
+                    val trackId = snapshot.child("trackId").getValue(String::class.java).orEmpty()
+                    if (title.isBlank() || trackId.isBlank()) return
+                    val playing = snapshot.child("isPlaying").getValue(Boolean::class.java) ?: false
+                    val position = snapshot.child("positionMs").getValue(Long::class.java) ?: 0L
+                    val query = listOf(title, artist).filter { it.isNotBlank() }.joinToString(" ")
+                    scope.launch {
+                        if (lastRequestedTrack != trackId) {
+                            lastRequestedTrack = trackId
+                            binder?.playFromSearch(query)
+                            delay(4500)
+                        }
+                        if (activePlayer.currentMediaItem != null) {
+                            val drift = kotlin.math.abs(activePlayer.currentPosition - position)
+                            if (drift > 1800L) activePlayer.seekTo(position)
+                            if (playing && !activePlayer.isPlaying) activePlayer.play()
+                            if (!playing && activePlayer.isPlaying) activePlayer.pause()
+                        }
+                    }
+                }
+                override fun onCancelled(error: DatabaseError) {
+                    status = "Playback sync: ${error.message}"
+                }
+            }
+            playbackRef.addValueEventListener(listener)
+            onDispose { playbackRef.removeEventListener(listener) }
         }
     }
 
