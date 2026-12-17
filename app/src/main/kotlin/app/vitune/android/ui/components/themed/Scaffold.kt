@@ -408,14 +408,20 @@ fun Scaffold(
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    colorPalette.accent.copy(alpha = 0.24f),
-                                    colorPalette.accent.copy(alpha = 0.13f)
+                                    Color.White.copy(alpha = 0.13f),
+                                    colorPalette.accent.copy(alpha = 0.22f),
+                                    colorPalette.accent.copy(alpha = 0.11f)
                                 )
                             )
                         )
                         .border(
                             1.dp,
-                            Color.White.copy(alpha = 0.10f),
+                            Brush.verticalGradient(
+                                listOf(
+                                    Color.White.copy(alpha = 0.20f),
+                                    Color.White.copy(alpha = 0.07f)
+                                )
+                            ),
                             RoundedCornerShape(20.dp)
                         )
                 )
@@ -438,7 +444,10 @@ fun Scaffold(
                                 .weight(if (selected) 1.55f else 0.86f)
                                 .height(48.dp)
                                 .clip(RoundedCornerShape(20.dp))
-                                .clickable { onTabChange(index) }
+                                .clickable {
+                                    hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onTabChange(index)
+                                }
                                 .padding(horizontal = 4.dp),
                             horizontalArrangement = Arrangement.Center,
                             verticalAlignment = Alignment.CenterVertically
@@ -482,7 +491,10 @@ fun Scaffold(
                             .weight(if (moreSelected) 1.55f else 0.86f)
                             .height(48.dp)
                             .clip(RoundedCornerShape(20.dp))
-                            .clickable { showMore = true }
+                            .clickable {
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                showMore = true
+                            }
                             .padding(horizontal = 4.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
