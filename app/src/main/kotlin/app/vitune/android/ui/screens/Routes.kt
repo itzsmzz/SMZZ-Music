@@ -16,6 +16,7 @@ import app.vitune.android.ui.screens.artist.ArtistScreen
 import app.vitune.android.ui.screens.account.AccountScreen
 import app.vitune.android.ui.screens.stats.ListeningStatsScreen
 import app.vitune.android.ui.screens.wrapped.WrappedScreen
+import app.vitune.android.ui.screens.listentogether.ListenTogetherScreen
 import app.vitune.android.ui.screens.pipedplaylist.PipedPlaylistScreen
 import app.vitune.android.ui.screens.playlist.PlaylistScreen
 import app.vitune.android.ui.screens.search.SearchScreen
@@ -54,6 +55,7 @@ val settingsRoute = Route0("settingsRoute")
 val accountRoute = Route0("accountRoute")
 val listeningStatsRoute = Route0("listeningStatsRoute")
 val wrappedRoute = Route0("wrappedRoute")
+val listenTogetherRoute = Route0("listenTogetherRoute")
 
 @Composable
 fun RouteHandlerScope.GlobalRoutes() {
