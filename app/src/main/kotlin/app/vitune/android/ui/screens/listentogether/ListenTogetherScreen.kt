@@ -18,6 +18,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.vitune.android.utils.semiBold
 import app.vitune.core.ui.LocalAppearance
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
