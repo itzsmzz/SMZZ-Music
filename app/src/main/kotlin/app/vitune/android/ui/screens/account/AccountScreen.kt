@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.vitune.core.ui.LocalAppearance
 import app.vitune.android.utils.semiBold
+import app.vitune.android.utils.center
 
 @Composable
 fun AccountScreen() {
