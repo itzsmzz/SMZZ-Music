@@ -211,7 +211,7 @@ fun FriendActivityScreen() {
             BasicText("Your friend code", style = typography.s.semiBold.copy(color = palette.text))
             if (friendCode.isBlank()) {
                 BasicText("Create a private code to let friends find you.", style = typography.xs.copy(color = palette.textSecondary))
-                FriendAction("Generate my code", !busy, palette.accent, typography) { createCode() }
+                FriendAction("Generate my code", !busy, palette.accent, typography.s.semiBold.copy(color = palette.accent)) { createCode() }
             } else {
                 BasicText(friendCode.chunked(4).joinToString(" "), style = typography.xxl.semiBold.copy(color = palette.accent, letterSpacing = 5.sp))
                 BasicText("Share this code with people you know.", style = typography.xs.copy(color = palette.textSecondary))
@@ -227,7 +227,7 @@ fun FriendActivityScreen() {
                 singleLine = true,
                 decorationBox = { inner -> if (codeInput.isEmpty()) BasicText("ENTER 8-CHARACTER CODE", style = typography.xs.copy(color = palette.textSecondary)); inner() }
             )
-            FriendAction("Add friend", !busy && codeInput.length == 8, palette.accent, typography) { addFriend() }
+            FriendAction("Add friend", !busy && codeInput.length == 8, palette.accent, typography.s.semiBold.copy(color = palette.accent)) { addFriend() }
         }
         FriendPanel(palette.background2, palette.background1) {
             BasicText("Your privacy", style = typography.s.semiBold.copy(color = palette.text))
@@ -283,11 +283,11 @@ private fun FriendPanel(top: Color, bottom: Color, content: @Composable ColumnSc
 }
 
 @Composable
-private fun FriendAction(label: String, enabled: Boolean, accent: Color, typography: app.vitune.core.ui.Typography, onClick: () -> Unit) {
+private fun FriendAction(label: String, enabled: Boolean, accent: Color, textStyle: TextStyle, onClick: () -> Unit) {
     Box(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(17.dp))
             .background(accent.copy(alpha = if (enabled) .18f else .08f))
             .clickable(enabled = enabled, onClick = onClick).padding(14.dp),
         contentAlignment = Alignment.Center
-    ) { BasicText(label, style = typography.s.semiBold.copy(color = accent)) }
+    ) { BasicText(label, style = textStyle) }
 }
