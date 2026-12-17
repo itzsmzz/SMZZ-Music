@@ -41,6 +41,7 @@ import app.vitune.android.ui.screens.GlobalRoutes
 import app.vitune.android.ui.screens.Route
 import app.vitune.android.ui.screens.accountRoute
 import app.vitune.android.ui.screens.listeningStatsRoute
+import app.vitune.android.ui.screens.wrappedRoute
 import app.vitune.android.ui.screens.albumRoute
 import app.vitune.android.ui.screens.artistRoute
 import app.vitune.android.ui.screens.builtInPlaylistRoute
@@ -146,6 +147,7 @@ fun HomeScreen() {
                     onTopIconButtonClick = { settingsRoute() },
                     onAccountButtonClick = { accountRoute() },
                     onListeningStatsClick = { listeningStatsRoute() },
+                    onWrappedClick = { wrappedRoute() },
                     tabIndex = UIStatePreferences.homeScreenTabIndex,
                     onTabChange = { UIStatePreferences.homeScreenTabIndex = it },
                     bottomNavigation = true,
