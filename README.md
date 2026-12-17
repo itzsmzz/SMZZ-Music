@@ -1,68 +1,135 @@
-<div align="center">
-    <img src="./app/src/main/ic_launcher-playstore.png" width="128" height="128" style="display: block; margin: 0 auto"/>
-    <h1>ViTune</h1>
-    <p>An Android application for seamless music streaming</p>
-</div>
+MUSIZZZ
+
+Your Music. Your Atmosphere. Your Experience.
+
+MUSIZZZ is a modern Android music streaming and listening application focused on immersive playback, personalization, social listening, and a distinctive user interface.
+
+Built on the foundation of ViTune, MUSIZZZ introduces its own identity through extensive customization, modern design, and new features.
+
+Features
+
+Music Experience
+
+- Music streaming and background playback.
+- Music search and discovery.
+- Playlist and queue management.
+- Floating mini-player.
+- Smooth track transitions.
+- Animated music player.
+
+Modern Music Player
+
+- Liquid Glass-inspired interface.
+- Material You design elements.
+- Dynamic album artwork.
+- Adaptive ambient backgrounds.
+- Dynamic Atmosphere.
+- Static and wavy seek bars.
+- Smooth playback animations.
+
+Lyrics
+
+- Synchronized lyrics.
+- Word-level highlighting where supported.
+- LRCLIB integration.
+- Immersive lyrics interface.
+
+Listen Together
+
+- Create and join listening rooms.
+- Shared listening experiences.
+- Synchronized playback.
+- Real-time room interactions.
+
+Personalization
+
+- Customizable appearance.
+- Multiple logo styles.
+- Light and dark themes.
+- Custom navigation.
+- Dynamic visual effects.
+
+Statistics and Wrapped
+
+- Personal listening statistics.
+- Listening activity tracking.
+- MUSIZZZ Wrapped.
+- Shareable listening recaps.
+
+Accounts and Privacy
+
+- Optional user accounts.
+- Incognito Mode.
+- Personalized account experience.
+- Privacy-conscious listening options.
+
+Offline Experience
+
+- Internet connectivity detection.
+- In-app offline indicators.
+- Clear connection status feedback.
+
+Design Philosophy
+
+MUSIZZZ combines two design approaches:
+
+Material You
+
+- Expressive components.
+- Adaptive colors.
+- Modern navigation.
+- Responsive layouts.
+
+Liquid Glass
+
+- Translucent surfaces.
+- Reflections and highlights.
+- Layered elements.
+- Ambient lighting and smooth transitions.
+
+The goal is to create a modern, immersive experience without compromising usability.
+
+Technology
+
+- Platform: Android
+- Language: Kotlin
+- UI: Jetpack Compose
+- Build System: Gradle
+- Backend: Firebase Realtime Database
+- Lyrics: LRCLIB
+- Foundation: ViTune
+
+Development
+
+MUSIZZZ is an independently developed project by Official_SM.
+
+Development focuses on improving playback reliability, performance, interface design, personalization, and new music experiences.
+
+Credits
+
+MUSIZZZ is based on the open-source ViTune project.
+
+Special thanks to the original ViTune developers and contributors for their work.
+
+License
+
+MUSIZZZ is distributed under the GNU General Public License v3.0 (GPL-3.0).
+
+Redistribution and modification are permitted under the terms of this license.
+
+- Preserve copyright and license notices.
+- Include the GPL-3.0 license.
+- Provide corresponding source code when required.
+- Distribute derivative works under GPL-3.0.
+
+See "GNU GPL v3.0" (https://www.gnu.org/licenses/gpl-3.0.html).
+
+The repository includes a "LICENSE" file containing the full license terms.
 
 ---
 
-<p align="center">
-  <img src="./fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="30%" />
-  <img src="./fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="30%" />
-  <img src="./fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="30%" />
+MUSIZZZ
 
-  <img src="./fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" width="30%" />
-  <img src="./fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" width="30%" />
-  <img src="./fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="30%" />
-</p>
+Your Music. Your Atmosphere. Your Experience.
 
-## Features
-
-- Play (almost) any song or video from YouTube Music
-- Play music from your device
-- Play songs in the background
-- Cache song for offline playback
-- Search for songs, albums, artists videos and playlists
-- Discover new songs by mood/genre
-- Import playlists from YouTube
-- Fetch, display and edit songs lyrics or synchronized lyrics
-- Manage your playlists locally or synchronize with the cloud
-- Highly customizable (dynamic theme, Material You, ...)
-- Normalize audio for the perfect listening experience
-- Listen from your car using Android Auto
-- Open YouTube/YouTube Music links (`watch`, `playlist`, `channel`, etc.) with ViTune
-- Ridiculously lightweight APK
-
-## Installation
-
-[<img src="https://github.com/machiav3lli/oandbackupx/blob/034b226cea5c1b30eb4f6a6f313e4dadcbb0ece4/badge_github.png"
-alt="Get it on GitHub"
-height="80"
-align="center">](https://github.com/25huizengek1/ViTune/releases/latest)
-
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-alt="Get it on F-Droid"
-height="80"
-align="center">](https://repo.vitune.app/)
-
-[<img src="https://github.com/ImranR98/Obtainium/blob/main/assets/graphics/badge_obtainium.png"
-alt="Get it on Obtainium"
-height="54"
-align="center">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/25huizengek1/ViTune/)
-
-## Acknowledgments
-
-- [**YouTube-Internal-Clients**](https://github.com/zerodytrash/YouTube-Internal-Clients): A Python
-  script that discovers hidden YouTube API clients. Just a research project.
-- [**ionicons**](https://github.com/ionic-team/ionicons): Premium hand-crafted icons built by Ionic,
-  for Ionic apps and web apps everywhere.
-- [**Flaticon: Ilham Fitrotul Hayat**](https://www.flaticon.com/authors/ilham-fitrotul-hayat): the
-  app's logo uses a music note icon.
-
-## Disclaimer
-
-This project and its contents are not affiliated with, funded, authorized, endorsed by, or in any
-way associated with YouTube, Google LLC or any of its affiliates and subsidiaries.
-
-Any trademark, service mark, trade name, or other intellectual property rights used in this project
-are owned by the respective owners.
+Developed by Official_SM.
