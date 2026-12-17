@@ -106,6 +106,10 @@ import app.vitune.android.utils.timer
 import app.vitune.android.utils.toast
 import app.vitune.compose.preferences.SharedPreferencesProperty
 import app.vitune.core.data.enums.ExoPlayerDiskCacheSize
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ServerValue
+import com.google.firebase.database.ValueEventListener
 import app.vitune.core.data.utils.UriCache
 import app.vitune.core.ui.utils.EqualizerIntentBundleAccessor
 import app.vitune.core.ui.utils.isAtLeastAndroid10
@@ -234,6 +238,23 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
     private var volumeNormalizationJob: Job? = null
     private var sponsorBlockJob: Job? = null
 
+    private val friendActivityDatabase by lazy {
+        FirebaseDatabase.getInstance("https://musizzz-e7d9d-default-rtdb.asia-southeast1.firebasedatabase.app/").reference
+    }
+    private var friendActivityUid: String? = null
+    private var friendActivitySharing = false
+    private var friendActivitySharingListener: ValueEventListener? = null
+    private var friendActivityHeartbeatJob: Job? = null
+    private val friendActivityPlayerListener = object : Player.Listener {
+        override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+            publishFriendActivity()
+        }
+
+        override fun onIsPlayingChanged(isPlaying: Boolean) {
+            publishFriendActivity()
+        }
+    }
+
     override var isInvincibilityEnabled by mutableStateOf(false)
 
     private var audioManager: AudioManager? = null
@@ -327,6 +348,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
 
         updateRepeatMode()
         maybeRestorePlayerQueue()
+        startFriendActivityPublisher()
 
         mediaSession = MediaSession(baseContext, TAG).apply {
             setCallback(SessionCallback())
@@ -399,6 +421,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
             subscribe(PlayerPreferences.volumeNormalizationBaseGainProperty) { maybeNormalizeVolume() }
             subscribe(PlayerPreferences.volumeNormalizationProperty) { maybeNormalizeVolume() }
             subscribe(PlayerPreferences.sponsorBlockEnabledProperty) { maybeSponsorBlock() }
+            subscribe(DataPreferences.incognitoModeProperty) { publishFriendActivity() }
 
             launch {
                 val audioManager = getSystemService<AudioManager>()
@@ -415,6 +438,76 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                 }
             }
         }
+    }
+
+    private fun startFriendActivityPublisher() {
+        player.addListener(friendActivityPlayerListener)
+        val auth = FirebaseAuth.getInstance()
+        val currentUser = auth.currentUser
+        if (currentUser != null) {
+            attachFriendActivityAccount(currentUser.uid)
+        } else {
+            auth.signInAnonymously().addOnSuccessListener { result ->
+                result.user?.uid?.let(::attachFriendActivityAccount)
+            }
+        }
+
+        friendActivityHeartbeatJob = coroutineScope.launch {
+            while (isActive) {
+                publishFriendActivity()
+                delay(4000)
+            }
+        }
+    }
+
+    private fun attachFriendActivityAccount(uid: String) {
+        if (friendActivityUid == uid) return
+        friendActivitySharingListener?.let { oldListener ->
+            friendActivityUid?.let { oldUid ->
+                friendActivityDatabase.child("users").child(oldUid).child("sharingEnabled")
+                    .removeEventListener(oldListener)
+            }
+        }
+        friendActivityUid = uid
+        val sharingRef = friendActivityDatabase.child("users").child(uid).child("sharingEnabled")
+        val listener = object : ValueEventListener {
+            override fun onDataChange(snapshot: com.google.firebase.database.DataSnapshot) {
+                friendActivitySharing = snapshot.getValue(Boolean::class.java) ?: false
+                publishFriendActivity()
+            }
+
+            override fun onCancelled(error: com.google.firebase.database.DatabaseError) {
+                friendActivitySharing = false
+                publishFriendActivity()
+            }
+        }
+        friendActivitySharingListener = listener
+        sharingRef.addValueEventListener(listener)
+    }
+
+    private fun publishFriendActivity() {
+        val uid = friendActivityUid ?: return
+        val activityRef = friendActivityDatabase.child("activity").child(uid)
+        if (!friendActivitySharing || DataPreferences.incognitoMode) {
+            activityRef.removeValue()
+            return
+        }
+
+        val item = player.currentMediaItem
+        if (item == null) {
+            activityRef.removeValue()
+            return
+        }
+
+        val metadata = item.mediaMetadata
+        activityRef.setValue(
+            mapOf(
+                "isPlaying" to player.isPlaying,
+                "title" to metadata.title?.toString().orEmpty(),
+                "artist" to metadata.artist?.toString().orEmpty(),
+                "updatedAt" to ServerValue.TIMESTAMP
+            )
+        )
     }
 
     private fun updateRepeatMode() {
@@ -441,6 +534,14 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
 
             DynamicIslandOverlay.hide()
             player.removeListener(this)
+            player.removeListener(friendActivityPlayerListener)
+            friendActivityHeartbeatJob?.cancel()
+            friendActivitySharingListener?.let { listener ->
+                friendActivityUid?.let { uid ->
+                    friendActivityDatabase.child("users").child(uid).child("sharingEnabled").removeEventListener(listener)
+                    friendActivityDatabase.child("activity").child(uid).removeValue()
+                }
+            }
             player.stop()
             player.release()
 
@@ -519,6 +620,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
         }
 
         mediaItemState.update { mediaItem }
+        publishFriendActivity()
         DynamicIslandOverlay.update(
             this, player, bitmapProvider.bitmap,
             onPlayPause = { if (player.isPlaying) player.pause() else player.play() },
