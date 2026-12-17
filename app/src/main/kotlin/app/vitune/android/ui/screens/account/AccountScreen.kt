@@ -29,7 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import app.vitune.core.ui.LocalAppearance
 import app.vitune.android.utils.semiBold
-import app.vitune.android.ui.screens.listenTogetherRoute\nimport app.vitune.android.utils.center
+import app.vitune.android.ui.screens.listenTogetherRoute
+import app.vitune.android.utils.center
 
 @Composable
 fun AccountScreen() {
@@ -147,7 +148,16 @@ fun AccountScreen() {
             style = typography.m.semiBold.copy(color = palette.text)
         )
 
-        AccountFeatureRow("☁", "Cloud sync", "Keep supported playlists and preferences in sync")\n        Box(\n            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))\n                .background(palette.accent.copy(alpha = 0.16f))\n                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(22.dp))\n                .clickable { listenTogetherRoute() }.padding(16.dp),\n            contentAlignment = Alignment.Center\n        ) {\n            BasicText("Open Listen Together  →", style = typography.s.semiBold.copy(color = palette.accent))\n        }
+        AccountFeatureRow("☁", "Cloud sync", "Keep supported playlists and preferences in sync")
+        Box(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+                .background(palette.accent.copy(alpha = 0.16f))
+                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
+                .clickable { listenTogetherRoute() }.padding(16.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            BasicText("Open Listen Together  →", style = typography.s.semiBold.copy(color = palette.accent))
+        }
         AccountFeatureRow("♫", "Listening statistics", "Your top tracks, artists and listening trends")
         AccountFeatureRow("♧", "Friends & sharing", "Share profiles and playlists when you're ready")
         AccountFeatureRow("◈", "Privacy & security", "Control your account, visibility and data")
