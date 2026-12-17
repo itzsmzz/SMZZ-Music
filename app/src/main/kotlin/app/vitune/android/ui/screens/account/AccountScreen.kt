@@ -32,7 +32,7 @@ import app.vitune.android.utils.semiBold
 import app.vitune.android.utils.center
 
 @Composable
-fun AccountScreen(onListenTogether: () -> Unit = {}) {
+fun AccountScreen(onListenTogether: () -> Unit = {}, onFriendActivity: () -> Unit = {}) {
     val (palette, typography) = LocalAppearance.current
     var showSetupNotice by remember { mutableStateOf(false) }
 
@@ -158,7 +158,12 @@ fun AccountScreen(onListenTogether: () -> Unit = {}) {
             BasicText("Open Listen Together  →", style = typography.s.semiBold.copy(color = palette.accent))
         }
         AccountFeatureRow("♫", "Listening statistics", "Your top tracks, artists and listening trends")
-        AccountFeatureRow("♧", "Friends & sharing", "Share profiles and playlists when you're ready")
+        Box(
+            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+                .background(palette.accent.copy(alpha = 0.13f))
+                .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(22.dp))
+                .clickable(onClick = onFriendActivity).padding(2.dp)
+        ) { AccountFeatureRow("♧", "Friend Activity", "Add friends with codes and share what you're listening to") }
         AccountFeatureRow("◈", "Privacy & security", "Control your account, visibility and data")
 
         Spacer(modifier = Modifier.weight(1f))
