@@ -144,7 +144,7 @@ fun ListeningStatsScreen() {
                                 .clip(RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp))
                                 .background(
                                     if (count > 0) palette.accent.copy(alpha = 0.82f)
-                                    else palette.background3
+                                    else palette.background2
                                 )
                         )
                         Spacer(Modifier.height(7.dp))
