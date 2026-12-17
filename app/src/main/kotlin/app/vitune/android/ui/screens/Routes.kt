@@ -99,7 +99,7 @@ fun RouteHandlerScope.GlobalRoutes() {
     }
 
     accountRoute {
-        AccountScreen()
+        AccountScreen(onListenTogether = { listenTogetherRoute() })
     }
 
     listeningStatsRoute {
