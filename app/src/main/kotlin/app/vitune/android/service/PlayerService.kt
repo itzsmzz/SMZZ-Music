@@ -486,6 +486,18 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
     }
 
     private fun publishFriendActivity() {
+        if (!::player.isInitialized) return
+
+        // ExoPlayer must only be accessed from its application looper.
+        // The heartbeat coroutine runs on Dispatchers.IO, so marshal this
+        // publisher back to the player's looper before reading player state.
+        if (android.os.Looper.myLooper() != player.applicationLooper) {
+            android.os.Handler(player.applicationLooper).post {
+                publishFriendActivity()
+            }
+            return
+        }
+
         val uid = friendActivityUid ?: return
         val activityRef = friendActivityDatabase.child("activity").child(uid)
         if (!friendActivitySharing || DataPreferences.incognitoMode) {
