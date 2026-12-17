@@ -17,8 +17,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.vitune.android.LocalPlayerServiceBinder
 import app.vitune.android.utils.semiBold
+import app.vitune.android.preferences.DataPreferences
 import app.vitune.core.ui.LocalAppearance
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.database.*
@@ -31,8 +31,7 @@ private const val FRIEND_CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 fun FriendActivityScreen() {
     val (palette, typography) = LocalAppearance.current
     val db = remember { FirebaseDatabase.getInstance(FRIENDS_DATABASE_URL).reference }
-    val binder = LocalPlayerServiceBinder.current
-    val player = binder?.player
+    val incognito by DataPreferences.incognitoModeProperty.stateFlow.collectAsState(initial = DataPreferences.incognitoMode)
     var uid by remember { mutableStateOf<String?>(FirebaseAuth.getInstance().currentUser?.uid) }
     var friendCode by remember { mutableStateOf("") }
     var codeInput by remember { mutableStateOf("") }
@@ -83,35 +82,6 @@ fun FriendActivityScreen() {
             }
             friendsRef.addValueEventListener(friendsListener)
             onDispose { friendsRef.removeEventListener(friendsListener) }
-        }
-    }
-
-    // Presence is published only while this screen is active and sharing is enabled.
-    // A background-service publisher can keep this fresh when the user leaves this screen.
-    LaunchedEffect(uid, sharing, player) {
-        val user = uid
-        val activePlayer = player
-        if (user != null && sharing && activePlayer != null) {
-            val activityRef = db.child("activity").child(user)
-            while (true) {
-                val item = activePlayer.currentMediaItem
-                if (item != null) {
-                    val metadata = item.mediaMetadata
-                    activityRef.setValue(
-                        mapOf(
-                            "isPlaying" to activePlayer.isPlaying,
-                            "title" to metadata.title?.toString().orEmpty(),
-                            "artist" to metadata.artist?.toString().orEmpty(),
-                            "updatedAt" to ServerValue.TIMESTAMP
-                        )
-                    )
-                } else {
-                    activityRef.removeValue()
-                }
-                delay(4000)
-            }
-        } else if (user != null && !sharing) {
-            db.child("activity").child(user).removeValue()
         }
     }
 
@@ -256,6 +226,23 @@ fun FriendActivityScreen() {
                         .addOnFailureListener { status = it.localizedMessage ?: "Couldn't update privacy setting." }
                 }.padding(vertical = 8.dp)
             )
+            BasicText(
+                "Incognito mode",
+                style = typography.s.semiBold.copy(color = palette.text)
+            )
+            BasicText(
+                if (incognito) "Incognito is ON · Activity sharing is paused" else "Incognito is OFF · Normal sharing rules apply",
+                style = typography.xs.semiBold.copy(color = if (incognito) palette.accent else palette.textSecondary),
+                modifier = Modifier.clip(RoundedCornerShape(14.dp)).clickable {
+                    val next = !incognito
+                    DataPreferences.incognitoMode = next
+                    if (next) uid?.let { db.child("activity").child(it).removeValue() }
+                }.padding(vertical = 8.dp)
+            )
+            BasicText(
+                "Incognito overrides sharing. Your activity stays hidden until you turn it off.",
+                style = typography.xs.copy(color = palette.textSecondary)
+            )
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             BasicText("Friends", style = typography.m.semiBold.copy(color = palette.text))
@@ -281,7 +268,7 @@ fun FriendActivityScreen() {
             }
         }
         BasicText(status, style = typography.xs.copy(color = palette.textSecondary))
-        BasicText("Friend activity updates while this screen is open. Background playback sharing needs a service-level integration.", style = typography.xs.copy(color = palette.textSecondary))
+        BasicText("Activity updates during playback when sharing is enabled and Incognito is off.", style = typography.xs.copy(color = palette.textSecondary))
     }
 }
 
