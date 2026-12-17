@@ -74,6 +74,7 @@ fun Scaffold(
     onTopIconButtonClick: () -> Unit,
     onAccountButtonClick: (() -> Unit)? = null,
     onListeningStatsClick: (() -> Unit)? = null,
+    onWrappedClick: (() -> Unit)? = null,
     tabIndex: Int,
     onTabChange: (Int) -> Unit,
     tabColumnContent: TabsBuilder.() -> Unit,
@@ -250,6 +251,39 @@ fun Scaffold(
                 )
                 BasicText(
                     text = "Listening statistics",
+                    style = typography.s.copy(color = colorPalette.text),
+                    modifier = Modifier.padding(start = 16.dp)
+                )
+            }
+        }
+
+        if (onWrappedClick != null) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(22.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                colorPalette.accent.copy(alpha = 0.15f),
+                                colorPalette.background2.copy(alpha = 0.58f)
+                            )
+                        )
+                    )
+                    .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(22.dp))
+                    .clickable {
+                        showMore = false
+                        onWrappedClick()
+                    }
+                    .padding(horizontal = 18.dp, vertical = 15.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                BasicText(
+                    text = "✦",
+                    style = typography.m.semiBold.copy(color = colorPalette.accent)
+                )
+                BasicText(
+                    text = "MUSIZZZ Wrapped",
                     style = typography.s.copy(color = colorPalette.text),
                     modifier = Modifier.padding(start = 16.dp)
                 )
