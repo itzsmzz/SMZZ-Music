@@ -36,6 +36,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,6 +77,7 @@ import app.vitune.core.ui.utils.isLandscape
 import app.vitune.providers.innertube.Innertube
 import app.vitune.providers.innertube.models.NavigationEndpoint
 import app.vitune.providers.innertube.requests.discoverPage
+import kotlinx.coroutines.launch
 
 // TODO: a lot of duplicate code all around the codebase, especially for discover
 
@@ -96,6 +98,7 @@ fun HomeDiscovery(
 
     val scrollState = rememberScrollState()
     var showDiscoverMode by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
     val moodGridState = rememberLazyGridState()
 
     val endPaddingValues = windowInsets
@@ -364,7 +367,9 @@ fun HomeDiscovery(
             songs = discoverPage?.getOrNull()?.trending?.songs.orEmpty(),
             onDismiss = { showDiscoverMode = false },
             onRefresh = {
-                discoverPage = Innertube.discoverPage()
+                coroutineScope.launch {
+                    discoverPage = Innertube.discoverPage()
+                }
             }
         )
     }
