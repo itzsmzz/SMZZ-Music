@@ -187,7 +187,7 @@ fun DiscoverMode(
                         ) {
                             BasicText(
                                 text = title,
-                                style = typography.xl.semiBold.copy(color = Color.White),
+                                style = typography.xxl.semiBold.copy(color = Color.White),
                                 maxLines = 2
                             )
                             BasicText(
@@ -266,7 +266,7 @@ fun DiscoverMode(
                     Spacer(Modifier.weight(1f))
                     BasicText(
                         "You've reached the end",
-                        style = typography.xl.semiBold.copy(
+                        style = typography.xxl.semiBold.copy(
                             color = palette.text,
                             textAlign = TextAlign.Center
                         )
@@ -330,7 +330,7 @@ private fun DiscoverAction(
     ) {
         BasicText(
             text = symbol,
-            style = typography.xl.semiBold.copy(color = tint)
+            style = typography.xxl.semiBold.copy(color = tint)
         )
         BasicText(
             text = label,
