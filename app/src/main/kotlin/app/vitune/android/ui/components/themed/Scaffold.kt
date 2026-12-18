@@ -73,7 +73,7 @@ fun Scaffold(
     key: String,
     topIconButtonId: Int,
     onTopIconButtonClick: () -> Unit,
-    onAccountButtonClick: (() -> Unit)? = null,
+    onListenTogetherClick: (() -> Unit)? = null,
     onListeningStatsClick: (() -> Unit)? = null,
     onWrappedClick: (() -> Unit)? = null,
     tabIndex: Int,
@@ -264,7 +264,7 @@ fun Scaffold(
             }
         }
 
-        if (onAccountButtonClick != null) {
+        if (onListenTogetherClick != null) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -280,25 +280,22 @@ fun Scaffold(
                     .border(1.dp, Color.White.copy(alpha = 0.10f), RoundedCornerShape(22.dp))
                     .clickable {
                         showMore = false
-                        onAccountButtonClick()
+                        onListenTogetherClick()
                     }
                     .padding(horizontal = 18.dp, vertical = 15.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(
-                    painter = painterResource(R.drawable.person),
-                    contentDescription = null,
-                    colorFilter = ColorFilter.tint(colorPalette.accent),
-                    modifier = Modifier.size(22.dp)
+                BasicText(
+                    text = "♫",
+                    style = typography.m.semiBold.copy(color = colorPalette.accent)
                 )
                 BasicText(
-                    text = "Account",
+                    text = "Listen Together",
                     style = typography.s.copy(color = colorPalette.text),
                     modifier = Modifier.padding(start = 16.dp)
                 )
             }
-        }
-    }
+        }    }
 
     if (bottomNavigation) {
         Column(
