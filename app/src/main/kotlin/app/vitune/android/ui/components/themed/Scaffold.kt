@@ -295,7 +295,8 @@ fun Scaffold(
                     modifier = Modifier.padding(start = 16.dp)
                 )
             }
-        }    }
+        }
+    }
 
     if (bottomNavigation) {
         Column(
