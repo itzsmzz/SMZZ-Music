@@ -106,7 +106,7 @@ fun ListeningStatsScreen() {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            BasicText("Music Analytics", style = typography.xl.semiBold.copy(color = palette.text))
+            BasicText("Music Analytics", style = typography.xxl.semiBold.copy(color = palette.text))
             BasicText("Your listening patterns, privately stored on this device.", style = typography.xs.copy(color = palette.textSecondary))
         }
 
