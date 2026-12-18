@@ -39,8 +39,8 @@ import app.vitune.android.preferences.UIStatePreferences
 import app.vitune.android.ui.components.themed.Scaffold
 import app.vitune.android.ui.screens.GlobalRoutes
 import app.vitune.android.ui.screens.Route
-import app.vitune.android.ui.screens.accountRoute
 import app.vitune.android.ui.screens.listeningStatsRoute
+import app.vitune.android.ui.screens.listenTogetherRoute
 import app.vitune.android.ui.screens.wrappedRoute
 import app.vitune.android.ui.screens.albumRoute
 import app.vitune.android.ui.screens.artistRoute
@@ -145,8 +145,8 @@ fun HomeScreen() {
                     key = "home",
                     topIconButtonId = R.drawable.settings,
                     onTopIconButtonClick = { settingsRoute() },
-                    onAccountButtonClick = { accountRoute() },
                     onListeningStatsClick = { listeningStatsRoute() },
+                    onListenTogetherClick = { listenTogetherRoute() },
                     onWrappedClick = { wrappedRoute() },
                     tabIndex = UIStatePreferences.homeScreenTabIndex,
                     onTabChange = { UIStatePreferences.homeScreenTabIndex = it },
