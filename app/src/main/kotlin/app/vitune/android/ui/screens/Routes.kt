@@ -13,8 +13,6 @@ import app.vitune.android.preferences.DataPreferences
 import app.vitune.android.query
 import app.vitune.android.ui.screens.album.AlbumScreen
 import app.vitune.android.ui.screens.artist.ArtistScreen
-import app.vitune.android.ui.screens.account.AccountScreen
-import app.vitune.android.ui.screens.friends.FriendActivityScreen
 import app.vitune.android.ui.screens.stats.ListeningStatsScreen
 import app.vitune.android.ui.screens.wrapped.WrappedScreen
 import app.vitune.android.ui.screens.listentogether.ListenTogetherScreen
@@ -53,8 +51,6 @@ val moodRoute = Route1<Mood>("moodRoute")
 val searchResultRoute = Route1<String>("searchResultRoute")
 val searchRoute = Route1<String>("searchRoute")
 val settingsRoute = Route0("settingsRoute")
-val accountRoute = Route0("accountRoute")
-val friendActivityRoute = Route0("friendActivityRoute")
 val listeningStatsRoute = Route0("listeningStatsRoute")
 val wrappedRoute = Route0("wrappedRoute")
 val listenTogetherRoute = Route0("listenTogetherRoute")
@@ -98,14 +94,6 @@ fun RouteHandlerScope.GlobalRoutes() {
 
     settingsRoute {
         SettingsScreen()
-    }
-
-    accountRoute {
-        AccountScreen(onListenTogether = { listenTogetherRoute() }, onFriendActivity = { friendActivityRoute() })
-    }
-
-    friendActivityRoute {
-        FriendActivityScreen()
     }
 
     listeningStatsRoute {
