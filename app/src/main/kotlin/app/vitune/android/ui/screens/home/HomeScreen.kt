@@ -4,7 +4,13 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.animation.core.tween
 import app.vitune.android.R
 import app.vitune.android.models.toUiMood
 import app.vitune.android.preferences.UIStatePreferences
@@ -136,7 +143,11 @@ fun HomeScreen() {
 
         Content {
             Column(modifier = Modifier.fillMaxSize()) {
-                AnimatedVisibility(visible = !hasInternet) {
+                AnimatedVisibility(
+                    visible = !hasInternet,
+                    enter = fadeIn(tween(220)) + androidx.compose.animation.expandVertically(tween(260)),
+                    exit = fadeOut(tween(160)) + androidx.compose.animation.shrinkVertically(tween(220))
+                ) {
                     OfflineConnectionCard(onRetry = ::refreshConnection)
                 }
 
@@ -162,9 +173,22 @@ fun HomeScreen() {
                         tab(7, "Customise", R.drawable.color_palette)
                     }
                 ) { currentTabIndex ->
-                    saveableStateHolder.SaveableStateProvider(key = currentTabIndex) {
+                    AnimatedContent(
+                        targetState = currentTabIndex,
+                        transitionSpec = {
+                            (fadeIn(tween(240)) + slideInHorizontally(
+                                animationSpec = tween(280),
+                                initialOffsetX = { fullWidth -> fullWidth / 18 }
+                            )) togetherWith (fadeOut(tween(180)) + slideOutHorizontally(
+                                animationSpec = tween(220),
+                                targetOffsetX = { fullWidth -> -fullWidth / 24 }
+                            ))
+                        },
+                        label = "home-tab-transition"
+                    ) { tabIndex ->
+                    saveableStateHolder.SaveableStateProvider(key = tabIndex) {
                         val onSearchClick = { searchRoute("") }
-                        when (currentTabIndex) {
+                        when (tabIndex) {
                             0 -> QuickPicks(
                                 onAlbumClick = { albumRoute(it.key) },
                                 onArtistClick = { artistRoute(it.key) },
@@ -217,6 +241,7 @@ fun HomeScreen() {
 
                             7 -> CustomisationStudio(onBack = { UIStatePreferences.homeScreenTabIndex = 0 })
                         }
+                    }
                     }
                 }
             }
