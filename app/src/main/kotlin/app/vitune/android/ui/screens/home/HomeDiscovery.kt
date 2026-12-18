@@ -94,6 +94,7 @@ fun HomeDiscovery(
     val binder = LocalPlayerServiceBinder.current
 
     val scrollState = rememberScrollState()
+    var showDiscoverMode by remember { mutableStateOf(false) }
     val moodGridState = rememberLazyGridState()
 
     val endPaddingValues = windowInsets
@@ -134,7 +135,13 @@ fun HomeDiscovery(
         ) {
             Header(
                 title = stringResource(R.string.discover),
-                modifier = Modifier.padding(endPaddingValues)
+                modifier = Modifier.padding(endPaddingValues),
+                actionsContent = {
+                    SecondaryTextButton(
+                        text = "Swipe to discover",
+                        onClick = { showDiscoverMode = true }
+                    )
+                }
             )
 
             discoverPage?.getOrNull()?.let { page ->
@@ -351,6 +358,16 @@ fun HomeDiscovery(
             onClick = onSearchClick
         )
     }
+    if (showDiscoverMode) {
+        DiscoverMode(
+            songs = discoverPage?.getOrNull()?.trending?.songs.orEmpty(),
+            onDismiss = { showDiscoverMode = false },
+            onRefresh = {
+                discoverPage = Innertube.discoverPage()
+            }
+        )
+    }
+
 }
 
 @Composable
