@@ -1,5 +1,8 @@
 package app.vitune.android.ui.screens.home
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -61,6 +65,16 @@ fun DiscoverMode(
     val menuState = LocalMenuState.current
     var index by rememberSaveable { mutableIntStateOf(0) }
     var dragOffset by remember(index) { mutableFloatStateOf(0f) }
+    val cardRotation by animateFloatAsState(
+        targetValue = (dragOffset / 35f).coerceIn(-12f, 12f),
+        animationSpec = tween(90, easing = FastOutSlowInEasing),
+        label = "discover-card-rotation"
+    )
+    val cardScale by animateFloatAsState(
+        targetValue = 1f - (dragOffset.absoluteValue / 4200f).coerceIn(0f, 0.08f),
+        animationSpec = tween(90, easing = FastOutSlowInEasing),
+        label = "discover-card-scale"
+    )
     val availableSongs = remember(songs) { songs.distinctBy { it.key } }
 
     fun skip() {
@@ -137,7 +151,12 @@ fun DiscoverMode(
                         modifier = Modifier
                             .weight(1f)
                             .fillMaxWidth()
-                            .graphicsLayer { translationX = dragOffset }
+                            .graphicsLayer {
+                                translationX = dragOffset
+                                rotationZ = cardRotation
+                                scaleX = cardScale
+                                scaleY = cardScale
+                            }
                             .pointerInput(index, availableSongs.size) {
                                 detectHorizontalDragGestures(
                                     onHorizontalDrag = { change, amount ->
@@ -233,6 +252,22 @@ fun DiscoverMode(
                             label = "Like",
                             tint = Color(0xFFFF6B83),
                             onClick = { like(song) }
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 12.dp)
+                            .height(3.dp)
+                            .clip(CircleShape)
+                            .background(palette.background2)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth((index + 1f) / availableSongs.size.coerceAtLeast(1))
+                                .height(3.dp)
+                                .clip(CircleShape)
+                                .background(palette.accent)
                         )
                     }
                     Row(
