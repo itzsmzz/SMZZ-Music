@@ -44,9 +44,9 @@ import app.vitune.android.ui.components.themed.NonQueuedMediaItemMenu
 import app.vitune.android.utils.asMediaItem
 import app.vitune.android.utils.forcePlay
 import app.vitune.core.ui.LocalAppearance
-import app.vitune.core.ui.utils.roundedShape
 import app.vitune.providers.innertube.Innertube
 import app.vitune.providers.innertube.models.NavigationEndpoint
+import app.vitune.android.utils.semiBold
 import coil3.compose.AsyncImage
 import kotlin.math.absoluteValue
 
@@ -266,14 +266,18 @@ fun DiscoverMode(
                     Spacer(Modifier.weight(1f))
                     BasicText(
                         "You've reached the end",
-                        style = typography.xl.semiBold.copy(color = palette.text),
-                        textAlign = TextAlign.Center
+                        style = typography.xl.semiBold.copy(
+                            color = palette.text,
+                            textAlign = TextAlign.Center
+                        )
                     )
                     BasicText(
                         "Refresh to get another batch of discoveries.",
-                        style = typography.s.copy(color = palette.textSecondary),
-                        modifier = Modifier.padding(top = 8.dp),
-                        textAlign = TextAlign.Center
+                        style = typography.s.copy(
+                            color = palette.textSecondary,
+                            textAlign = TextAlign.Center
+                        ),
+                        modifier = Modifier.padding(top = 8.dp)
                     )
                     Spacer(Modifier.height(18.dp))
                     DiscoverAction(
