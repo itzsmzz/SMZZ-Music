@@ -98,7 +98,7 @@ fun ListeningStatsScreen() {
     }
     val buckets = remember(filteredEvents, period) { buildBuckets(filteredEvents, period, now) }
     val maxBucket = buckets.maxOfOrNull { it.playTimeMs }?.coerceAtLeast(1L) ?: 1L
-    val streak = remember(filteredEvents) { currentStreak(filteredEvents) }
+    val streak = remember(events) { currentStreak(events) }
 
     Column(
         modifier = Modifier.fillMaxSize().background(palette.background0)
