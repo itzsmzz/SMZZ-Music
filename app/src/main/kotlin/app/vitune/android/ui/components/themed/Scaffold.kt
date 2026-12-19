@@ -376,36 +376,48 @@ fun Scaffold(
                 modifier = Modifier
                     .fillMaxWidth()
                     .onSizeChanged { navigationWidth = it.width }
-                    .pointerInput(tabIndex, tabs, hiddenTabs) {
-                        var dragDistance = 0f
-                        val swipeStep = 72.dp.toPx()
-                        val swipeTargets = tabs.indices.filter {
-                            tabs[it].key !in hiddenTabs || it == tabIndex
+                    .pointerInput(tabIndex, primaryTabs, navigationWidth) {
+                        // Track the finger's actual position over the dock instead of
+                        // guessing destinations from fixed 72dp distance increments.
+                        val swipeTargets = primaryTabs
+                        var startX = 0f
+                        var lastTarget = -1
+                        fun updatePreview(x: Float) {
+                            if (navigationWidth <= 0 || swipeTargets.isEmpty()) return
+                            val slotWidth = navigationWidth.toFloat() / swipeTargets.size
+                            val targetPosition = (x / slotWidth).toInt()
+                                .coerceIn(0, swipeTargets.lastIndex)
+                            val target = swipeTargets[targetPosition]
+                            swipePreviewIndex = target
+                            val delta = (x - startX) / slotWidth
+                            swipePreviewProgress = delta.coerceIn(-1f, 1f)
+                            if (targetPosition != lastTarget) {
+                                hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                lastTarget = targetPosition
+                            }
                         }
                         detectHorizontalDragGestures(
-                            onDragStart = {
-                                dragDistance = 0f
+                            onDragStart = { start ->
+                                startX = start.x
+                                lastTarget = -1
                                 swipePreviewIndex = tabIndex
                                 swipePreviewProgress = 0f
+                                updatePreview(start.x)
                             },
-                            onHorizontalDrag = { change, amount ->
-                                dragDistance += amount
-                                val currentPosition = swipeTargets.indexOf(tabIndex).coerceAtLeast(0)
-                                val steps = (kotlin.math.abs(dragDistance) / swipeStep).toInt()
-                                val targetPosition = (currentPosition + if (dragDistance < 0f) steps else -steps)
-                                    .coerceIn(0, swipeTargets.lastIndex.coerceAtLeast(0))
-                                swipePreviewIndex = swipeTargets.getOrNull(targetPosition) ?: tabIndex
-                                swipePreviewProgress = (dragDistance / swipeStep).coerceIn(-1f, 1f)
+                            onHorizontalDrag = { change, _ ->
+                                updatePreview(change.position.x)
                                 change.consume()
                             },
                             onDragEnd = {
                                 swipePreviewIndex?.takeIf { it != tabIndex }?.let(onTabChange)
                                 swipePreviewIndex = null
                                 swipePreviewProgress = 0f
+                                lastTarget = -1
                             },
                             onDragCancel = {
                                 swipePreviewIndex = null
                                 swipePreviewProgress = 0f
+                                lastTarget = -1
                             }
                         )
                     }
