@@ -1,26 +1,21 @@
 package app.vitune.android.ui.screens.stats
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Typeface
+import androidx.core.content.FileProvider
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,15 +25,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.vitune.android.utils.semiBold
 import app.vitune.core.ui.LocalAppearance
+import java.io.File
+import java.io.FileOutputStream
 
-private data class RecapStyle(
-    val name: String,
-    val background: Color,
-    val accent: Color,
-    val text: Color,
-    val subtitle: Color,
-    val gradient: Boolean = false
-)
+private data class RecapStyle(val name: String, val background: Color, val accent: Color, val text: Color, val subtitle: Color, val gradient: Boolean = false)
+private data class RecapSlide(val eyebrow: String, val headline: String, val detail: String)
 
 private val recapStyles = listOf(
     RecapStyle("Liquid Glass", Color(0xFF17191D), Color(0xFFB8D7FF), Color.White, Color(0xFFB8C0CC), true),
@@ -54,136 +45,148 @@ private val recapStyles = listOf(
 )
 
 @Composable
-// Ten selectable visual treatments for the local listening recap preview.
 fun ShareableRecap(
-    listeningTime: String,
-    plays: Int,
-    uniqueTracks: Int,
-    activeDays: Int,
-    topTrack: String,
-    topArtist: String
+    listeningTime: String, plays: Int, uniqueTracks: Int, activeDays: Int,
+    topTrack: String, topArtist: String, peakHour: String, personality: String,
+    soundTown: String, monthlyHighlights: List<String>
 ) {
     val (palette, typography) = LocalAppearance.current
     val context = LocalContext.current
     var selectedStyle by remember { mutableStateOf(recapStyles.first()) }
     var showPicker by remember { mutableStateOf(false) }
-
+    var slideIndex by remember { mutableIntStateOf(0) }
+    val slides = remember(listeningTime, plays, uniqueTracks, activeDays, topTrack, topArtist, peakHour, personality, soundTown, monthlyHighlights) {
+        listOf(
+            RecapSlide("MUSIZZZ • YOUR RECAP", "Your sound.\nYour year.", "$listeningTime of listening across $plays recorded plays."),
+            RecapSlide("ON REPEAT", topTrack, "Your top artist was $topArtist."),
+            RecapSlide("YOUR LISTENING RHYTHM", "$activeDays active days", "$uniqueTracks different tracks. Your peak listening hour: $peakHour."),
+            RecapSlide("YOUR MUSIC PERSONALITY", personality, "A playful identity calculated from your locally recorded listening patterns."),
+            RecapSlide("YOUR SOUND TOWN", soundTown, "A fictional listening-habit identity — not your real-world location."),
+            RecapSlide("MONTH BY MONTH", "Your highlights", monthlyHighlights.take(4).joinToString("\n").ifBlank { "Keep listening to build your monthly story." })
+        )
+    }
+    val slide = slides[slideIndex.coerceIn(slides.indices)]
     Column(
-        modifier = Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(26.dp))
-            .background(palette.background1.copy(alpha = 0.82f))
-            .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(26.dp))
-            .padding(17.dp),
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(palette.background1.copy(alpha = 0.82f))
+            .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(26.dp)).padding(17.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             BasicText("Your listening recap", style = typography.m.semiBold.copy(color = palette.text))
-            BasicText("Choose a look, preview your highlights and share them.", style = typography.xs.copy(color = palette.textSecondary))
+            BasicText("Your year in music, as a story you can share.", style = typography.xs.copy(color = palette.textSecondary))
         }
-
         Box(
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp))
-                .background(
-                    if (selectedStyle.gradient) Brush.linearGradient(
-                        listOf(selectedStyle.background, selectedStyle.accent.copy(alpha = 0.52f), selectedStyle.background)
-                    ) else Brush.linearGradient(listOf(selectedStyle.background, selectedStyle.background))
-                )
-                .padding(20.dp)
+                .background(if (selectedStyle.gradient) Brush.linearGradient(listOf(selectedStyle.background, selectedStyle.accent.copy(alpha = 0.48f), selectedStyle.background)) else Brush.linearGradient(listOf(selectedStyle.background, selectedStyle.background)))
+                .animateContentSize().clickable { slideIndex = (slideIndex + 1) % slides.size }.padding(22.dp)
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                BasicText("MUSIZZZ  •  LISTENING RECAP", style = typography.xs.semiBold.copy(color = selectedStyle.subtitle))
-                BasicText("Your sound.\\nYour year.", style = typography.xxl.semiBold.copy(color = selectedStyle.text))
-                Spacer(Modifier.height(4.dp))
-                BasicText(listeningTime, style = typography.xxl.semiBold.copy(color = selectedStyle.accent))
-                BasicText("LISTENING TIME", style = typography.xs.semiBold.copy(color = selectedStyle.subtitle))
-                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                BasicText(slide.eyebrow, style = typography.xs.semiBold.copy(color = selectedStyle.subtitle))
+                BasicText(slide.headline, style = typography.xxl.semiBold.copy(color = selectedStyle.text))
+                BasicText(slide.detail, style = typography.s.copy(color = selectedStyle.subtitle))
+                if (slideIndex == 0) Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     RecapStat(plays.toString(), "PLAYS", selectedStyle.text, selectedStyle.subtitle, typography)
                     RecapStat(uniqueTracks.toString(), "TRACKS", selectedStyle.text, selectedStyle.subtitle, typography)
                     RecapStat(activeDays.toString(), "ACTIVE DAYS", selectedStyle.text, selectedStyle.subtitle, typography)
                 }
-                Spacer(Modifier.height(2.dp))
-                BasicText("TOP TRACK", style = typography.xs.semiBold.copy(color = selectedStyle.subtitle))
-                BasicText(topTrack, style = typography.m.semiBold.copy(color = selectedStyle.text))
-                BasicText("TOP ARTIST  ·  $topArtist", style = typography.xs.copy(color = selectedStyle.subtitle))
+                BasicText("\${slideIndex + 1} / \${slides.size}  ·  TAP TO ADVANCE", style = typography.xs.semiBold.copy(color = selectedStyle.accent))
                 BasicText(selectedStyle.name.uppercase(), style = typography.xs.semiBold.copy(color = selectedStyle.accent))
             }
         }
-
-        Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Box(
-                modifier = Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
-                    .background(palette.background2).clickable { showPicker = true }
-                    .padding(vertical = 13.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                BasicText("Choose style · ${selectedStyle.name}", style = typography.xs.semiBold.copy(color = palette.text))
-            }
-            Box(
-                modifier = Modifier.clip(RoundedCornerShape(16.dp))
-                    .background(palette.accent.copy(alpha = 0.18f)).clickable {
-                        val shareText = buildString {
-                            appendLine("🎧 My MUSIZZZ Listening Recap")
-                            appendLine("Style: ${selectedStyle.name}")
-                            appendLine("Listening time: $listeningTime")
-                            appendLine("Plays: $plays  •  Tracks: $uniqueTracks  •  Active days: $activeDays")
-                            appendLine("Top track: $topTrack")
-                            appendLine("Top artist: $topArtist")
-                            append("Made with MUSIZZZ")
-                        }
-                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, shareText)
-                        }
-                        context.startActivity(Intent.createChooser(sendIntent, "Share your MUSIZZZ recap"))
-                    }.padding(horizontal = 18.dp, vertical = 13.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                BasicText("Share", style = typography.xs.semiBold.copy(color = palette.accent))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RecapAction("Previous", Modifier.weight(1f), palette.background2, palette.text, typography) { slideIndex = (slideIndex - 1 + slides.size) % slides.size }
+            RecapAction("Next", Modifier.weight(1f), palette.background2, palette.text, typography) { slideIndex = (slideIndex + 1) % slides.size }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RecapAction("Style · \${selectedStyle.name}", Modifier.weight(1f), palette.background2, palette.text, typography) { showPicker = true }
+            RecapAction("Share PNG", Modifier, palette.accent.copy(alpha = 0.18f), palette.accent, typography) {
+                runCatching {
+                    val file = renderRecapSlide(context.cacheDir, slide, selectedStyle)
+                    val uri = FileProvider.getUriForFile(context, "\${context.packageName}.fileprovider", file)
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "image/png"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        putExtra(Intent.EXTRA_TEXT, "My MUSIZZZ listening recap")
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    context.startActivity(Intent.createChooser(send, "Share your MUSIZZZ recap"))
+                }.onFailure { android.util.Log.e("MUSIZZZRecap", "Unable to share recap image", it) }
             }
         }
     }
-
-    if (showPicker) {
-        AlertDialog(
-            onDismissRequest = { showPicker = false },
-            title = { BasicText("Choose your recap style", style = typography.m.semiBold.copy(color = palette.text)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                    recapStyles.chunked(2).forEach { pair ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                            pair.forEach { style ->
-                                val selected = selectedStyle == style
-                                Row(
-                                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(13.dp))
-                                        .background(style.background)
-                                        .border(
-                                            if (selected) 2.dp else 1.dp,
-                                            if (selected) style.accent else Color.White.copy(alpha = 0.16f),
-                                            RoundedCornerShape(13.dp)
-                                        )
-                                        .clickable { selectedStyle = style }
-                                        .padding(horizontal = 9.dp, vertical = 13.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Box(Modifier.clip(RoundedCornerShape(50)).background(style.accent).height(12.dp).weight(0.12f))
-                                    BasicText(style.name, style = typography.xs.semiBold.copy(color = style.text))
-                                }
+    if (showPicker) AlertDialog(
+        onDismissRequest = { showPicker = false },
+        title = { BasicText("Choose your recap style", style = typography.m.semiBold.copy(color = palette.text)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                recapStyles.chunked(2).forEach { pair ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        pair.forEach { style ->
+                            val selected = selectedStyle == style
+                            Row(
+                                modifier = Modifier.weight(1f).clip(RoundedCornerShape(13.dp)).background(style.background)
+                                    .border(if (selected) 2.dp else 1.dp, if (selected) style.accent else Color.White.copy(alpha = 0.16f), RoundedCornerShape(13.dp))
+                                    .clickable { selectedStyle = style }.padding(horizontal = 9.dp, vertical = 13.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Box(Modifier.clip(RoundedCornerShape(50)).background(style.accent).height(12.dp).weight(0.12f))
+                                BasicText(style.name, style = typography.xs.semiBold.copy(color = style.text))
                             }
-                            if (pair.size == 1) Spacer(Modifier.weight(1f))
                         }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { showPicker = false }) {
-                    BasicText("Done", style = typography.s.semiBold.copy(color = palette.accent))
-                }
-            },
-            containerColor = palette.background1
-        )
+            }
+        },
+        confirmButton = { TextButton(onClick = { showPicker = false }) { BasicText("Done", style = typography.s.semiBold.copy(color = palette.accent)) } },
+        containerColor = palette.background1
+    )
+}
+
+@Composable
+private fun RecapAction(label: String, modifier: Modifier, background: Color, foreground: Color, typography: app.vitune.core.ui.Typography, onClick: () -> Unit) {
+    Box(modifier.clip(RoundedCornerShape(15.dp)).background(background).clickable(onClick = onClick).padding(horizontal = 15.dp, vertical = 13.dp), contentAlignment = Alignment.Center) {
+        BasicText(label, style = typography.xs.semiBold.copy(color = foreground))
     }
 }
+
+private fun renderRecapSlide(cacheDir: File, slide: RecapSlide, style: RecapStyle): File {
+    val folder = File(cacheDir, "wrapped").apply { mkdirs() }
+    val file = File(folder, "musizzz-recap-\${System.currentTimeMillis()}.png")
+    val bitmap = Bitmap.createBitmap(1080, 1350, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    canvas.drawColor(style.background.toArgbInt())
+    val accent = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.accent.toArgbInt(); alpha = 42 }
+    canvas.drawCircle(940f, 170f, 310f, accent)
+    val eyebrow = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.accent.toArgbInt(); textSize = 30f; typeface = Typeface.create("sans-serif", Typeface.BOLD) }
+    val title = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.text.toArgbInt(); textSize = 82f; typeface = Typeface.create("sans-serif", Typeface.BOLD) }
+    val detail = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.subtitle.toArgbInt(); textSize = 38f }
+    canvas.drawText("MUSIZZZ • LISTENING RECAP", 78f, 120f, eyebrow)
+    canvas.drawText(slide.eyebrow.take(32), 78f, 235f, eyebrow)
+    drawWrappedText(canvas, slide.headline, 78f, 390f, title, 900f, 100f)
+    drawWrappedText(canvas, slide.detail, 78f, 770f, detail, 900f, 58f)
+    val footer = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.subtitle.toArgbInt(); textSize = 28f }
+    canvas.drawText("MADE WITH MUSIZZZ · \${style.name.uppercase()}", 78f, 1260f, footer)
+    FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    bitmap.recycle()
+    return file
+}
+
+private fun drawWrappedText(canvas: Canvas, text: String, x: Float, startY: Float, paint: Paint, maxWidth: Float, lineHeight: Float) {
+    var y = startY
+    text.split('\n').forEach { paragraph ->
+        var line = ""
+        paragraph.split(' ').forEach { word ->
+            val candidate = if (line.isEmpty()) word else "$line $word"
+            if (paint.measureText(candidate) > maxWidth && line.isNotEmpty()) {
+                canvas.drawText(line, x, y, paint); y += lineHeight; line = word
+            } else line = candidate
+        }
+        if (line.isNotEmpty()) { canvas.drawText(line, x, y, paint); y += lineHeight }
+    }
+}
+
+private fun Color.toArgbInt(): Int = android.graphics.Color.argb((alpha * 255).toInt(), (red * 255).toInt(), (green * 255).toInt(), (blue * 255).toInt())
 
 @Composable
 private fun RecapStat(value: String, label: String, text: Color, subtitle: Color, typography: app.vitune.core.ui.Typography) {
