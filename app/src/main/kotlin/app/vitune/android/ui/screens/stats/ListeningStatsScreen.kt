@@ -213,6 +213,15 @@ fun ListeningStatsScreen() {
             }
         }
 
+        ShareableRecap(
+            listeningTime = if (hours > 0L) "${hours}h ${minutes}m" else "${totalMs / 60_000L} min",
+            plays = totalPlays,
+            uniqueTracks = uniqueTracks,
+            activeDays = activeDays,
+            topTrack = topTracks.firstOrNull()?.first?.title ?: "Not enough data yet",
+            topArtist = topArtists.firstOrNull()?.first ?: "Not enough data yet"
+        )
+
         BasicText(
             "Analytics use playback events already saved in your local MUSIZZZ database. No account or cloud sync is required. Paused play-time tracking may affect totals.",
             style = typography.xs.copy(color = palette.textSecondary)
