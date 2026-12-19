@@ -77,6 +77,7 @@ import app.vitune.android.ui.components.rememberBottomSheetState
 import app.vitune.android.ui.components.themed.LinearProgressIndicator
 import app.vitune.android.ui.components.themed.SnowfallOverlay
 import app.vitune.android.ui.components.themed.SnowClear
+import app.vitune.android.ui.components.themed.isChristmasSnowfallPeriod
 import app.vitune.android.ui.screens.albumRoute
 import app.vitune.android.ui.screens.artistRoute
 import app.vitune.android.ui.screens.home.HomeScreen
@@ -139,11 +140,14 @@ import com.valentinilk.shimmer.LocalShimmerTheme
 import dev.kdrag0n.monet.theme.ColorScheme
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.LocalDate
 
 private const val TAG = "MainActivity"
 private val coroutineScope = CoroutineScope(Dispatchers.IO)
@@ -207,6 +211,15 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
         content: @Composable BoxWithConstraintsScope.() -> Unit
     ) = with(AppearancePreferences) {
         val snowClears = remember { mutableStateListOf<SnowClear>() }
+        var currentLocalDate by remember { mutableStateOf(LocalDate.now()) }
+        LaunchedEffect(Unit) {
+            while (isActive) {
+                currentLocalDate = LocalDate.now()
+                delay(60_000L)
+            }
+        }
+        // Seasonal snowfall runs from Dec 24 through Dec 31 in the device's local timezone.
+        val snowfallActive = snowfallEnabled || isChristmasSnowfallPeriod(currentLocalDate)
         val sampleBitmap = vm.binder.collectProvidedBitmapAsState()
         val themePreview = MaterialOsThemePreview.preset
         val effectiveColorSource = themePreview?.colorSource ?: colorSource
@@ -230,8 +243,8 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
                 .background(appearance.colorPalette.background0)
                 .then(modifier)
                 .fillMaxSize()
-                .pointerInput(snowfallEnabled) {
-                    if (snowfallEnabled) awaitEachGesture {
+                .pointerInput(snowfallActive) {
+                    if (snowfallActive) awaitEachGesture {
                         val down = awaitFirstDown(requireUnconsumed = false)
                         val safeSideSwipe = down.position.y > 40.dp.toPx() &&
                             down.position.y < size.height - 100.dp.toPx() &&
@@ -270,7 +283,7 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
             ) {
                 content()
             }
-            if (AppearancePreferences.snowfallEnabled) {
+            if (snowfallActive) {
                 SnowfallOverlay(clears = snowClears)
             }
         }
