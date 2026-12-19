@@ -12,6 +12,10 @@ dependencies {
     implementation(compose.desktop.currentOs)
     implementation(compose.material3)
     implementation(compose.materialIconsExtended)
+
+    // Reuse the existing JVM music-provider clients without pulling in Android UI/services.
+    implementation(projects.providers.innertube)
+    implementation(projects.providers.lrclib)
 }
 
 compose.desktop {
