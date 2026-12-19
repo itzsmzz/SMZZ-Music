@@ -1,10 +1,11 @@
 package app.vitune.android.ui.components.themed
 
-import java.time.LocalDate
+import java.util.Calendar
 
 /**
  * The seasonal snowfall window is inclusive: December 24 through December 31,
- * using the device's local calendar date.
+ * using the device's local calendar and timezone.
  */
-fun isChristmasSnowfallPeriod(date: LocalDate = LocalDate.now()): Boolean =
-    date.monthValue == 12 && date.dayOfMonth in 24..31
+fun isChristmasSnowfallPeriod(calendar: Calendar = Calendar.getInstance()): Boolean =
+    calendar.get(Calendar.MONTH) == Calendar.DECEMBER &&
+        calendar.get(Calendar.DAY_OF_MONTH) in 24..31
