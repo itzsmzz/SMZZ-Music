@@ -109,6 +109,8 @@ fun Scaffold(
     var navigationWidth by remember { mutableStateOf(0) }
     var dragOverMore by remember { mutableStateOf(false) }
     var lastDragTarget by remember { mutableStateOf(-1) }
+    var swipePreviewIndex by remember { mutableStateOf<Int?>(null) }
+    var swipePreviewProgress by remember { mutableStateOf(0f) }
 
     // A long-press drag across the dock selects tabs by horizontal position.
     val navigationTargetCount = primaryTabs.size + 1 // final target is More
@@ -299,8 +301,9 @@ fun Scaffold(
     }
 
     if (bottomNavigation) {
+        Box(modifier = modifier.fillMaxSize()) {
         Column(
-            modifier = modifier
+            modifier = Modifier
                 .fillMaxSize()
                 .background(colorPalette.background0)
                 .pointerInput(tabIndex, tabs, hiddenTabs) {
@@ -370,6 +373,39 @@ fun Scaffold(
                 modifier = Modifier
                     .fillMaxWidth()
                     .onSizeChanged { navigationWidth = it.width }
+                    .pointerInput(tabIndex, tabs, hiddenTabs) {
+                        var dragDistance = 0f
+                        val swipeStep = 72.dp.toPx()
+                        val swipeTargets = tabs.indices.filter {
+                            tabs[it].key !in hiddenTabs || it == tabIndex
+                        }
+                        detectHorizontalDragGestures(
+                            onDragStart = {
+                                dragDistance = 0f
+                                swipePreviewIndex = tabIndex
+                                swipePreviewProgress = 0f
+                            },
+                            onHorizontalDrag = { change, amount ->
+                                dragDistance += amount
+                                val currentPosition = swipeTargets.indexOf(tabIndex).coerceAtLeast(0)
+                                val steps = (kotlin.math.abs(dragDistance) / swipeStep).toInt()
+                                val targetPosition = (currentPosition + if (dragDistance < 0f) steps else -steps)
+                                    .coerceIn(0, swipeTargets.lastIndex.coerceAtLeast(0))
+                                swipePreviewIndex = swipeTargets.getOrNull(targetPosition) ?: tabIndex
+                                swipePreviewProgress = (dragDistance / swipeStep).coerceIn(-1f, 1f)
+                                change.consume()
+                            },
+                            onDragEnd = {
+                                swipePreviewIndex?.takeIf { it != tabIndex }?.let(onTabChange)
+                                swipePreviewIndex = null
+                                swipePreviewProgress = 0f
+                            },
+                            onDragCancel = {
+                                swipePreviewIndex = null
+                                swipePreviewProgress = 0f
+                            }
+                        )
+                    }
                     .pointerInput(navigationWidth, primaryTabs, onTabChange) {
                         detectDragGesturesAfterLongPress(
                             onDragStart = { offset ->
@@ -598,6 +634,58 @@ fun Scaffold(
                         }
                 )
             }
+        }
+        swipePreviewIndex?.let { previewIndex ->
+            val previewTab = tabs.getOrNull(previewIndex)
+            if (previewTab != null) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(colorPalette.background0.copy(alpha = 0.97f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(
+                            modifier = Modifier.size(190.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (previewTab.title().contains("album", ignoreCase = true)) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(width = 142.dp, height = 166.dp)
+                                        .offset(x = 9.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(
+                                            Brush.horizontalGradient(
+                                                listOf(
+                                                    colorPalette.textSecondary.copy(alpha = 0.18f),
+                                                    colorPalette.text.copy(alpha = 0.32f)
+                                                )
+                                            )
+                                        )
+                                )
+                            }
+                            Image(
+                                painter = painterResource(previewTab.icon),
+                                contentDescription = previewTab.title(),
+                                colorFilter = ColorFilter.tint(colorPalette.text),
+                                modifier = Modifier
+                                    .size(150.dp)
+                                    .graphicsLayer {
+                                        rotationY = -swipePreviewProgress * 150f
+                                        cameraDistance = 14f * density.density
+                                    }
+                            )
+                        }
+                        BasicText(
+                            text = previewTab.title().uppercase(),
+                            style = typography.m.semiBold.center.copy(color = colorPalette.text),
+                            modifier = Modifier.padding(top = 18.dp)
+                        )
+                    }
+                }
+            }
+        }
         }
     } else {
         Row(
