@@ -89,7 +89,7 @@ fun ShareableRecap(
                     RecapStat(uniqueTracks.toString(), "TRACKS", selectedStyle.text, selectedStyle.subtitle, typography)
                     RecapStat(activeDays.toString(), "ACTIVE DAYS", selectedStyle.text, selectedStyle.subtitle, typography)
                 }
-                BasicText("\${slideIndex + 1} / \${slides.size}  ·  TAP TO ADVANCE", style = typography.xs.semiBold.copy(color = selectedStyle.accent))
+                BasicText("${slideIndex + 1} / ${slides.size}  ·  TAP TO ADVANCE", style = typography.xs.semiBold.copy(color = selectedStyle.accent))
                 BasicText(selectedStyle.name.uppercase(), style = typography.xs.semiBold.copy(color = selectedStyle.accent))
             }
         }
@@ -98,11 +98,11 @@ fun ShareableRecap(
             RecapAction("Next", Modifier.weight(1f), palette.background2, palette.text, typography) { slideIndex = (slideIndex + 1) % slides.size }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            RecapAction("Style · \${selectedStyle.name}", Modifier.weight(1f), palette.background2, palette.text, typography) { showPicker = true }
+            RecapAction("Style · ${selectedStyle.name}", Modifier.weight(1f), palette.background2, palette.text, typography) { showPicker = true }
             RecapAction("Share PNG", Modifier, palette.accent.copy(alpha = 0.18f), palette.accent, typography) {
                 runCatching {
                     val file = renderRecapSlide(context.cacheDir, slide, selectedStyle)
-                    val uri = FileProvider.getUriForFile(context, "\${context.packageName}.fileprovider", file)
+                    val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                     val send = Intent(Intent.ACTION_SEND).apply {
                         type = "image/png"
                         putExtra(Intent.EXTRA_STREAM, uri)
@@ -152,7 +152,7 @@ private fun RecapAction(label: String, modifier: Modifier, background: Color, fo
 
 private fun renderRecapSlide(cacheDir: File, slide: RecapSlide, style: RecapStyle): File {
     val folder = File(cacheDir, "wrapped").apply { mkdirs() }
-    val file = File(folder, "musizzz-recap-\${System.currentTimeMillis()}.png")
+    val file = File(folder, "musizzz-recap-${System.currentTimeMillis()}.png")
     val bitmap = Bitmap.createBitmap(1080, 1350, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     canvas.drawColor(style.background.toArgbInt())
@@ -166,7 +166,7 @@ private fun renderRecapSlide(cacheDir: File, slide: RecapSlide, style: RecapStyl
     drawWrappedText(canvas, slide.headline, 78f, 390f, title, 900f, 100f)
     drawWrappedText(canvas, slide.detail, 78f, 770f, detail, 900f, 58f)
     val footer = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.subtitle.toArgbInt(); textSize = 28f }
-    canvas.drawText("MADE WITH MUSIZZZ · \${style.name.uppercase()}", 78f, 1260f, footer)
+    canvas.drawText("MADE WITH MUSIZZZ · ${style.name.uppercase()}", 78f, 1260f, footer)
     FileOutputStream(file).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     bitmap.recycle()
     return file
