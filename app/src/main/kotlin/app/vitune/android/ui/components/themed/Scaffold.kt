@@ -5,6 +5,8 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Down
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Up
@@ -635,53 +637,129 @@ fun Scaffold(
                 )
             }
         }
-        swipePreviewIndex?.let { previewIndex ->
+        AnimatedVisibility(
+            visible = swipePreviewIndex != null,
+            enter = fadeIn(animationSpec = tween(180)) +
+                scaleIn(initialScale = 0.96f, animationSpec = tween(220)),
+            exit = fadeOut(animationSpec = tween(130)) +
+                scaleOut(targetScale = 1.02f, animationSpec = tween(130))
+        ) {
+            val previewIndex = swipePreviewIndex ?: tabIndex
             val previewTab = tabs.getOrNull(previewIndex)
-            if (previewTab != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(colorPalette.background0.copy(alpha = 0.97f)),
-                    contentAlignment = Alignment.Center
-                ) {
+            val pageTurnRotation by animateFloatAsState(
+                targetValue = -swipePreviewProgress * 150f,
+                animationSpec = tween(durationMillis = 90),
+                label = "navigationPreviewPageTurn"
+            )
+            val previewScale by animateFloatAsState(
+                targetValue = if (swipePreviewIndex != null) 1f else 0.96f,
+                animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium),
+                label = "navigationPreviewScale"
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colorPalette.background0.copy(alpha = 0.965f)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (previewTab != null) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
-                            modifier = Modifier.size(190.dp),
+                            modifier = Modifier.size(210.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (previewTab.title().contains("album", ignoreCase = true)) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(width = 142.dp, height = 166.dp)
-                                        .offset(x = 9.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(
-                                            Brush.horizontalGradient(
-                                                listOf(
-                                                    colorPalette.textSecondary.copy(alpha = 0.18f),
-                                                    colorPalette.text.copy(alpha = 0.32f)
-                                                )
+                            AnimatedContent(
+                                targetState = previewIndex,
+                                transitionSpec = {
+                                    ContentTransform(
+                                        targetContentEnter = fadeIn(tween(170)) +
+                                            scaleIn(initialScale = 0.88f, animationSpec = tween(190)),
+                                        initialContentExit = fadeOut(tween(110)) +
+                                            scaleOut(targetScale = 0.94f, animationSpec = tween(110)),
+                                        sizeTransform = null
+                                    )
+                                },
+                                label = "navigationDestinationIcon"
+                            ) { animatedIndex ->
+                                val animatedTab = tabs.getOrNull(animatedIndex)
+                                if (animatedTab != null) {
+                                    val isAlbums = animatedTab.title().contains("album", ignoreCase = true)
+                                    Box(
+                                        modifier = Modifier
+                                            .size(190.dp)
+                                            .graphicsLayer {
+                                                scaleX = previewScale
+                                                scaleY = previewScale
+                                            },
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (isAlbums) {
+                                            // Stacked sheets create depth behind the turning front page.
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(width = 146.dp, height = 170.dp)
+                                                    .offset(x = 12.dp, y = 2.dp)
+                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .background(
+                                                        Brush.horizontalGradient(
+                                                            listOf(
+                                                                colorPalette.textSecondary.copy(alpha = 0.12f),
+                                                                colorPalette.text.copy(alpha = 0.28f)
+                                                            )
+                                                        )
+                                                    )
                                             )
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(width = 142.dp, height = 166.dp)
+                                                    .offset(x = 5.dp, y = 1.dp)
+                                                    .clip(RoundedCornerShape(12.dp))
+                                                    .background(
+                                                        Brush.horizontalGradient(
+                                                            listOf(
+                                                                colorPalette.textSecondary.copy(alpha = 0.20f),
+                                                                colorPalette.text.copy(alpha = 0.38f)
+                                                            )
+                                                        )
+                                                    )
+                                            )
+                                        }
+                                        Image(
+                                            painter = painterResource(animatedTab.icon),
+                                            contentDescription = animatedTab.title(),
+                                            colorFilter = ColorFilter.tint(colorPalette.text),
+                                            modifier = Modifier
+                                                .size(if (isAlbums) 154.dp else 142.dp)
+                                                .graphicsLayer {
+                                                    rotationY = if (isAlbums) pageTurnRotation else -pageTurnRotation * 0.18f
+                                                    rotationZ = if (isAlbums) 0f else swipePreviewProgress * 5f
+                                                    scaleX = 1f + abs(swipePreviewProgress) * 0.035f
+                                                    scaleY = 1f + abs(swipePreviewProgress) * 0.035f
+                                                    cameraDistance = 18f * density.density
+                                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.5f)
+                                                }
                                         )
-                                )
-                            }
-                            Image(
-                                painter = painterResource(previewTab.icon),
-                                contentDescription = previewTab.title(),
-                                colorFilter = ColorFilter.tint(colorPalette.text),
-                                modifier = Modifier
-                                    .size(150.dp)
-                                    .graphicsLayer {
-                                        rotationY = -swipePreviewProgress * 150f
-                                        cameraDistance = 14f * density.density
                                     }
+                                }
+                            }
+                        }
+                        AnimatedContent(
+                            targetState = previewTab.title(),
+                            transitionSpec = {
+                                ContentTransform(
+                                    targetContentEnter = fadeIn(tween(160)),
+                                    initialContentExit = fadeOut(tween(100)),
+                                    sizeTransform = null
+                                )
+                            },
+                            label = "navigationDestinationTitle"
+                        ) { title ->
+                            BasicText(
+                                text = title.uppercase(),
+                                style = typography.m.semiBold.center.copy(color = colorPalette.text),
+                                modifier = Modifier.padding(top = 18.dp)
                             )
                         }
-                        BasicText(
-                            text = previewTab.title().uppercase(),
-                            style = typography.m.semiBold.center.copy(color = colorPalette.text),
-                            modifier = Modifier.padding(top = 18.dp)
-                        )
                     }
                 }
             }
