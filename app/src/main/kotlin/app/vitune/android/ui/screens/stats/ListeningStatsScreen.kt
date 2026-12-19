@@ -213,13 +213,41 @@ fun ListeningStatsScreen() {
             }
         }
 
+        val monthlyHighlights = remember(filteredEvents) {
+            filteredEvents.groupBy { SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(Date(it.event.timestamp)) }
+                .map { (month, monthEvents) ->
+                    val time = monthEvents.sumOf { it.event.playTime.coerceAtLeast(0L) }
+                    month to "${monthEvents.size} plays · ${formatListeningTime(time)}"
+                }.sortedByDescending { pair ->
+                    try { SimpleDateFormat("MMM yyyy", Locale.getDefault()).parse(pair.first)?.time ?: 0L }
+                    catch (_: Exception) { 0L }
+                }.take(4).map { "${it.first}: ${it.second}" }
+        }
+        val personality = when {
+            totalPlays == 0 -> "The New Explorer"
+            activeDays >= 20 && uniqueTracks >= 80 -> "The Sound Explorer"
+            activeDays >= 20 -> "The Daily Listener"
+            uniqueTracks >= totalPlays * 0.8 -> "The Curious Collector"
+            else -> "The Repeat Specialist"
+        }
+        val soundTown = when (peakHour ?: 12) {
+            in 0..4 -> "Midnight District"
+            in 5..10 -> "Sunrise Boulevard"
+            in 11..16 -> "Golden Hour Square"
+            else -> "Afterglow Avenue"
+        }
+
         ShareableRecap(
             listeningTime = if (hours > 0L) "${hours}h ${minutes}m" else "${totalMs / 60_000L} min",
             plays = totalPlays,
             uniqueTracks = uniqueTracks,
             activeDays = activeDays,
             topTrack = topTracks.firstOrNull()?.first?.title ?: "Not enough data yet",
-            topArtist = topArtists.firstOrNull()?.first ?: "Not enough data yet"
+            topArtist = topArtists.firstOrNull()?.first ?: "Not enough data yet",
+            peakHour = peakHour?.let(::formatHour) ?: "not available",
+            personality = personality,
+            soundTown = soundTown,
+            monthlyHighlights = monthlyHighlights
         )
 
         BasicText(
