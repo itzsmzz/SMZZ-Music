@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import app.vitune.android.R
 import app.vitune.android.preferences.AppearancePreferences
 import app.vitune.android.preferences.PlayerPreferences
+import app.vitune.android.ui.components.themed.isChristmasSnowfallPeriod
 import app.vitune.android.ui.screens.Route
 import app.vitune.android.utils.currentLocale
 import app.vitune.android.utils.findActivity
@@ -80,7 +81,7 @@ fun AppearanceSettings() = with(AppearancePreferences) {
             SwitchSettingsEntry(
                 title = stringResource(R.string.snowfall_enabled),
                 text = stringResource(R.string.snowfall_enabled_description),
-                isChecked = snowfallEnabled,
+                isChecked = snowfallEnabled || isChristmasSnowfallPeriod(),
                 onCheckedChange = { snowfallEnabled = it }
             )
         }
