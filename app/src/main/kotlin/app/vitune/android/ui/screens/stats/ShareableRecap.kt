@@ -92,8 +92,7 @@ fun ShareableRecap(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 BasicText("MUSIZZZ  •  LISTENING RECAP", style = typography.xs.semiBold.copy(color = selectedStyle.subtitle))
-                BasicText("Your sound.
-Your year.", style = typography.xxl.semiBold.copy(color = selectedStyle.text))
+                BasicText("Your sound.\\nYour year.", style = typography.xxl.semiBold.copy(color = selectedStyle.text))
                 Spacer(Modifier.height(4.dp))
                 BasicText(listeningTime, style = typography.xxl.semiBold.copy(color = selectedStyle.accent))
                 BasicText("LISTENING TIME", style = typography.xs.semiBold.copy(color = selectedStyle.subtitle))
