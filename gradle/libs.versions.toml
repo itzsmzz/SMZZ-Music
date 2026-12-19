@@ -1,5 +1,6 @@
 [versions]
 kotlin = "2.4.21"
+composeMultiplatform = "1.13.0"
 ksp = "2.3.14"
 
 #noinspection UnusedVersionCatalogEntry
@@ -21,6 +22,7 @@ android_lint = { id = "com.android.lint", version.ref = "agp" }
 kotlin_jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin_serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlin_compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+compose_multiplatform = { id = "org.jetbrains.compose", version.ref = "composeMultiplatform" }
 kotlin_parcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
