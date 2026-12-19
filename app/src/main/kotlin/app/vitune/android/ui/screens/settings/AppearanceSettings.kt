@@ -82,7 +82,8 @@ fun AppearanceSettings() = with(AppearancePreferences) {
                 title = stringResource(R.string.snowfall_enabled),
                 text = stringResource(R.string.snowfall_enabled_description),
                 isChecked = snowfallEnabled || isChristmasSnowfallPeriod(),
-                onCheckedChange = { snowfallEnabled = it }
+                onCheckedChange = { snowfallEnabled = it },
+                isEnabled = !isChristmasSnowfallPeriod()
             )
         }
         SettingsGroup(title = stringResource(R.string.shapes)) {
