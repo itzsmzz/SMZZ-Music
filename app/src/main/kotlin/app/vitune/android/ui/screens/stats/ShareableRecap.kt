@@ -54,6 +54,7 @@ private val recapStyles = listOf(
 )
 
 @Composable
+// Ten selectable visual treatments for the local listening recap preview.
 fun ShareableRecap(
     listeningTime: String,
     plays: Int,
