@@ -640,6 +640,41 @@ fun Scaffold(
         }
         AnimatedVisibility(
             visible = swipePreviewIndex != null,
+            enter = fadeIn(tween(140)) + scaleIn(initialScale = 0.86f, animationSpec = tween(180)),
+            exit = fadeOut(tween(100)) + scaleOut(targetScale = 0.92f, animationSpec = tween(100)),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
+            val labelIndex = swipePreviewIndex ?: tabIndex
+            val label = tabs.getOrNull(labelIndex)?.title().orEmpty()
+            val visibleCount = primaryTabs.size + 1
+            val activeIndex = primaryTabs.indexOf(labelIndex).let { if (it >= 0) it else primaryTabs.size }
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 94.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .offset(
+                            x = maxWidth * ((activeIndex + 0.5f) / visibleCount) - 42.dp,
+                            y = (-2).dp
+                        )
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(Color.White)
+                        .padding(horizontal = 22.dp, vertical = 11.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    BasicText(
+                        text = label,
+                        style = typography.s.semiBold.center.copy(color = Color(0xFF171717)),
+                        maxLines = 1
+                    )
+                }
+            }
+        }
+        AnimatedVisibility(
+            visible = swipePreviewIndex != null,
             enter = fadeIn(tween(150)),
             exit = fadeOut(tween(120))
         ) {
