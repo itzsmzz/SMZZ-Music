@@ -365,7 +365,8 @@ fun Scaffold(
                 content = content,
                 label = "home-tab-content"
             )
-            val selectedNavigationIndex = primaryTabs.indexOf(tabIndex).let {
+            val activeNavigationIndex = swipePreviewIndex ?: tabIndex
+            val selectedNavigationIndex = primaryTabs.indexOf(activeNavigationIndex).let {
                 if (it >= 0) it else primaryTabs.size
             }
             val navigationItemCount = primaryTabs.size + 1
@@ -511,7 +512,7 @@ fun Scaffold(
                 ) {
                     primaryTabs.forEach { index ->
                         val tab = tabs.getOrNull(index) ?: return@forEach
-                        val selected = tabIndex == index
+                        val selected = activeNavigationIndex == index
                         val iconScale by animateFloatAsState(
                             targetValue = if (selected) 1.12f else 1f,
                             animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
@@ -544,7 +545,7 @@ fun Scaffold(
                                     }
                             )
                             AnimatedVisibility(
-                                visible = selected,
+                                visible = selected && swipePreviewIndex == null,
                                 enter = fadeIn() + expandHorizontally(),
                                 exit = fadeOut() + shrinkHorizontally()
                             ) {
@@ -558,7 +559,7 @@ fun Scaffold(
                         }
                     }
 
-                    val moreSelected = tabIndex !in primaryTabs
+                    val moreSelected = activeNavigationIndex !in primaryTabs
                     val moreIconScale by animateFloatAsState(
                         targetValue = if (moreSelected) 1.12f else 1f,
                         animationSpec = spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMedium),
@@ -639,126 +640,81 @@ fun Scaffold(
         }
         AnimatedVisibility(
             visible = swipePreviewIndex != null,
-            enter = fadeIn(animationSpec = tween(180)) +
-                scaleIn(initialScale = 0.96f, animationSpec = tween(220)),
-            exit = fadeOut(animationSpec = tween(130)) +
-                scaleOut(targetScale = 1.02f, animationSpec = tween(130))
+            enter = fadeIn(tween(150)),
+            exit = fadeOut(tween(120))
         ) {
             val previewIndex = swipePreviewIndex ?: tabIndex
             val previewTab = tabs.getOrNull(previewIndex)
             val pageTurnRotation by animateFloatAsState(
                 targetValue = -swipePreviewProgress * 150f,
-                animationSpec = tween(durationMillis = 90),
+                animationSpec = tween(75),
                 label = "navigationPreviewPageTurn"
             )
             val previewScale by animateFloatAsState(
-                targetValue = if (swipePreviewIndex != null) 1f else 0.96f,
-                animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMedium),
+                targetValue = 1f + abs(swipePreviewProgress) * 0.06f,
+                animationSpec = spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMedium),
                 label = "navigationPreviewScale"
             )
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(colorPalette.background0.copy(alpha = 0.965f)),
+                    .background(Color.Black.copy(alpha = 0.34f)),
                 contentAlignment = Alignment.Center
             ) {
                 if (previewTab != null) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(
-                            modifier = Modifier.size(210.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            AnimatedContent(
-                                targetState = previewIndex,
-                                transitionSpec = {
-                                    ContentTransform(
-                                        targetContentEnter = fadeIn(tween(170)) +
-                                            scaleIn(initialScale = 0.88f, animationSpec = tween(190)),
-                                        initialContentExit = fadeOut(tween(110)) +
-                                            scaleOut(targetScale = 0.94f, animationSpec = tween(110)),
-                                        sizeTransform = null
-                                    )
-                                },
-                                label = "navigationDestinationIcon"
-                            ) { animatedIndex ->
-                                val animatedTab = tabs.getOrNull(animatedIndex)
-                                if (animatedTab != null) {
-                                    val isAlbums = animatedTab.title().contains("album", ignoreCase = true)
-                                    Box(
-                                        modifier = Modifier
-                                            .size(190.dp)
-                                            .graphicsLayer {
-                                                scaleX = previewScale
-                                                scaleY = previewScale
-                                            },
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        if (isAlbums) {
-                                            // Stacked sheets create depth behind the turning front page.
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(width = 146.dp, height = 170.dp)
-                                                    .offset(x = 12.dp, y = 2.dp)
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .background(
-                                                        Brush.horizontalGradient(
-                                                            listOf(
-                                                                colorPalette.textSecondary.copy(alpha = 0.12f),
-                                                                colorPalette.text.copy(alpha = 0.28f)
-                                                            )
-                                                        )
-                                                    )
-                                            )
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(width = 142.dp, height = 166.dp)
-                                                    .offset(x = 5.dp, y = 1.dp)
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .background(
-                                                        Brush.horizontalGradient(
-                                                            listOf(
-                                                                colorPalette.textSecondary.copy(alpha = 0.20f),
-                                                                colorPalette.text.copy(alpha = 0.38f)
-                                                            )
-                                                        )
-                                                    )
-                                            )
-                                        }
-                                        Image(
-                                            painter = painterResource(animatedTab.icon),
-                                            contentDescription = animatedTab.title(),
-                                            colorFilter = ColorFilter.tint(colorPalette.text),
-                                            modifier = Modifier
-                                                .size(if (isAlbums) 154.dp else 142.dp)
-                                                .graphicsLayer {
-                                                    rotationY = if (isAlbums) pageTurnRotation else -pageTurnRotation * 0.18f
-                                                    rotationZ = if (isAlbums) 0f else swipePreviewProgress * 5f
-                                                    scaleX = 1f + abs(swipePreviewProgress) * 0.035f
-                                                    scaleY = 1f + abs(swipePreviewProgress) * 0.035f
-                                                    cameraDistance = 18f * density.density
-                                                    transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.5f)
-                                                }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                        AnimatedContent(
-                            targetState = previewTab.title(),
-                            transitionSpec = {
-                                ContentTransform(
-                                    targetContentEnter = fadeIn(tween(160)),
-                                    initialContentExit = fadeOut(tween(100)),
-                                    sizeTransform = null
-                                )
-                            },
-                            label = "navigationDestinationTitle"
-                        ) { title ->
-                            BasicText(
-                                text = title.uppercase(),
-                                style = typography.m.semiBold.center.copy(color = colorPalette.text),
-                                modifier = Modifier.padding(top = 18.dp)
+                    AnimatedContent(
+                        targetState = previewIndex,
+                        transitionSpec = {
+                            ContentTransform(
+                                targetContentEnter = fadeIn(tween(150)) +
+                                    scaleIn(initialScale = 0.72f, animationSpec = tween(210)),
+                                initialContentExit = fadeOut(tween(90)) +
+                                    scaleOut(targetScale = 1.12f, animationSpec = tween(110)),
+                                sizeTransform = null
                             )
+                        },
+                        label = "centerNavigationLogo"
+                    ) { animatedIndex ->
+                        val animatedTab = tabs.getOrNull(animatedIndex)
+                        if (animatedTab != null) {
+                            val isAlbums = animatedTab.title().contains("album", ignoreCase = true)
+                            Box(
+                                modifier = Modifier
+                                    .size(112.dp)
+                                    .graphicsLayer {
+                                        scaleX = previewScale
+                                        scaleY = previewScale
+                                    },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (isAlbums) {
+                                    Box(
+                                        Modifier.size(76.dp, 86.dp).offset(x = 8.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(colorPalette.text.copy(alpha = 0.16f))
+                                    )
+                                    Box(
+                                        Modifier.size(73.dp, 83.dp).offset(x = 3.dp)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(colorPalette.text.copy(alpha = 0.24f))
+                                    )
+                                }
+                                Image(
+                                    painter = painterResource(animatedTab.icon),
+                                    contentDescription = animatedTab.title(),
+                                    colorFilter = ColorFilter.tint(colorPalette.text.copy(alpha = 0.92f)),
+                                    modifier = Modifier
+                                        .size(78.dp)
+                                        .graphicsLayer {
+                                            rotationY = if (isAlbums) pageTurnRotation else -pageTurnRotation * 0.12f
+                                            rotationZ = if (isAlbums) 0f else swipePreviewProgress * 4f
+                                            scaleX = 1f + abs(swipePreviewProgress) * 0.025f
+                                            scaleY = 1f + abs(swipePreviewProgress) * 0.025f
+                                            cameraDistance = 20f * density.density
+                                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.08f, 0.5f)
+                                        }
+                                )
+                            }
                         }
                     }
                 }
