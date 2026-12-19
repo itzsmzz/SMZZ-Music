@@ -586,8 +586,17 @@ fun Scaffold(
                         }
                     }
                 }
-                // Draw-only overlay: snow rests on the dock without intercepting taps or drags.
-                SnowCap(Modifier.fillMaxSize())
+                // Align the snow layer with the dock's outer glass bounds, not the
+                // inset content bounds created by the dock's inner 4dp/6dp padding.
+                // The parent clip keeps the extended edge inside the rounded silhouette.
+                SnowCap(
+                    Modifier
+                        .fillMaxSize()
+                        .graphicsLayer {
+                            translationY = -6.dp.toPx()
+                            scaleX = 1.02f
+                        }
+                )
             }
         }
     } else {
