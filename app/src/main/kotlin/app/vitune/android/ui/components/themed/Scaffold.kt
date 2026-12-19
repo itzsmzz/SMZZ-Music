@@ -586,6 +586,8 @@ fun Scaffold(
                         }
                     }
                 }
+                // Draw-only overlay: snow rests on the dock without intercepting taps or drags.
+                SnowCap(Modifier.fillMaxSize())
             }
         }
     } else {
