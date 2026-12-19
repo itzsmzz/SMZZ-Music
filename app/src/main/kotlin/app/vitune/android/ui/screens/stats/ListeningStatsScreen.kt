@@ -213,8 +213,28 @@ fun ListeningStatsScreen() {
             }
         }
 
-        val monthlyHighlights = remember(filteredEvents) {
-            filteredEvents.groupBy { SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(Date(it.event.timestamp)) }
+        val recapEvents = remember(events) {
+            val start = Calendar.getInstance().apply { add(Calendar.MONTH, -11) }.timeInMillis
+            events.filter { it.event.timestamp >= start && it.event.playTime > 0L }
+        }
+        val recapTotalMs = recapEvents.sumOf { it.event.playTime.coerceAtLeast(0L) }
+        val recapHours = recapTotalMs / 3_600_000L
+        val recapMinutes = (recapTotalMs / 60_000L) % 60L
+        val recapPlays = recapEvents.size
+        val recapUniqueTracks = recapEvents.map { it.event.songId }.distinct().size
+        val recapActiveDays = recapEvents.map { dayKey(it.event.timestamp) }.distinct().size
+        val recapTopTrack = recapEvents.groupBy { it.event.songId }.values
+            .maxByOrNull { group -> group.sumOf { it.event.playTime.coerceAtLeast(0L) } }
+            ?.firstOrNull()?.song?.title ?: "Not enough data yet"
+        val recapTopArtist = recapEvents.groupBy {
+            it.song.artistsText?.trim()?.takeIf(String::isNotEmpty) ?: "Unknown artist"
+        }.maxByOrNull { (_, group) -> group.sumOf { it.event.playTime.coerceAtLeast(0L) } }?.key
+            ?: "Not enough data yet"
+        val recapPeakHour = recapEvents.groupBy {
+            Calendar.getInstance().apply { timeInMillis = it.event.timestamp }.get(Calendar.HOUR_OF_DAY)
+        }.maxByOrNull { it.value.size }?.key
+        val monthlyHighlights = remember(recapEvents) {
+            recapEvents.groupBy { SimpleDateFormat("MMM yyyy", Locale.getDefault()).format(Date(it.event.timestamp)) }
                 .map { (month, monthEvents) ->
                     val time = monthEvents.sumOf { it.event.playTime.coerceAtLeast(0L) }
                     month to "${monthEvents.size} plays · ${formatListeningTime(time)}"
@@ -224,13 +244,13 @@ fun ListeningStatsScreen() {
                 }.take(4).map { "${it.first}: ${it.second}" }
         }
         val personality = when {
-            totalPlays == 0 -> "The New Explorer"
-            activeDays >= 20 && uniqueTracks >= 80 -> "The Sound Explorer"
-            activeDays >= 20 -> "The Daily Listener"
-            uniqueTracks >= totalPlays * 0.8 -> "The Curious Collector"
+            recapPlays == 0 -> "The New Explorer"
+            recapActiveDays >= 20 && recapUniqueTracks >= 80 -> "The Sound Explorer"
+            recapActiveDays >= 20 -> "The Daily Listener"
+            recapUniqueTracks >= recapPlays * 0.8 -> "The Curious Collector"
             else -> "The Repeat Specialist"
         }
-        val soundTown = when (peakHour ?: 12) {
+        val soundTown = when (recapPeakHour ?: 12) {
             in 0..4 -> "Midnight District"
             in 5..10 -> "Sunrise Boulevard"
             in 11..16 -> "Golden Hour Square"
@@ -238,13 +258,13 @@ fun ListeningStatsScreen() {
         }
 
         ShareableRecap(
-            listeningTime = if (hours > 0L) "${hours}h ${minutes}m" else "${totalMs / 60_000L} min",
-            plays = totalPlays,
-            uniqueTracks = uniqueTracks,
-            activeDays = activeDays,
-            topTrack = topTracks.firstOrNull()?.first?.title ?: "Not enough data yet",
-            topArtist = topArtists.firstOrNull()?.first ?: "Not enough data yet",
-            peakHour = peakHour?.let(::formatHour) ?: "not available",
+            listeningTime = if (recapHours > 0L) "${recapHours}h ${recapMinutes}m" else "${recapTotalMs / 60_000L} min",
+            plays = recapPlays,
+            uniqueTracks = recapUniqueTracks,
+            activeDays = recapActiveDays,
+            topTrack = recapTopTrack,
+            topArtist = recapTopArtist,
+            peakHour = recapPeakHour?.let(::formatHour) ?: "not available",
             personality = personality,
             soundTown = soundTown,
             monthlyHighlights = monthlyHighlights
