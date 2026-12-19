@@ -147,7 +147,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.time.LocalDate
 
 private const val TAG = "MainActivity"
 private val coroutineScope = CoroutineScope(Dispatchers.IO)
@@ -211,15 +210,15 @@ class MainActivity : ComponentActivity(), MonetColorsChangedListener {
         content: @Composable BoxWithConstraintsScope.() -> Unit
     ) = with(AppearancePreferences) {
         val snowClears = remember { mutableStateListOf<SnowClear>() }
-        var currentLocalDate by remember { mutableStateOf(LocalDate.now()) }
+        var seasonalSnowfallActive by remember { mutableStateOf(isChristmasSnowfallPeriod()) }
         LaunchedEffect(Unit) {
             while (isActive) {
-                currentLocalDate = LocalDate.now()
+                seasonalSnowfallActive = isChristmasSnowfallPeriod()
                 delay(60_000L)
             }
         }
         // Seasonal snowfall runs from Dec 24 through Dec 31 in the device's local timezone.
-        val snowfallActive = snowfallEnabled || isChristmasSnowfallPeriod(currentLocalDate)
+        val snowfallActive = snowfallEnabled || seasonalSnowfallActive
         val sampleBitmap = vm.binder.collectProvidedBitmapAsState()
         val themePreview = MaterialOsThemePreview.preset
         val effectiveColorSource = themePreview?.colorSource ?: colorSource
