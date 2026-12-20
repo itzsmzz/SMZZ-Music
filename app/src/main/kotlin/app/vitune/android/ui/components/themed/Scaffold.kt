@@ -112,7 +112,6 @@ fun Scaffold(
     var dragOverMore by remember { mutableStateOf(false) }
     var lastDragTarget by remember { mutableStateOf(-1) }
     var swipePreviewIndex by remember { mutableStateOf<Int?>(null) }
-    var swipePreviewProgress by remember { mutableStateOf(0f) }
 
     // A long-press drag across the dock selects tabs by horizontal position.
     val navigationTargetCount = primaryTabs.size + 1 // final target is More
@@ -380,7 +379,6 @@ fun Scaffold(
                         // Track the finger's actual position over the dock instead of
                         // guessing destinations from fixed 72dp distance increments.
                         val swipeTargets = primaryTabs
-                        var startX = 0f
                         var lastTarget = -1
                         fun updatePreview(x: Float) {
                             if (navigationWidth <= 0 || swipeTargets.isEmpty()) return
@@ -389,8 +387,6 @@ fun Scaffold(
                                 .coerceIn(0, swipeTargets.lastIndex)
                             val target = swipeTargets[targetPosition]
                             swipePreviewIndex = target
-                            val delta = (x - startX) / slotWidth
-                            swipePreviewProgress = delta.coerceIn(-1f, 1f)
                             if (targetPosition != lastTarget) {
                                 hapticFeedback.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 lastTarget = targetPosition
@@ -398,10 +394,8 @@ fun Scaffold(
                         }
                         detectHorizontalDragGestures(
                             onDragStart = { start ->
-                                startX = start.x
                                 lastTarget = -1
                                 swipePreviewIndex = tabIndex
-                                swipePreviewProgress = 0f
                                 updatePreview(start.x)
                             },
                             onHorizontalDrag = { change, _ ->
@@ -411,12 +405,10 @@ fun Scaffold(
                             onDragEnd = {
                                 swipePreviewIndex?.takeIf { it != tabIndex }?.let(onTabChange)
                                 swipePreviewIndex = null
-                                swipePreviewProgress = 0f
                                 lastTarget = -1
                             },
                             onDragCancel = {
                                 swipePreviewIndex = null
-                                swipePreviewProgress = 0f
                                 lastTarget = -1
                             }
                         )
@@ -682,88 +674,6 @@ fun Scaffold(
                         style = typography.s.semiBold.center.copy(color = Color(0xFF171717)),
                         maxLines = 1
                     )
-                }
-            }
-        }
-        AnimatedVisibility(
-            visible = swipePreviewIndex != null,
-            enter = fadeIn(tween(150)),
-            exit = fadeOut(tween(120))
-        ) {
-            val previewIndex = swipePreviewIndex ?: tabIndex
-            val previewTab = tabs.getOrNull(previewIndex)
-            val pageTurnRotation by animateFloatAsState(
-                targetValue = -swipePreviewProgress * 150f,
-                animationSpec = tween(75),
-                label = "navigationPreviewPageTurn"
-            )
-            val previewScale by animateFloatAsState(
-                targetValue = 1f + abs(swipePreviewProgress) * 0.06f,
-                animationSpec = spring(dampingRatio = 0.68f, stiffness = Spring.StiffnessMedium),
-                label = "navigationPreviewScale"
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.34f)),
-                contentAlignment = Alignment.Center
-            ) {
-                if (previewTab != null) {
-                    AnimatedContent(
-                        targetState = previewIndex,
-                        transitionSpec = {
-                            ContentTransform(
-                                targetContentEnter = fadeIn(tween(150)) +
-                                    scaleIn(initialScale = 0.72f, animationSpec = tween(210)),
-                                initialContentExit = fadeOut(tween(90)) +
-                                    scaleOut(targetScale = 1.12f, animationSpec = tween(110)),
-                                sizeTransform = null
-                            )
-                        },
-                        label = "centerNavigationLogo"
-                    ) { animatedIndex ->
-                        val animatedTab = tabs.getOrNull(animatedIndex)
-                        if (animatedTab != null) {
-                            val isAlbums = animatedTab.title().contains("album", ignoreCase = true)
-                            Box(
-                                modifier = Modifier
-                                    .size(112.dp)
-                                    .graphicsLayer {
-                                        scaleX = previewScale
-                                        scaleY = previewScale
-                                    },
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (isAlbums) {
-                                    Box(
-                                        Modifier.size(76.dp, 86.dp).offset(x = 8.dp)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(colorPalette.text.copy(alpha = 0.16f))
-                                    )
-                                    Box(
-                                        Modifier.size(73.dp, 83.dp).offset(x = 3.dp)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(colorPalette.text.copy(alpha = 0.24f))
-                                    )
-                                }
-                                Image(
-                                    painter = painterResource(animatedTab.icon),
-                                    contentDescription = animatedTab.title(),
-                                    colorFilter = ColorFilter.tint(colorPalette.text.copy(alpha = 0.92f)),
-                                    modifier = Modifier
-                                        .size(78.dp)
-                                        .graphicsLayer {
-                                            rotationY = if (isAlbums) pageTurnRotation else -pageTurnRotation * 0.12f
-                                            rotationZ = if (isAlbums) 0f else swipePreviewProgress * 4f
-                                            scaleX = 1f + abs(swipePreviewProgress) * 0.025f
-                                            scaleY = 1f + abs(swipePreviewProgress) * 0.025f
-                                            cameraDistance = 20f * density.density
-                                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.08f, 0.5f)
-                                        }
-                                )
-                            }
-                        }
-                    }
                 }
             }
         }
