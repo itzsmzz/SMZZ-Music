@@ -192,7 +192,8 @@ fun AppearanceSettings() = with(AppearancePreferences) {
             )
 
             AnimatedVisibility(
-                visible = PlayerPreferences.seekBarStyle == PlayerPreferences.SeekBarStyle.Wavy,
+                visible = PlayerPreferences.seekBarStyle == PlayerPreferences.SeekBarStyle.Wavy ||
+                    PlayerPreferences.seekBarStyle == PlayerPreferences.SeekBarStyle.Mixed,
                 label = ""
             ) {
                 EnumValueSelectorSettingsEntry(
