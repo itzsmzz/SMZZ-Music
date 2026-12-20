@@ -1473,6 +1473,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                     }.also { it.exceptionOrNull()?.printStackTrace() }.getOrNull()
                     if (info?.id != mediaId) throw VideoIdMismatchException()
                     val format = info.formats?.firstOrNull { it.formatId == info.formatId }
+                    val contentLength = info.fileSize ?: info.fileSizeApprox
 
                     val uri =
                         runCatching { info.url?.toUri() }.getOrNull() ?: throw UnplayableException()
@@ -1506,7 +1507,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                                     mimeType = format?.mimeType ?: youtubeFormat?.mimeType,
                                     bitrate = format?.abr?.let { it * 1000 }?.toLong(),
                                     loudnessDb = body?.playerConfig?.audioConfig?.normalizedLoudnessDb,
-                                    contentLength = info.fileSize,
+                                    contentLength = contentLength,
                                     lastModified = youtubeFormat?.lastModified
                                 )
                             )
@@ -1515,13 +1516,13 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
 
                     uriCache.push(
                         key = mediaId,
-                        meta = info.fileSize,
+                        meta = contentLength,
                         uri = uri
                     )
 
                     dataSpec
                         .withUri(uri)
-                        .ranged(info.fileSize)
+                        .ranged(contentLength)
                 }
             }
         }.handleUnknownErrors {
