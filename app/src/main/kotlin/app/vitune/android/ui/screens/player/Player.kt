@@ -90,6 +90,7 @@ import app.vitune.android.ui.modifiers.onSwipe
 import app.vitune.android.ui.modifiers.pinchToToggle
 import app.vitune.android.ui.screens.settings.MaterialOsThemePreview
 import app.vitune.android.utils.DisposableListener
+import app.vitune.android.utils.FullScreenState
 import app.vitune.android.utils.Pip
 import app.vitune.android.utils.forceSeekToNext
 import app.vitune.android.utils.forceSeekToPrevious
@@ -441,6 +442,7 @@ fun Player(
         var isShowingStatsForNerds by rememberSaveable { mutableStateOf(false) }
         var isShowingLyricsDialog by rememberSaveable { mutableStateOf(false) }
         var isAmbientMode by rememberSaveable { mutableStateOf(false) }
+        var isArtworkFullscreen by rememberSaveable { mutableStateOf(false) }
 
         if (isShowingLyricsDialog) LyricsDialog(onDismiss = { isShowingLyricsDialog = false })
 
@@ -829,6 +831,109 @@ fun Player(
             }
         }
 
+        if (isArtworkFullscreen && mediaItem != null) {
+            Dialog(
+                onDismissRequest = { isArtworkFullscreen = false },
+                properties = DialogProperties(usePlatformDefaultWidth = false)
+            ) {
+                FullScreenState(shown = true)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(androidx.compose.ui.graphics.Color.Black)
+                ) {
+                    metadata?.artworkUri?.let { artworkUri ->
+                        AsyncImage(
+                            model = artworkUri.thumbnail(768),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .graphicsLayer {
+                                    scaleX = 1.18f
+                                    scaleY = 1.18f
+                                    alpha = 0.42f
+                                }
+                                .blur(56.dp)
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                Brush.verticalGradient(
+                                    listOf(
+                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.28f),
+                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.62f),
+                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.92f)
+                                    )
+                                )
+                            )
+                    )
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 20.dp, vertical = 12.dp)
+                    ) {
+                        Row(
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            SecondaryTextButton(
+                                text = "Close",
+                                onClick = { isArtworkFullscreen = false }
+                            )
+                        }
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .weight(1.25f)
+                                .padding(horizontal = 8.dp, vertical = 12.dp)
+                        ) {
+                            Thumbnail(
+                                isShowingLyrics = isShowingLyrics,
+                                isPlaying = shouldBePlaying,
+                                onShowLyrics = { isShowingLyrics = it },
+                                isShowingStatsForNerds = isShowingStatsForNerds,
+                                onShowStatsForNerds = { isShowingStatsForNerds = it },
+                                onOpenDialog = { isShowingLyricsDialog = true },
+                                likedAt = likedAt,
+                                setLikedAt = { likedAt = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                contentScale = ContentScale.Fit
+                            )
+                        }
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            BasicText(
+                                text = metadata?.title?.toString().orEmpty(),
+                                style = typography.m.semiBold,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            BasicText(
+                                text = metadata?.artist?.toString().orEmpty(),
+                                style = typography.xs.secondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        controlsContent(
+                            Modifier
+                                .fillMaxWidth()
+                                .weight(1f)
+                                .padding(top = 8.dp, bottom = 12.dp)
+                        )
+                    }
+                }
+            }
+        }
+
         if (binder != null) Queue(
             layoutState = playerBottomSheetState,
             binder = binder,
@@ -845,7 +950,7 @@ fun Player(
                 } else Spacer(modifier = Modifier.width(20.dp))
 
                 IconButton(
-                    onClick = { isShowingLyricsDialog = true },
+                    onClick = { isArtworkFullscreen = true },
                     icon = R.drawable.expand,
                     color = colorPalette.text,
                     modifier = Modifier
