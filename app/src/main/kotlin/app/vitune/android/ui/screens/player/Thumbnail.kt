@@ -24,6 +24,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -48,7 +49,9 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -116,6 +119,28 @@ fun Thumbnail(
             stiffness = Spring.StiffnessLow
         ),
         label = "artworkPlaybackScale"
+    )
+
+    // Living Album Art: slow, restrained tilt and a soft moving reflection.
+    // This is a visual-only layer; it does not observe or modify the player.
+    val livingArtTransition = rememberInfiniteTransition(label = "livingAlbumArt")
+    val livingArtTilt by livingArtTransition.animateFloat(
+        initialValue = -0.28f,
+        targetValue = 0.28f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 5200, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "livingAlbumArtTilt"
+    )
+    val livingArtReflection by livingArtTransition.animateFloat(
+        initialValue = -0.55f,
+        targetValue = 1.45f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 6800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "livingAlbumArtReflection"
     )
     val density = LocalDensity.current
     val floatingOffset = if (isPlaying) {
@@ -262,6 +287,7 @@ fun Thumbnail(
                         scaleX = artworkScale
                         scaleY = artworkScale
                         translationY = with(density) { floatingOffset.dp.toPx() }
+                        rotationZ = if (isPlaying) livingArtTilt else 0f
                     }
                     .background(colorPalette.background0)
                     .let {
@@ -274,6 +300,27 @@ fun Thumbnail(
                         }
                     }
             )
+
+            // A gentle diagonal sheen makes the cover feel like a living physical surface.
+            // It is drawn above the image only, leaving the artwork, gestures and playback untouched.
+            if (isPlaying) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val w = size.width
+                    val h = size.height
+                    drawRect(
+                        brush = Brush.linearGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.White.copy(alpha = 0.075f),
+                                Color.White.copy(alpha = 0.025f),
+                                Color.Transparent
+                            ),
+                            start = Offset(w * livingArtReflection, 0f),
+                            end = Offset(w * (livingArtReflection + 0.34f), h)
+                        )
+                    )
+                }
+            }
 
             // Signature transition: chrome M on black, then reveal the new artwork.
             AnimatedVisibility(
