@@ -393,14 +393,17 @@ fun Scaffold(
                             }
                         }
                         detectHorizontalDragGestures(
-                            onDragStart = { start ->
+                            onDragStart = { _ ->
                                 lastTarget = -1
-                                swipePreviewIndex = tabIndex
-                                updatePreview(start.x)
+                                // Do not show a tab label just because the gesture started.
+                                // It appears only after the finger actually moves horizontally.
+                                swipePreviewIndex = null
                             },
-                            onHorizontalDrag = { change, _ ->
-                                updatePreview(change.position.x)
-                                change.consume()
+                            onHorizontalDrag = { change, dragAmount ->
+                                if (abs(dragAmount) > 0.5f) {
+                                    updatePreview(change.position.x)
+                                    change.consume()
+                                }
                             },
                             onDragEnd = {
                                 swipePreviewIndex?.takeIf { it != tabIndex }?.let(onTabChange)
