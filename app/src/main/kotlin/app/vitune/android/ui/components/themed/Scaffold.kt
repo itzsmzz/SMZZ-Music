@@ -612,7 +612,7 @@ fun Scaffold(
                 )
             }
         }
-        {
+        Box(modifier = Modifier.align(Alignment.BottomCenter)) {
             val labelIndex = swipePreviewIndex ?: tabIndex
             val label = if (labelIndex in primaryTabs) {
                 tabs.getOrNull(labelIndex)?.title().orEmpty()
