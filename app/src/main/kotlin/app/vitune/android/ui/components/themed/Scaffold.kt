@@ -612,37 +612,65 @@ fun Scaffold(
                 )
             }
         }
-        Box(modifier = Modifier.align(Alignment.BottomCenter)) {
-            val labelIndex = swipePreviewIndex ?: tabIndex
-            val label = if (labelIndex in primaryTabs) {
-                tabs.getOrNull(labelIndex)?.title().orEmpty()
-            } else {
-                "More"
-            }
-            val visibleCount = primaryTabs.size + 1
-            val activeIndex = primaryTabs.indexOf(labelIndex).let { if (it >= 0) it else primaryTabs.size }
-            BoxWithConstraints(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 94.dp)
+        Box(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .then(
+                    if (animatedPlayerInset > 0.dp) {
+                        Modifier.padding(bottom = animatedPlayerInset)
+                    } else {
+                        Modifier.navigationBarsPadding()
+                    }
+                )
+                .padding(bottom = 80.dp)
+        ) {
+            val activeLabelIndex = swipePreviewIndex ?: tabIndex
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
             ) {
+                primaryTabs.forEach { index ->
+                    Box(
+                        modifier = Modifier.weight(1f),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (activeLabelIndex == index) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(28.dp))
+                                    .background(Color.White)
+                                    .padding(horizontal = 22.dp, vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                BasicText(
+                                    text = tabs.getOrNull(index)?.title().orEmpty(),
+                                    style = typography.s.semiBold.center.copy(color = Color(0xFF171717)),
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
                 Box(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .offset(
-                            x = maxWidth * ((activeIndex + 0.5f) / visibleCount) - 42.dp,
-                            y = (-2).dp
-                        )
-                        .clip(RoundedCornerShape(28.dp))
-                        .background(Color.White)
-                        .padding(horizontal = 22.dp, vertical = 10.dp),
+                    modifier = Modifier.weight(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    BasicText(
-                        text = label,
-                        style = typography.s.semiBold.center.copy(color = Color(0xFF171717)),
-                        maxLines = 1
-                    )
+                    if (activeLabelIndex !in primaryTabs) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(28.dp))
+                                .background(Color.White)
+                                .padding(horizontal = 22.dp, vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            BasicText(
+                                text = "More",
+                                style = typography.s.semiBold.center.copy(color = Color(0xFF171717)),
+                                maxLines = 1
+                            )
+                        }
+                    }
                 }
             }
         }
