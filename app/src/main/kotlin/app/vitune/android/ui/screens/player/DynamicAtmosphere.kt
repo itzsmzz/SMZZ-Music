@@ -46,6 +46,16 @@ private val defaultAtmosphereColors = listOf(
     Color(0xFF765B43)
 )
 
+/** Shared artwork accent for player-adjacent glass surfaces. */
+internal object PlayerArtworkPalette {
+    var accent by mutableStateOf(Color(0xFF593D70))
+        private set
+
+    fun update(color: Color) {
+        accent = color
+    }
+}
+
 @Composable
 internal fun DynamicAtmosphere(
     artworkUri: Uri?,
@@ -110,6 +120,7 @@ internal fun DynamicAtmosphere(
 
     LaunchedEffect(extractedColors) {
         onPrimaryColor(extractedColors.firstOrNull() ?: defaultAtmosphereColors.first())
+        PlayerArtworkPalette.update(extractedColors.firstOrNull() ?: defaultAtmosphereColors.first())
     }
 
     val blendedColors = remember(extractedColors, colorBlend) {
