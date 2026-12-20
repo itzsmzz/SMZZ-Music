@@ -162,6 +162,23 @@ fun SeekBar(
                 isActive = isActive
             )
         }
+
+        PlayerPreferences.SeekBarStyle.Mixed -> {
+            MixedSeekBarBody(
+                position = scrubbingPosition ?: animatedPosition.toLong(),
+                duration = media.duration,
+                range = range,
+                poiTimestamp = binder.poiTimestamp,
+                isDragging = isDragging,
+                color = color,
+                backgroundColor = backgroundColor,
+                modifier = innerModifier,
+                scrubberRadius = scrubberRadius,
+                shape = shape,
+                showDuration = alwaysShowDuration || scrubbingPosition != null,
+                isActive = isActive
+            )
+        }
     }
 }
 
@@ -353,6 +370,82 @@ private fun WavySeekBarBody(
         duration = duration,
         show = showDuration
     )
+}
+
+@Composable
+private fun MixedSeekBarBody(
+    position: Long,
+    duration: Long,
+    poiTimestamp: Long?,
+    isDragging: Boolean,
+    color: Color,
+    backgroundColor: Color,
+    shape: Shape,
+    showDuration: Boolean,
+    modifier: Modifier = Modifier,
+    range: ClosedRange<Long> = 0L..duration,
+    isActive: Boolean = true,
+    scrubberRadius: Dp = 6.dp
+) = Column {
+    val transition = updateTransition(targetState = isDragging, label = "mixedSeekBar")
+    val barHeight by transition.animateDp(label = "mixedBarHeight") { if (it) 5.dp else 4.dp }
+    val scrubberHeight by transition.animateDp(label = "mixedScrubberHeight") { if (it) 20.dp else 15.dp }
+    val fraction = seekFraction(position, range)
+    val waveProgress by rememberInfiniteTransition(label = "mixedWave").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing)),
+        label = "mixedWaveProgress"
+    )
+
+    Box(
+        modifier = modifier
+            .padding(horizontal = scrubberRadius)
+            .height(20.dp)
+            .drawWithContent {
+                drawContent()
+                if (poiTimestamp != null && position <= poiTimestamp) {
+                    drawPoi(range = range, position = poiTimestamp, color = color)
+                }
+                drawScrubber(range = range, position = position, color = color, height = scrubberHeight)
+            }
+    ) {
+        Spacer(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(barHeight)
+                .background(backgroundColor, shape)
+                .align(Alignment.Center)
+        )
+        Spacer(
+            modifier = Modifier
+                .fillMaxWidth(fraction)
+                .height(barHeight)
+                .background(
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(color.copy(alpha = 0.72f), color, color.copy(alpha = 0.92f))
+                    ),
+                    shape = shape
+                )
+                .align(Alignment.CenterStart)
+        )
+        if (isActive && !isDragging && fraction > 0f) {
+            Canvas(
+                modifier = Modifier
+                    .fillMaxWidth(fraction)
+                    .height(12.dp)
+                    .align(Alignment.CenterStart)
+            ) {
+                drawPath(
+                    path = wavePath(size = size, progress = waveProgress),
+                    color = color.copy(alpha = 0.9f),
+                    style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+        }
+    }
+
+    Duration(position = position, duration = duration, show = showDuration)
 }
 
 private suspend fun PointerInputScope.detectDrags(
