@@ -479,7 +479,7 @@ fun Scaffold(
                     label = "navigationMorphOffset"
                 )
                 val pillWidth by animateDpAsState(
-                    targetValue = maxWidth / navigationItemCount
+                    targetValue = maxWidth / navigationItemCount,
                     animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
                     label = "navigationMorphWidth"
                 )
