@@ -71,6 +71,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
+import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
@@ -456,22 +457,41 @@ fun Player(
                 binder?.player?.videoSize?.let { it.width > 0 && it.height > 0 } == true
             )
         }
+        var videoFrameReady by remember(mediaItem?.mediaId, binder) { mutableStateOf(false) }
+        val videoFallbackAlpha by animateFloatAsState(
+            targetValue = if (hasVideoTrack && videoFrameReady) 0f else 1f,
+            animationSpec = androidx.compose.animation.core.tween(durationMillis = 500),
+            label = "videoArtworkFallback"
+        )
 
         binder?.player.DisposableListener {
             object : Player.Listener {
                 override fun onMediaItemTransition(newMediaItem: MediaItem?, reason: Int) {
                     hasVideoTrack = false
+                    videoFrameReady = false
                 }
 
                 override fun onVideoSizeChanged(videoSize: VideoSize) {
                     hasVideoTrack = videoSize.width > 0 && videoSize.height > 0
                 }
+
+                override fun onRenderedFirstFrame() {
+                    videoFrameReady = true
+                }
+
+                override fun onPlaybackStateChanged(playbackState: Int) {
+                    if (playbackState == Player.STATE_BUFFERING) {
+                        videoFrameReady = false
+                    }
+                }
             }
         }
 
-        LaunchedEffect(mediaItem?.mediaId, hasVideoTrack, shouldBePlaying) {
-            if (mediaItem != null && hasVideoTrack && shouldBePlaying) {
+        LaunchedEffect(mediaItem?.mediaId, hasVideoTrack, shouldBePlaying, layoutState.expanded) {
+            if (mediaItem != null && hasVideoTrack && shouldBePlaying && layoutState.expanded) {
                 isArtworkFullscreen = true
+            } else if (!layoutState.expanded) {
+                isArtworkFullscreen = false
             }
         }
 
@@ -875,7 +895,7 @@ fun Player(
             }
         }
 
-        if (isArtworkFullscreen && mediaItem != null) {
+        if (isArtworkFullscreen && mediaItem != null && layoutState.expanded) {
             Dialog(
                 onDismissRequest = { isArtworkFullscreen = false },
                 properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -886,34 +906,83 @@ fun Player(
                         .fillMaxSize()
                         .background(androidx.compose.ui.graphics.Color.Black)
                 ) {
-                    metadata?.artworkUri?.let { artworkUri ->
-                        AsyncImage(
-                            model = artworkUri.thumbnail(768),
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .graphicsLayer {
-                                    scaleX = 1.18f
-                                    scaleY = 1.18f
-                                    alpha = 0.42f
+                    if (hasVideoTrack && binder != null) {
+                        AndroidView(
+                            factory = { context ->
+                                SurfaceView(context).also { surface ->
+                                    binder.player.setVideoScalingMode(C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING)
+                                    binder.player.setVideoSurfaceView(surface)
                                 }
-                                .blur(56.dp)
+                            },
+                            modifier = Modifier.fillMaxSize(),
+                            onRelease = { surfaceView ->
+                                binder.player.clearVideoSurfaceView(surfaceView)
+                                binder.player.setVideoScalingMode(C.VIDEO_SCALING_MODE_DEFAULT)
+                            }
                         )
                     }
+
+                    // Keep the current artwork and palette visible until the first video frame
+                    // has actually rendered; fade the fallback away instead of flashing black.
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            .graphicsLayer { alpha = videoFallbackAlpha }
+                    ) {
+                        metadata?.artworkUri?.let { artworkUri ->
+                            AsyncImage(
+                                model = artworkUri.thumbnail(768),
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer {
+                                        scaleX = 1.12f
+                                        scaleY = 1.12f
+                                        alpha = 0.48f
+                                    }
+                                    .blur(56.dp)
+                            )
+                        }
+                        if (dynamicAtmosphereEnabled) {
+                            DynamicAtmosphere(
+                                artworkUri = metadata?.artworkUri,
+                                modifier = Modifier.fillMaxSize(),
+                                onPrimaryColor = { adaptiveSeekBarColor = it }
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(
+                                    Brush.verticalGradient(
+                                        listOf(
+                                            androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.18f),
+                                            androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.36f),
+                                            androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.58f)
+                                        )
+                                    )
+                                )
+                        )
+                    }
+
+                    // The bottom gradient keeps existing transport controls legible over video.
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                            .height(420.dp)
                             .background(
                                 Brush.verticalGradient(
                                     listOf(
-                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.28f),
-                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.62f),
-                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.92f)
+                                        androidx.compose.ui.graphics.Color.Transparent,
+                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.48f),
+                                        androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.88f)
                                     )
                                 )
                             )
                     )
+
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier
@@ -930,38 +999,7 @@ fun Player(
                                 onClick = { isArtworkFullscreen = false }
                             )
                         }
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1.25f)
-                                .padding(horizontal = 8.dp, vertical = 12.dp)
-                        ) {
-                            if (hasVideoTrack && binder != null) {
-                                AndroidView(
-                                    factory = { context ->
-                                        SurfaceView(context).also(binder.player::setVideoSurfaceView)
-                                    },
-                                    modifier = Modifier.fillMaxSize(),
-                                    onRelease = { surfaceView ->
-                                        binder.player.clearVideoSurfaceView(surfaceView)
-                                    }
-                                )
-                            } else {
-                                Thumbnail(
-                                    isShowingLyrics = isShowingLyrics,
-                                    isPlaying = shouldBePlaying,
-                                    onShowLyrics = { isShowingLyrics = it },
-                                    isShowingStatsForNerds = isShowingStatsForNerds,
-                                    onShowStatsForNerds = { isShowingStatsForNerds = it },
-                                    onOpenDialog = { isShowingLyricsDialog = true },
-                                    likedAt = likedAt,
-                                    setLikedAt = { likedAt = it },
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentScale = ContentScale.Fit
-                                )
-                            }
-                        }
+                        Spacer(modifier = Modifier.weight(1f))
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.fillMaxWidth()
