@@ -1,5 +1,9 @@
 package app.vitune.android.ui.screens.player
 
+import android.app.Activity
+import android.content.pm.ActivityInfo
+import android.view.SurfaceView
+
 import androidx.annotation.OptIn
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -38,6 +42,7 @@ import androidx.compose.material3.ripple
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SnapshotMutationPolicy
 import androidx.compose.runtime.getValue
@@ -61,11 +66,14 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.coerceAtMost
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import app.vitune.android.Database
 import app.vitune.android.LocalPlayerServiceBinder
@@ -443,6 +451,42 @@ fun Player(
         var isShowingLyricsDialog by rememberSaveable { mutableStateOf(false) }
         var isAmbientMode by rememberSaveable { mutableStateOf(false) }
         var isArtworkFullscreen by rememberSaveable { mutableStateOf(false) }
+        var hasVideoTrack by remember(binder) {
+            mutableStateOf(
+                binder?.player?.videoSize?.let { it.width > 0 && it.height > 0 } == true
+            )
+        }
+
+        binder?.player.DisposableListener {
+            object : Player.Listener {
+                override fun onMediaItemTransition(newMediaItem: MediaItem?, reason: Int) {
+                    hasVideoTrack = false
+                }
+
+                override fun onVideoSizeChanged(videoSize: VideoSize) {
+                    hasVideoTrack = videoSize.width > 0 && videoSize.height > 0
+                }
+            }
+        }
+
+        LaunchedEffect(mediaItem?.mediaId, hasVideoTrack, shouldBePlaying) {
+            if (mediaItem != null && hasVideoTrack && shouldBePlaying) {
+                isArtworkFullscreen = true
+            }
+        }
+
+        val activity = LocalContext.current as? Activity
+        DisposableEffect(isArtworkFullscreen, hasVideoTrack, activity) {
+            val previousOrientation = activity?.requestedOrientation
+            if (isArtworkFullscreen && hasVideoTrack) {
+                activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            }
+            onDispose {
+                if (previousOrientation != null) {
+                    activity?.requestedOrientation = previousOrientation
+                }
+            }
+        }
 
         if (isShowingLyricsDialog) LyricsDialog(onDismiss = { isShowingLyricsDialog = false })
 
@@ -893,18 +937,30 @@ fun Player(
                                 .weight(1.25f)
                                 .padding(horizontal = 8.dp, vertical = 12.dp)
                         ) {
-                            Thumbnail(
-                                isShowingLyrics = isShowingLyrics,
-                                isPlaying = shouldBePlaying,
-                                onShowLyrics = { isShowingLyrics = it },
-                                isShowingStatsForNerds = isShowingStatsForNerds,
-                                onShowStatsForNerds = { isShowingStatsForNerds = it },
-                                onOpenDialog = { isShowingLyricsDialog = true },
-                                likedAt = likedAt,
-                                setLikedAt = { likedAt = it },
-                                modifier = Modifier.fillMaxWidth(),
-                                contentScale = ContentScale.Fit
-                            )
+                            if (hasVideoTrack && binder != null) {
+                                AndroidView(
+                                    factory = { context ->
+                                        SurfaceView(context).also(binder.player::setVideoSurfaceView)
+                                    },
+                                    modifier = Modifier.fillMaxSize(),
+                                    onRelease = { surfaceView ->
+                                        binder.player.clearVideoSurfaceView(surfaceView)
+                                    }
+                                )
+                            } else {
+                                Thumbnail(
+                                    isShowingLyrics = isShowingLyrics,
+                                    isPlaying = shouldBePlaying,
+                                    onShowLyrics = { isShowingLyrics = it },
+                                    isShowingStatsForNerds = isShowingStatsForNerds,
+                                    onShowStatsForNerds = { isShowingStatsForNerds = it },
+                                    onOpenDialog = { isShowingLyricsDialog = true },
+                                    likedAt = likedAt,
+                                    setLikedAt = { likedAt = it },
+                                    modifier = Modifier.fillMaxWidth(),
+                                    contentScale = ContentScale.Fit
+                                )
+                            }
                         }
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
