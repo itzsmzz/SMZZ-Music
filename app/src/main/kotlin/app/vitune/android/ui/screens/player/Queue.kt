@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -254,27 +255,34 @@ fun Queue(
             Row(
                 modifier = Modifier
                     .clip(shape)
-                    .background(colorPalette.background2)
+                    .background(colorPalette.background2.copy(alpha = 0.96f))
+                    .border(
+                        width = 1.dp,
+                        color = colorPalette.text.copy(alpha = 0.08f),
+                        shape = shape
+                    )
                     .fillMaxSize()
                     .then(innerModifier)
-                    .padding(horizontalBottomPaddingValues),
+                    .padding(horizontalBottomPaddingValues)
+                    .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Spacer(modifier = Modifier.width(4.dp))
                 beforeContent()
                 Spacer(modifier = Modifier.weight(1f))
 
-                Image(
-                    painter = painterResource(R.drawable.playlist),
-                    contentDescription = null,
-                    colorFilter = ColorFilter.tint(colorPalette.text),
-                    modifier = Modifier.size(18.dp)
+                IconButton(
+                    icon = R.drawable.playlist,
+                    color = colorPalette.text,
+                    onClick = { layoutState.expandSoft() },
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(21.dp.roundedShape)
+                        .background(colorPalette.background1.copy(alpha = 0.72f))
                 )
 
                 Spacer(modifier = Modifier.weight(1f))
                 afterContent()
-                Spacer(modifier = Modifier.width(4.dp))
             }
         }
     ) {
