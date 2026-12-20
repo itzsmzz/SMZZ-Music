@@ -27,6 +27,12 @@ data class YouTubeDLResponse(
         @SerialName("format_id")
         val formatId: String,
         val url: String? = null,
-        val abr: Double? = null
+        val abr: Double? = null,
+        @SerialName("mime_type")
+        val mimeType: String? = null,
+        val width: Int? = null,
+        val height: Int? = null,
+        val vcodec: String? = null,
+        val acodec: String? = null
     )
 }
