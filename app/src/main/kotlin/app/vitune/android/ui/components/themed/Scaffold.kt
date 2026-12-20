@@ -12,6 +12,7 @@ import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection.Companion.Up
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.VisibilityThreshold
@@ -63,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import app.vitune.android.R
 import app.vitune.android.LocalPlayerAwareWindowInsets
 import app.vitune.android.preferences.UIStatePreferences
+import app.vitune.android.ui.screens.player.PlayerArtworkPalette
 import app.vitune.core.ui.LocalAppearance
 import app.vitune.android.utils.center
 import app.vitune.android.utils.semiBold
@@ -87,6 +89,11 @@ fun Scaffold(
     content: @Composable AnimatedVisibilityScope.(Int) -> Unit
 ) {
     val (colorPalette, typography) = LocalAppearance.current
+    val artworkAccent by animateColorAsState(
+        targetValue = PlayerArtworkPalette.accent,
+        animationSpec = tween(durationMillis = 720),
+        label = "navigationArtworkAccent"
+    )
     val density = LocalDensity.current
     val hapticFeedback = LocalHapticFeedback.current
     val playerAwareBottomInset = with(density) {
@@ -455,8 +462,9 @@ fun Scaffold(
                     .background(
                         Brush.verticalGradient(
                             listOf(
-                                colorPalette.background2.copy(alpha = 0.94f),
-                                colorPalette.background1.copy(alpha = 0.90f)
+                                colorPalette.background2.copy(alpha = 0.92f),
+                                artworkAccent.copy(alpha = 0.10f),
+                                colorPalette.background1.copy(alpha = 0.88f)
                             )
                         )
                     )
@@ -464,14 +472,15 @@ fun Scaffold(
                         1.dp,
                         Brush.verticalGradient(
                             listOf(
-                                Color.White.copy(alpha = 0.16f),
-                                Color.White.copy(alpha = 0.045f)
+                                Color.White.copy(alpha = 0.19f),
+                                artworkAccent.copy(alpha = 0.30f),
+                                Color.White.copy(alpha = 0.055f)
                             )
                         ),
                         RoundedCornerShape(26.dp)
                     )
                     .padding(horizontal = 4.dp, vertical = 6.dp)
-                    .height(48.dp)
+                    .height(46.dp)
             ) {
                 val pillOffset by animateDpAsState(
                     targetValue = maxWidth * (selectedNavigationIndex.toFloat() / navigationItemCount),
@@ -489,19 +498,20 @@ fun Scaffold(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
                         .offset(x = pillOffset)
-                        .size(width = pillWidth, height = 48.dp)
+                        .size(width = pillWidth, height = 44.dp)
                         .clip(RoundedCornerShape(20.dp))
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    Color.White.copy(alpha = 0.15f),
-                                    Color.White.copy(alpha = 0.09f)
+                                    artworkAccent.copy(alpha = 0.24f),
+                                    Color.White.copy(alpha = 0.10f),
+                                    artworkAccent.copy(alpha = 0.12f)
                                 )
                             )
                         )
                         .border(
                             1.dp,
-                            Color.White.copy(alpha = 0.12f),
+                            artworkAccent.copy(alpha = 0.32f),
                             RoundedCornerShape(20.dp)
                         )
                 )
