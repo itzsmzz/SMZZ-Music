@@ -1503,7 +1503,7 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                                 Format(
                                     songId = mediaId,
                                     itag = info.formatId?.toIntOrNull(),
-                                    mimeType = youtubeFormat?.mimeType,
+                                    mimeType = format?.mimeType ?: youtubeFormat?.mimeType,
                                     bitrate = format?.abr?.let { it * 1000 }?.toLong(),
                                     loudnessDb = body?.playerConfig?.audioConfig?.normalizedLoudnessDb,
                                     contentLength = info.fileSize,
