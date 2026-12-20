@@ -683,6 +683,7 @@ fun Scaffold(
             }
         }
         }
+        }
     } else {
         Row(
             modifier = modifier
