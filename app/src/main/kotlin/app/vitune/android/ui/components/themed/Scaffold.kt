@@ -471,12 +471,12 @@ fun Scaffold(
                     .height(48.dp)
             ) {
                 val pillOffset by animateDpAsState(
-                    targetValue = maxWidth * (selectedNavigationIndex * 0.86f / totalNavigationWeight),
+                    targetValue = maxWidth * (selectedNavigationIndex.toFloat() / navigationItemCount),
                     animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
                     label = "navigationMorphOffset"
                 )
                 val pillWidth by animateDpAsState(
-                    targetValue = maxWidth * (1.55f / totalNavigationWeight),
+                    targetValue = maxWidth / navigationItemCount
                     animationSpec = spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
                     label = "navigationMorphWidth"
                 )
@@ -612,9 +612,14 @@ fun Scaffold(
                 )
             }
         }
+        AnimatedVisibility(
+            visible = swipePreviewIndex != null,
+            enter = fadeIn(tween(120)) + scaleIn(initialScale = 0.92f, animationSpec = tween(140)),
+            exit = fadeOut(tween(100)) + scaleOut(targetScale = 0.96f, animationSpec = tween(100)),
+            modifier = Modifier.align(Alignment.BottomCenter)
+        ) {
         Box(
             modifier = Modifier
-                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .then(
                     if (animatedPlayerInset > 0.dp) {
