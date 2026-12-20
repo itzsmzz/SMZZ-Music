@@ -491,20 +491,14 @@ fun Scaffold(
                         .background(
                             Brush.verticalGradient(
                                 listOf(
-                                    Color.White.copy(alpha = 0.13f),
-                                    colorPalette.accent.copy(alpha = 0.22f),
-                                    colorPalette.accent.copy(alpha = 0.11f)
+                                    Color.White.copy(alpha = 0.15f),
+                                    Color.White.copy(alpha = 0.09f)
                                 )
                             )
                         )
                         .border(
                             1.dp,
-                            Brush.verticalGradient(
-                                listOf(
-                                    Color.White.copy(alpha = 0.20f),
-                                    Color.White.copy(alpha = 0.07f)
-                                )
-                            ),
+                            Color.White.copy(alpha = 0.12f),
                             RoundedCornerShape(20.dp)
                         )
                 )
@@ -524,7 +518,7 @@ fun Scaffold(
                         )
                         Row(
                             modifier = Modifier
-                                .weight(if (selected) 1.55f else 0.86f)
+                                .weight(1f)
                                 .height(48.dp)
                                 .clip(RoundedCornerShape(20.dp))
                                 .clickable {
@@ -539,7 +533,7 @@ fun Scaffold(
                                 painter = painterResource(tab.icon),
                                 contentDescription = tab.title(),
                                 colorFilter = ColorFilter.tint(
-                                    if (selected) colorPalette.accent else colorPalette.textSecondary
+                                    if (selected) colorPalette.text else colorPalette.textSecondary
                                 ),
                                 modifier = Modifier
                                     .size(21.dp)
@@ -548,18 +542,6 @@ fun Scaffold(
                                         scaleY = iconScale
                                     }
                             )
-                            AnimatedVisibility(
-                                visible = selected && swipePreviewIndex == null,
-                                enter = fadeIn() + expandHorizontally(),
-                                exit = fadeOut() + shrinkHorizontally()
-                            ) {
-                                BasicText(
-                                    text = tab.title(),
-                                    style = typography.xs.semiBold.center.copy(color = colorPalette.accent),
-                                    modifier = Modifier.padding(start = 7.dp, end = 5.dp),
-                                    maxLines = 1
-                                )
-                            }
                         }
                     }
 
@@ -571,7 +553,7 @@ fun Scaffold(
                     )
                     Row(
                         modifier = Modifier
-                            .weight(if (moreSelected) 1.55f else 0.86f)
+                            .weight(1f)
                             .height(48.dp)
                             .clip(RoundedCornerShape(20.dp))
                             .clickable {
@@ -587,7 +569,7 @@ fun Scaffold(
                                 painter = painterResource(R.drawable.ellipsis_horizontal),
                                 contentDescription = "More",
                                 colorFilter = ColorFilter.tint(
-                                    if (moreSelected) colorPalette.accent else colorPalette.textSecondary
+                                    if (moreSelected) colorPalette.text else colorPalette.textSecondary
                                 ),
                                 modifier = Modifier
                                     .size(21.dp)
@@ -615,18 +597,6 @@ fun Scaffold(
                                 }
                             }
                         }
-                        AnimatedVisibility(
-                            visible = moreSelected,
-                            enter = fadeIn() + expandHorizontally(),
-                            exit = fadeOut() + shrinkHorizontally()
-                        ) {
-                            BasicText(
-                                text = "More",
-                                style = typography.xs.semiBold.center.copy(color = colorPalette.accent),
-                                modifier = Modifier.padding(start = 7.dp, end = 5.dp),
-                                maxLines = 1
-                            )
-                        }
                     }
                 }
                 // Align the snow layer with the dock's outer glass bounds, not the
@@ -642,14 +612,13 @@ fun Scaffold(
                 )
             }
         }
-        AnimatedVisibility(
-            visible = swipePreviewIndex != null,
-            enter = fadeIn(tween(140)) + scaleIn(initialScale = 0.86f, animationSpec = tween(180)),
-            exit = fadeOut(tween(100)) + scaleOut(targetScale = 0.92f, animationSpec = tween(100)),
-            modifier = Modifier.align(Alignment.BottomCenter)
-        ) {
+        {
             val labelIndex = swipePreviewIndex ?: tabIndex
-            val label = tabs.getOrNull(labelIndex)?.title().orEmpty()
+            val label = if (labelIndex in primaryTabs) {
+                tabs.getOrNull(labelIndex)?.title().orEmpty()
+            } else {
+                "More"
+            }
             val visibleCount = primaryTabs.size + 1
             val activeIndex = primaryTabs.indexOf(labelIndex).let { if (it >= 0) it else primaryTabs.size }
             BoxWithConstraints(
@@ -666,7 +635,7 @@ fun Scaffold(
                         )
                         .clip(RoundedCornerShape(28.dp))
                         .background(Color.White)
-                        .padding(horizontal = 22.dp, vertical = 11.dp),
+                        .padding(horizontal = 22.dp, vertical = 10.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     BasicText(
