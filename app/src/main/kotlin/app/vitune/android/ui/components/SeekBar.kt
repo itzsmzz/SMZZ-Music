@@ -348,18 +348,24 @@ private fun WavySeekBarBody(
                     .height(currentAmplitude)
                     .align(Alignment.CenterStart)
             ) {
+                val primaryWave = wavePath(size = size, progress = progress)
+                val secondaryWave = wavePath(size = size, progress = (progress + 0.18f) % 1f)
                 drawPath(
-                    path = wavePath(
-                        size = size,
-                        progress = progress
-                    ),
+                    path = primaryWave,
+                    color = color.copy(alpha = 0.13f),
+                    style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round)
+                )
+                drawPath(
+                    path = secondaryWave,
+                    color = color.copy(alpha = 0.28f),
+                    style = Stroke(width = 1.35.dp.toPx(), cap = StrokeCap.Round)
+                )
+                drawPath(
+                    path = primaryWave,
                     brush = Brush.horizontalGradient(
-                        colors = listOf(color.copy(alpha = 0.72f), color, color.copy(alpha = 0.92f))
+                        colors = listOf(color.copy(alpha = 0.76f), color, color.copy(alpha = 0.94f))
                     ),
-                    style = Stroke(
-                        width = 3.dp.toPx(),
-                        cap = StrokeCap.Round
-                    )
+                    style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
         }
@@ -438,8 +444,8 @@ private fun MixedSeekBarBody(
             ) {
                 drawPath(
                     path = wavePath(size = size, progress = waveProgress),
-                    color = color.copy(alpha = 0.9f),
-                    style = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
+                    color = color.copy(alpha = 0.92f),
+                    style = Stroke(width = 1.7.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
         }
@@ -604,7 +610,11 @@ private fun Density.wavePath(
 
     val safeScale = scale.coerceAtLeast(1f)
     val safeQuality = quality.coerceAtLeast(0.5f)
-    fun f(x: Float) = (sin(x / safeScale + progressTau) + 0.5f) * height
+    fun f(x: Float): Float {
+        val phase = x / safeScale + progressTau
+        val layered = sin(phase) * 0.62f + sin(phase * 0.52f + 1.1f) * 0.24f + sin(phase * 1.8f - 0.7f) * 0.14f
+        return (0.5f + layered * 0.42f) * height
+    }
 
     moveTo(0f, f(0f))
 
