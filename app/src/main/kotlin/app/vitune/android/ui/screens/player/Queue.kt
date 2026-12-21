@@ -48,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -73,8 +72,6 @@ import app.vitune.android.ui.components.BottomSheet
 import app.vitune.android.ui.components.BottomSheetState
 import app.vitune.android.ui.components.LocalMenuState
 import app.vitune.android.ui.components.MusicBars
-import app.vitune.android.ui.screens.player.PlayerArtworkPalette
-import androidx.compose.animation.animateColorAsState
 import app.vitune.android.ui.components.themed.BaseMediaItemMenu
 import app.vitune.android.ui.components.themed.FloatingActionsContainerWithScrollToTop
 import app.vitune.android.ui.components.themed.HorizontalDivider
@@ -134,11 +131,6 @@ fun Queue(
     windowInsets: WindowInsets = WindowInsets.systemBars
 ) {
     val [colorPalette, typography, _, thumbnailShape] = LocalAppearance.current
-    val artworkAccent by animateColorAsState(
-        targetValue = PlayerArtworkPalette.accent,
-        animationSpec = androidx.compose.animation.core.tween(650),
-        label = "queueBarArtworkAccent"
-    )
     val menuState = LocalMenuState.current
 
     val horizontalBottomPaddingValues = windowInsets
@@ -263,30 +255,16 @@ fun Queue(
             Row(
                 modifier = Modifier
                     .clip(shape)
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(
-                                colorPalette.background2.copy(alpha = 0.88f),
-                                artworkAccent.copy(alpha = 0.13f),
-                                colorPalette.background1.copy(alpha = 0.94f)
-                            )
-                        )
-                    )
+                    .background(colorPalette.background2.copy(alpha = 0.96f))
                     .border(
                         width = 1.dp,
-                        brush = Brush.verticalGradient(
-                            listOf(
-                                Color.White.copy(alpha = 0.22f),
-                                artworkAccent.copy(alpha = 0.28f),
-                                Color.White.copy(alpha = 0.055f)
-                            )
-                        ),
+                        color = colorPalette.text.copy(alpha = 0.08f),
                         shape = shape
                     )
                     .fillMaxSize()
                     .then(innerModifier)
                     .padding(horizontalBottomPaddingValues)
-                    .padding(horizontal = 10.dp, vertical = 2.dp),
+                    .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -298,10 +276,9 @@ fun Queue(
                     color = colorPalette.text,
                     onClick = { layoutState.expandSoft() },
                     modifier = Modifier
-                        .size(38.dp)
-                        .clip(19.dp.roundedShape)
-                        .background(artworkAccent.copy(alpha = 0.16f))
-                        .border(1.dp, Color.White.copy(alpha = 0.13f), 19.dp.roundedShape)
+                        .size(42.dp)
+                        .clip(21.dp.roundedShape)
+                        .background(colorPalette.background1.copy(alpha = 0.72f))
                 )
 
                 Spacer(modifier = Modifier.weight(1f))
