@@ -803,7 +803,15 @@ interface DatabaseAccessor {
     fun raw(supportSQLiteQuery: SupportSQLiteQuery): Int
 
     fun checkpoint() {
-        raw(SimpleSQLiteQuery("PRAGMA wal_checkpoint(FULL)"))
+        internal.openHelper.writableDatabase
+            .query("PRAGMA wal_checkpoint(FULL)")
+            .use { cursor ->
+                if (cursor.moveToFirst()) {
+                    check(cursor.getInt(0) == 0) {
+                        "Database is busy; please try the backup again"
+                    }
+                }
+            }
     }
 }
 
