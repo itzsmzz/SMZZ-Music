@@ -1473,7 +1473,6 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                     }.also { it.exceptionOrNull()?.printStackTrace() }.getOrNull()
                     if (info?.id != mediaId) throw VideoIdMismatchException()
                     val format = info.formats?.firstOrNull { it.formatId == info.formatId }
-                    val contentLength = info.fileSize ?: info.fileSizeApprox
 
                     val uri =
                         runCatching { info.url?.toUri() }.getOrNull() ?: throw UnplayableException()
@@ -1504,10 +1503,10 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
                                 Format(
                                     songId = mediaId,
                                     itag = info.formatId?.toIntOrNull(),
-                                    mimeType = format?.mimeType ?: youtubeFormat?.mimeType,
+                                    mimeType = youtubeFormat?.mimeType,
                                     bitrate = format?.abr?.let { it * 1000 }?.toLong(),
                                     loudnessDb = body?.playerConfig?.audioConfig?.normalizedLoudnessDb,
-                                    contentLength = contentLength,
+                                    contentLength = info.fileSize,
                                     lastModified = youtubeFormat?.lastModified
                                 )
                             )
@@ -1516,13 +1515,13 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
 
                     uriCache.push(
                         key = mediaId,
-                        meta = contentLength,
+                        meta = info.fileSize,
                         uri = uri
                     )
 
                     dataSpec
                         .withUri(uri)
-                        .ranged(contentLength)
+                        .ranged(info.fileSize)
                 }
             }
         }.handleUnknownErrors {
