@@ -313,7 +313,10 @@ fun Lyrics(
                                         Database.upsert(it)
                                     }
                                 }
-                            }                        error =
+                            }
+                        }
+
+                        error =
                             (shouldShowSynchronizedLyrics && lyrics?.synced?.isBlank() == true) ||
                             (!shouldShowSynchronizedLyrics && lyrics?.fixed?.isBlank() == true)
                     }
