@@ -3,6 +3,7 @@ package app.vitune.android.ui.screens.settings
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -22,7 +23,6 @@ import app.vitune.android.query
 import app.vitune.android.service.PlayerService
 import app.vitune.android.transaction
 import app.vitune.android.ui.screens.Route
-import app.vitune.android.utils.intent
 import app.vitune.android.utils.toast
 import kotlinx.coroutines.flow.distinctUntilChanged
 import org.json.JSONArray
@@ -220,7 +220,7 @@ fun DatabaseSettings() = with(DataPreferences) {
 
                 restoredPreferences?.let { restorePreferences(context, it) }
 
-                context.stopService(intent<PlayerService>())
+                context.stopService(Intent(context, PlayerService::class.java))
                 context.toast("Backup restored. MUSIZZZ will restart.")
                 exitProcess(0)
             } catch (error: Throwable) {
