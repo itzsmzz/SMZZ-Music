@@ -282,7 +282,6 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
     override fun onCreate() {
         super.onCreate()
 
-        glyphInterface.tryInit()
         notificationActionReceiver.register(flags = ContextCompat.RECEIVER_EXPORTED)
 
         bitmapProvider = BitmapProvider(
@@ -334,6 +333,9 @@ class PlayerService : InvincibleService(), Player.Listener, PlaybackStatsListene
             setSessionActivity(activityPendingIntent<MainActivity>())
             isActive = true
         }
+
+        // Initialize optional Nothing Glyph support after the player is ready.
+        glyphInterface.tryInit()
 
         coroutineScope.launch {
             var first = true
