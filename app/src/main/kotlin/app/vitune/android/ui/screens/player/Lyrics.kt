@@ -116,6 +116,7 @@ import com.valentinilk.shimmer.shimmer
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -220,15 +221,6 @@ fun Lyrics(
                         ) lyrics = currentLyrics
                         else {
                             val mediaMetadata = currentMediaMetadataProvider()
-                            var duration =
-                                withContext(Dispatchers.Main) { currentDurationProvider() }
-
-                            while (duration == C.TIME_UNSET) {
-                                delay(100.milliseconds)
-                                duration =
-                                    withContext(Dispatchers.Main) { currentDurationProvider() }
-                            }
-
                             val album = mediaMetadata.albumTitle?.toString()
                             val artist = mediaMetadata.artist?.toString().orEmpty()
                             val title = mediaMetadata.title?.toString().orEmpty().let {
@@ -238,35 +230,74 @@ fun Lyrics(
                                 else it
                             }
 
-                            lyrics = null
+                            // Keep any cached half of the lyrics visible while the missing
+                            // version is fetched. This avoids replacing usable lyrics with a
+                            // loading placeholder when only one format is cached.
+                            lyrics = currentLyrics
                             error = false
 
-                            val fixed = currentLyrics?.fixed ?: Innertube
-                                .lyrics(NextBody(videoId = mediaId))
-                                ?.getOrNull()
-                                ?: LrcLib.bestLyrics(
-                                    artist = artist,
-                                    title = title,
-                                    duration = duration.milliseconds,
-                                    album = album,
-                                    synced = false
-                                )?.map { it?.text }?.getOrNull()
+                            // Start duration resolution and the independent providers together.
+                            // Innertube does not need duration, so it can start immediately.
+                            val durationDeferred = async {
+                                var duration = withContext(Dispatchers.Main) {
+                                    currentDurationProvider()
+                                }
 
-                            val synced = currentLyrics?.synced ?: LrcLib.bestLyrics(
-                                artist = artist,
-                                title = title,
-                                duration = duration.milliseconds,
-                                album = album
-                            )?.map { it?.text }?.getOrNull() ?: LrcLib.bestLyrics(
-                                artist = artist,
-                                title = title.split("(")[0].trim(),
-                                duration = duration.milliseconds,
-                                album = album
-                            )?.map { it?.text }?.getOrNull() ?: KuGou.lyrics(
-                                artist = artist,
-                                title = title,
-                                duration = duration / 1000
-                            )?.map { it?.value }?.getOrNull()
+                                while (duration == C.TIME_UNSET) {
+                                    delay(100.milliseconds)
+                                    duration = withContext(Dispatchers.Main) {
+                                        currentDurationProvider()
+                                    }
+                                }
+                                duration
+                            }
+
+                            val innertubeFixedDeferred = async {
+                                currentLyrics?.fixed ?: Innertube
+                                    .lyrics(NextBody(videoId = mediaId))
+                                    ?.getOrNull()
+                            }
+
+                            val plainLrcDeferred = async {
+                                currentLyrics?.fixed ?: run {
+                                    val duration = durationDeferred.await()
+                                    LrcLib.bestLyrics(
+                                        artist = artist,
+                                        title = title,
+                                        duration = duration.milliseconds,
+                                        album = album,
+                                        synced = false
+                                    )?.map { it?.text }?.getOrNull()
+                                }
+                            }
+
+                            val syncedDeferred = async {
+                                currentLyrics?.synced ?: run {
+                                    val duration = durationDeferred.await()
+                                    LrcLib.bestLyrics(
+                                        artist = artist,
+                                        title = title,
+                                        duration = duration.milliseconds,
+                                        album = album
+                                    )?.map { it?.text }?.getOrNull() ?: LrcLib.bestLyrics(
+                                        artist = artist,
+                                        title = title.split("(")[0].trim(),
+                                        duration = duration.milliseconds,
+                                        album = album
+                                    )?.map { it?.text }?.getOrNull() ?: KuGou.lyrics(
+                                        artist = artist,
+                                        title = title,
+                                        duration = duration / 1000
+                                    )?.map { it?.value }?.getOrNull()
+                                }
+                            }
+
+                            // LRCLIB plain and synced lookups now run concurrently. Keep the
+                            // original provider priority for plain lyrics: Innertube first.
+                            val fixed = currentLyrics?.fixed
+                                ?: innertubeFixedDeferred.await()
+                                ?: plainLrcDeferred.await()
+                            val synced = syncedDeferred.await()
 
                             Lyrics(
                                 songId = mediaId,
@@ -274,6 +305,7 @@ fun Lyrics(
                                 synced = synced.orEmpty()
                             ).also {
                                 this@withContext.ensureActive()
+                                lyrics = it
 
                                 transaction {
                                     runCatching {
@@ -281,10 +313,7 @@ fun Lyrics(
                                         Database.upsert(it)
                                     }
                                 }
-                            }
-                        }
-
-                        error =
+                            }                        error =
                             (shouldShowSynchronizedLyrics && lyrics?.synced?.isBlank() == true) ||
                             (!shouldShowSynchronizedLyrics && lyrics?.fixed?.isBlank() == true)
                     }
