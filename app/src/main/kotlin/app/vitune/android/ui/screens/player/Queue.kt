@@ -155,13 +155,14 @@ fun Queue(
         onDragEnd = binder.player::moveMediaItem
     )
 
-    val visibleSuggestions by remember {
-        derivedStateOf {
-            suggestions
-                ?.getOrNull()
-                .orEmpty()
-                .filter { windows.none { window -> window.mediaItem.mediaId == it.mediaId } }
-        }
+    val visibleSuggestions = remember(suggestions, windows) {
+        val queuedMediaIds = windows
+            .mapTo(HashSet(windows.size)) { window -> window.mediaItem.mediaId }
+
+        suggestions
+            ?.getOrNull()
+            .orEmpty()
+            .filter { suggestion -> queuedMediaIds.add(suggestion.mediaId) }
     }
 
     val shouldLoadSuggestions by remember {
