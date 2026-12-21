@@ -162,7 +162,7 @@ fun Queue(
         suggestions
             ?.getOrNull()
             .orEmpty()
-            .filter { suggestion -> queuedMediaIds.add(suggestion.mediaId) }
+            .filter { suggestion -> suggestion.mediaId !in queuedMediaIds }
     }
 
     val shouldLoadSuggestions by remember {
