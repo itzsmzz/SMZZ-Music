@@ -44,22 +44,14 @@ fun StartupMusicNoteAnimation(
     val ripple = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
-        scale.animateTo(
-            targetValue = 1f,
-            animationSpec = spring(
-                dampingRatio = 0.48f,
-                stiffness = Spring.StiffnessMediumLow
-            )
-        )
-        ripple.animateTo(1f, tween(520))
-        repeat(3) {
-            rotation.animateTo(7f, tween(85))
-            rotation.animateTo(-6f, tween(100))
-        }
-        rotation.animateTo(0f, spring(dampingRatio = 0.42f))
-        scale.animateTo(1.06f, spring(dampingRatio = 0.55f))
-        delay(220)
-        alpha.animateTo(0f, tween(320))
+        // Keep the intro short so it adds polish without delaying access to the app.
+        scale.animateTo(1f, tween(180))
+        ripple.animateTo(1f, tween(260))
+        rotation.animateTo(5f, tween(75))
+        rotation.animateTo(0f, tween(95))
+        scale.animateTo(1.04f, spring(dampingRatio = 0.62f))
+        delay(60)
+        alpha.animateTo(0f, tween(160))
         onFinished()
     }
 
