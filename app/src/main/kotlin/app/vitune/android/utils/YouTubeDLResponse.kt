@@ -12,9 +12,7 @@ data class YouTubeDLResponse(
     val url: String? = null,
     val formats: List<Format>? = null,
     @SerialName("filesize")
-    val fileSize: Long? = null,
-    @SerialName("filesize_approx")
-    val fileSizeApprox: Long? = null
+    val fileSize: Long
 ) {
     companion object {
         val json = Json {
@@ -29,12 +27,6 @@ data class YouTubeDLResponse(
         @SerialName("format_id")
         val formatId: String,
         val url: String? = null,
-        val abr: Double? = null,
-        @SerialName("mime_type")
-        val mimeType: String? = null,
-        val width: Int? = null,
-        val height: Int? = null,
-        val vcodec: String? = null,
-        val acodec: String? = null
+        val abr: Double? = null
     )
 }
