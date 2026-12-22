@@ -407,7 +407,7 @@ private fun MediaInfo(media: UiMedia) {
             transitionSpec = { fadeIn() togetherWith fadeOut() },
             label = ""
         ) { title ->
-            FadingRow(modifier = Modifier.fillMaxWidth(0.75f)) {
+            FadingRow(modifier = Modifier.fillMaxWidth()) {
                 BasicText(
                     text = title,
                     style = typography.l.bold,
@@ -424,7 +424,7 @@ private fun MediaInfo(media: UiMedia) {
             state?.let { artists ->
                 FadingRow(
                     modifier = Modifier
-                        .fillMaxWidth(0.75f)
+                        .fillMaxWidth()
                         .heightIn(maxHeight.px.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -455,7 +455,7 @@ private fun MediaInfo(media: UiMedia) {
                     }
                 }
             } ?: FadingRow(
-                modifier = Modifier.fillMaxWidth(0.75f),
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 BasicText(
