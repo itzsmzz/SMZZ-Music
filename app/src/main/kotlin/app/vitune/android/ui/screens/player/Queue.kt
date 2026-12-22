@@ -272,15 +272,21 @@ fun Queue(
                 beforeContent()
                 Spacer(modifier = Modifier.weight(1f))
 
-                IconButton(
-                    icon = R.drawable.playlist,
-                    color = colorPalette.text,
-                    onClick = { layoutState.expandSoft() },
+                Box(
+                    contentAlignment = Alignment.Center,
                     modifier = Modifier
                         .size(42.dp)
                         .clip(21.dp.roundedShape)
                         .background(colorPalette.background1.copy(alpha = 0.72f))
-                )
+                        .clickable(onClick = { layoutState.expandSoft() })
+                ) {
+                    IconButton(
+                        icon = R.drawable.playlist,
+                        color = colorPalette.text,
+                        onClick = { layoutState.expandSoft() },
+                        modifier = Modifier.size(27.dp)
+                    )
+                }
 
                 Spacer(modifier = Modifier.weight(1f))
                 afterContent()
