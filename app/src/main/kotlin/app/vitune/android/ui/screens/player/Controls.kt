@@ -244,73 +244,71 @@ private fun ModernControls(
     modifier: Modifier = Modifier,
     controlHeight: Dp = 64.dp
 ) {
-    val previousButtonContent: @Composable RowScope.() -> Unit = {
-        SkipButton(
-            iconId = R.drawable.play_skip_back,
-            onClick = binder.player::forceSeekToPrevious,
-            modifier = Modifier.weight(1f),
-            offsetOnPress = -DefaultOffset
-        )
-    }
-
-    val likeButtonContent: @Composable RowScope.() -> Unit = {
-        BigIconButton(
-            iconId = if (likedAt == null) R.drawable.heart_outline else R.drawable.heart,
-            onClick = {
-                setLikedAt(if (likedAt == null) System.currentTimeMillis() else null)
-            },
-            modifier = Modifier.weight(1f)
-        )
-    }
+    val (colorPalette) = LocalAppearance.current
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 32.dp)
+            .padding(horizontal = 24.dp)
     ) {
-        Spacer(modifier = Modifier.weight(1f))
         MediaInfo(media)
-        Spacer(modifier = Modifier.weight(1f))
 
+        Spacer(modifier = Modifier.height(20.dp))
+
+        // Keep all three transport controls on the same row.
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(if (PlayerPreferences.showLike) 4.dp else 8.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            if (PlayerPreferences.showLike) previousButtonContent()
+            SkipButton(
+                iconId = R.drawable.play_skip_back,
+                onClick = binder.player::forceSeekToPrevious,
+                modifier = Modifier.weight(1f),
+                offsetOnPress = -DefaultOffset
+            )
+
             PlayButton(
                 radius = playButtonRadius,
                 shouldBePlaying = shouldBePlaying,
                 modifier = Modifier
                     .height(controlHeight)
-                    .weight(if (PlayerPreferences.showLike) 3f else 4f)
+                    .weight(2.4f)
             )
+
             SkipButton(
                 iconId = R.drawable.play_skip_forward,
                 onClick = binder.player::forceSeekToNext,
                 modifier = Modifier.weight(1f)
             )
         }
-        Spacer(modifier = Modifier.weight(1f))
+
+        Spacer(modifier = Modifier.height(16.dp))
+
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            if (PlayerPreferences.showLike) likeButtonContent() else previousButtonContent()
-
-            Column(modifier = Modifier.weight(4f)) {
-                SeekBar(
-                    binder = binder,
-                    position = position,
-                    media = media,
-                    color = seekBarColor
+            if (PlayerPreferences.showLike) {
+                BigIconButton(
+                    iconId = if (likedAt == null) R.drawable.heart_outline else R.drawable.heart,
+                    onClick = {
+                        setLikedAt(if (likedAt == null) System.currentTimeMillis() else null)
+                    },
+                    modifier = Modifier.weight(1f)
                 )
             }
-        }
 
-        Spacer(modifier = Modifier.weight(1f))
+            SeekBar(
+                binder = binder,
+                position = position,
+                media = media,
+                color = seekBarColor,
+                modifier = Modifier.weight(4f)
+            )
+        }
     }
 }
 
