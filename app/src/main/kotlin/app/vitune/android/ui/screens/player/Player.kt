@@ -525,7 +525,21 @@ fun Player(
                 shouldBePlaying = shouldBePlaying,
                 position = position,
                 seekBarColor = adaptiveSeekBarColor,
-                modifier = innerModifier
+                modifier = innerModifier,
+                onShowLyrics = { isShowingLyrics = !isShowingLyrics },
+                onMore = {
+                    val currentMedia = mediaItem
+                    val currentBinder = binder
+                    if (currentMedia != null && currentBinder != null) {
+                        menuState.display {
+                            PlayerMenu(
+                                onDismiss = menuState::hide,
+                                mediaItem = currentMedia,
+                                binder = currentBinder
+                            )
+                        }
+                    }
+                }
             )
         }
 
@@ -570,13 +584,12 @@ fun Player(
                             )
                         )
                 )
-                if (dynamicAtmosphereEnabled) {
-                    DynamicAtmosphere(
-                        artworkUri = metadata?.artworkUri,
-                        modifier = Modifier.fillMaxSize(),
-                        onPrimaryColor = { adaptiveSeekBarColor = it }
-                    )
-                }
+                DynamicAtmosphere(
+                    artworkUri = metadata?.artworkUri,
+                    modifier = Modifier.fillMaxSize(),
+                    onPrimaryColor = { adaptiveSeekBarColor = it },
+                    drawAtmosphere = dynamicAtmosphereEnabled
+                )
             }
 
             if (glassEnabled) {
