@@ -65,6 +65,7 @@ import app.vitune.android.R
 import app.vitune.android.LocalPlayerAwareWindowInsets
 import app.vitune.android.preferences.UIStatePreferences
 import app.vitune.android.ui.screens.player.PlayerArtworkPalette
+import app.vitune.android.ui.components.themed.SnowFill
 import app.vitune.core.ui.LocalAppearance
 import app.vitune.android.utils.center
 import app.vitune.android.utils.semiBold
@@ -493,7 +494,8 @@ fun Scaffold(
                     label = "navigationMorphWidth"
                 )
 
-                // One shared glass pill travels between destinations.
+                // One shared glass pill travels between destinations. The snow is
+                // clipped inside this moving surface, beneath the navigation icons.
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
@@ -514,7 +516,12 @@ fun Scaffold(
                             artworkAccent.copy(alpha = 0.32f),
                             RoundedCornerShape(20.dp)
                         )
-                )
+                ) {
+                    SnowFill(
+                        selectedIndex = activeNavigationIndex,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
 
                 Row(
                     modifier = Modifier.fillMaxSize(),
@@ -612,17 +619,6 @@ fun Scaffold(
                         }
                     }
                 }
-                // Align the snow layer with the dock's outer glass bounds, not the
-                // inset content bounds created by the dock's inner 4dp/6dp padding.
-                // The parent clip keeps the extended edge inside the rounded silhouette.
-                SnowCap(
-                    Modifier
-                        .fillMaxSize()
-                        .graphicsLayer {
-                            translationY = -6.dp.toPx()
-                            scaleX = 1.02f
-                        }
-                )
             }
         }
         AnimatedVisibility(
