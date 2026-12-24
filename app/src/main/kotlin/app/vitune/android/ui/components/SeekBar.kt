@@ -297,9 +297,9 @@ private fun WavySeekBarBody(
     val currentScrubberHeight by transition.animateDp(label = "wavyScrubberHeight") {
         if (it) 20.dp else 15.dp
     }
-
     val fraction = seekFraction(position, range)
     val wavePhase = remember { Animatable(0f) }
+
     LaunchedEffect(isActive) {
         if (isActive) {
             while (true) {
@@ -313,63 +313,68 @@ private fun WavySeekBarBody(
             wavePhase.stop()
         }
     }
-    val waveProgress = wavePhase.value
 
-    Box(
+    Canvas(
         modifier = modifier
+            .fillMaxWidth()
             .padding(horizontal = scrubberRadius)
-            .height(22.dp)
-            .drawWithContent {
-                drawContent()
-                if (poiTimestamp != null && position <= poiTimestamp) {
-                    drawPoi(range = range, position = poiTimestamp, color = color)
-                }
-                drawScrubber(
-                    range = range,
-                    position = position,
-                    color = color,
-                    height = currentScrubberHeight
+            .height(28.dp)
+    ) {
+        val track = wavePath(size = size, progress = wavePhase.value)
+        val trackWidth = 3.2.dp.toPx()
+
+        // Both progress states share one Canvas and one path, preventing
+        // the waveform and scrubber from being laid out at different heights.
+        drawPath(
+            path = track,
+            color = backgroundColor.copy(alpha = 0.58f),
+            style = Stroke(width = trackWidth, cap = StrokeCap.Round)
+        )
+
+        if (fraction > 0f) {
+            clipRect(right = size.width * fraction) {
+                drawPath(
+                    path = track,
+                    brush = Brush.horizontalGradient(
+                        colors = listOf(
+                            color.copy(alpha = 0.82f),
+                            color,
+                            color.copy(alpha = 0.94f)
+                        ),
+                        endX = size.width
+                    ),
+                    style = Stroke(width = trackWidth, cap = StrokeCap.Round)
+                )
+                drawPath(
+                    path = track,
+                    color = color.copy(alpha = 0.16f),
+                    style = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
-    ) {
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(22.dp)
-        ) {
-            val wave = wavePath(size = size, progress = waveProgress)
-            val strokeWidth = 3.2.dp.toPx()
-
-            // Draw the entire unplayed wave first, then paint the played portion
-            // over the exact same path so both halves form one continuous track.
-            drawPath(
-                path = wave,
-                color = backgroundColor.copy(alpha = 0.82f),
-                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
-            )
-
-            if (fraction > 0f) {
-                clipRect(right = size.width * fraction) {
-                    drawPath(
-                        path = wave,
-                        brush = Brush.horizontalGradient(
-                            colors = listOf(
-                                color.copy(alpha = 0.76f),
-                                color,
-                                color.copy(alpha = 0.96f)
-                            ),
-                            endX = size.width
-                        ),
-                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
-                    )
-                    drawPath(
-                        path = wave,
-                        color = color.copy(alpha = 0.18f),
-                        style = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
-                    )
-                }
-            }
         }
+
+        if (poiTimestamp != null && position <= poiTimestamp) {
+            val poiX = seekFraction(poiTimestamp, range) * size.width
+            drawRoundRect(
+                color = color.copy(alpha = 0.55f),
+                topLeft = Offset(poiX - 1.5.dp.toPx(), 0f),
+                size = Size(3.dp.toPx(), size.height),
+                cornerRadius = CornerRadius(1.5.dp.toPx())
+            )
+        }
+
+        val scrubberWidth = 5.dp.toPx()
+        val scrubberHeight = currentScrubberHeight.toPx()
+        val scrubberX = fraction * size.width
+        drawRoundRect(
+            color = color,
+            topLeft = Offset(
+                x = (scrubberX - scrubberWidth / 2f).coerceIn(0f, (size.width - scrubberWidth).coerceAtLeast(0f)),
+                y = (size.height - scrubberHeight) / 2f
+            ),
+            size = Size(scrubberWidth, scrubberHeight),
+            cornerRadius = CornerRadius(scrubberWidth / 2f)
+        )
     }
 
     Duration(
