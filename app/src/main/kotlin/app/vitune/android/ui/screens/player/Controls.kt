@@ -226,14 +226,6 @@ private fun ClassicControls(
                     .size(24.dp)
             )
 
-            IconButton(
-                icon = R.drawable.infinite,
-                enabled = trackLoopEnabled,
-                onClick = { trackLoopEnabled = !trackLoopEnabled },
-                modifier = Modifier
-                    .weight(1f)
-                    .size(24.dp)
-            )
         }
 
         Spacer(modifier = Modifier.weight(1f))
@@ -381,8 +373,7 @@ private fun PlayerActionBar(
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
             IconButton(
                 icon = R.drawable.infinite,
-                color = colorPalette.text,
-                enabled = repeatEnabled,
+                color = if (repeatEnabled) colorPalette.accent else colorPalette.text,
                 onClick = onRepeat,
                 modifier = Modifier.size(24.dp)
             )
