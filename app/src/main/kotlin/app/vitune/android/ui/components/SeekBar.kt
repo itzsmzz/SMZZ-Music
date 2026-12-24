@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
@@ -290,34 +291,28 @@ private fun WavySeekBarBody(
     isActive: Boolean = true,
     scrubberRadius: Dp = 6.dp
 ) = Column {
-    val transition = updateTransition(
-        targetState = isDragging,
-        label = null
-    )
-
-    val currentAmplitude by transition.animateDp(label = "") { if (it) 0.dp else 16.dp }
-    val currentScrubberHeight by transition.animateDp(label = "") { if (it) 20.dp else 15.dp }
+    val transition = updateTransition(targetState = isDragging, label = "wavySeekBar")
+    val currentScrubberHeight by transition.animateDp(label = "wavyScrubberHeight") {
+        if (it) 20.dp else 15.dp
+    }
 
     val fraction = seekFraction(position, range)
-    val progress by rememberInfiniteTransition(label = "").animateFloat(
+    val waveProgress by rememberInfiniteTransition(label = "wavySeekBarMotion").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2000, easing = LinearEasing)),
-        label = ""
+        animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing)),
+        label = "wavySeekBarProgress"
     )
 
     Box(
         modifier = modifier
             .padding(horizontal = scrubberRadius)
+            .height(22.dp)
             .drawWithContent {
                 drawContent()
-
-                if (poiTimestamp != null && position <= poiTimestamp) drawPoi(
-                    range = range,
-                    position = poiTimestamp,
-                    color = color
-                )
-
+                if (poiTimestamp != null && position <= poiTimestamp) {
+                    drawPoi(range = range, position = poiTimestamp, color = color)
+                }
                 drawScrubber(
                     range = range,
                     position = position,
@@ -326,47 +321,42 @@ private fun WavySeekBarBody(
                 )
             }
     ) {
-        Box(
+        Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(6.dp)
+                .height(22.dp)
         ) {
-            Spacer(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .fillMaxWidth(1f - fraction)
-                    .background(
-                        color = backgroundColor,
-                        shape = shape
-                    )
-                    .align(Alignment.CenterEnd)
+            val wave = wavePath(size = size, progress = if (isActive) waveProgress else 0f)
+            val strokeWidth = 3.2.dp.toPx()
+
+            // Draw the entire unplayed wave first, then paint the played portion
+            // over the exact same path so both halves form one continuous track.
+            drawPath(
+                path = wave,
+                color = backgroundColor.copy(alpha = 0.82f),
+                style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
             )
 
-            Canvas(
-                modifier = Modifier
-                    .fillMaxWidth(fraction)
-                    .height(currentAmplitude)
-                    .align(Alignment.CenterStart)
-            ) {
-                val primaryWave = wavePath(size = size, progress = progress)
-                val secondaryWave = wavePath(size = size, progress = (progress + 0.18f) % 1f)
-                drawPath(
-                    path = primaryWave,
-                    color = color.copy(alpha = 0.20f),
-                    style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round)
-                )
-                drawPath(
-                    path = secondaryWave,
-                    color = color.copy(alpha = 0.42f),
-                    style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round)
-                )
-                drawPath(
-                    path = primaryWave,
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(color.copy(alpha = 0.76f), color, color.copy(alpha = 0.94f))
-                    ),
-                    style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round)
-                )
+            if (fraction > 0f) {
+                clipRect(right = size.width * fraction) {
+                    drawPath(
+                        path = wave,
+                        brush = Brush.horizontalGradient(
+                            colors = listOf(
+                                color.copy(alpha = 0.76f),
+                                color,
+                                color.copy(alpha = 0.96f)
+                            ),
+                            endX = size.width
+                        ),
+                        style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                    )
+                    drawPath(
+                        path = wave,
+                        color = color.copy(alpha = 0.18f),
+                        style = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
+                    )
+                }
             }
         }
     }
