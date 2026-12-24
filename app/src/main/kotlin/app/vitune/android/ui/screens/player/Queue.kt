@@ -47,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -122,6 +123,8 @@ fun Queue(
     binder: PlayerService.Binder,
     beforeContent: @Composable RowScope.() -> Unit,
     afterContent: @Composable RowScope.() -> Unit,
+    onRepeat: () -> Unit = {},
+    repeatEnabled: Boolean = false,
     modifier: Modifier = Modifier,
     shape: RoundedCornerShape = RoundedCornerShape(
         topStart = 12.dp,
@@ -255,40 +258,37 @@ fun Queue(
         collapsedContent = { innerModifier ->
             Row(
                 modifier = Modifier
-                    .clip(shape)
-                    .background(colorPalette.background2.copy(alpha = 0.96f))
+                    .clip(RoundedCornerShape(28.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.17f),
+                                colorPalette.background2.copy(alpha = 0.58f),
+                                Color.White.copy(alpha = 0.08f)
+                            )
+                        )
+                    )
                     .border(
                         width = 1.dp,
-                        color = colorPalette.text.copy(alpha = 0.08f),
-                        shape = shape
+                        brush = Brush.verticalGradient(
+                            listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.08f))
+                        ),
+                        shape = RoundedCornerShape(28.dp)
                     )
                     .fillMaxSize()
                     .then(innerModifier)
                     .padding(horizontalBottomPaddingValues)
-                    .padding(horizontal = 12.dp),
+                    .padding(horizontal = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 beforeContent()
-                Spacer(modifier = Modifier.weight(1f))
-
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(21.dp.roundedShape)
-                        .background(colorPalette.background1.copy(alpha = 0.72f))
-                        .clickable(onClick = { layoutState.expandSoft() })
-                ) {
-                    IconButton(
-                        icon = R.drawable.playlist,
-                        color = colorPalette.text,
-                        onClick = { layoutState.expandSoft() },
-                        modifier = Modifier.size(27.dp)
-                    )
-                }
-
-                Spacer(modifier = Modifier.weight(1f))
+                IconButton(
+                    icon = R.drawable.infinite,
+                    color = if (repeatEnabled) colorPalette.accent else colorPalette.text,
+                    onClick = onRepeat,
+                    modifier = Modifier.size(24.dp)
+                )
                 afterContent()
             }
         }
