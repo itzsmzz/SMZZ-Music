@@ -87,7 +87,9 @@ fun Controls(
     position: Long,
     seekBarColor: androidx.compose.ui.graphics.Color,
     modifier: Modifier = Modifier,
-    layout: PlayerPreferences.PlayerLayout = PlayerPreferences.playerLayout
+    layout: PlayerPreferences.PlayerLayout = PlayerPreferences.playerLayout,
+    onShowLyrics: () -> Unit = {},
+    onMore: () -> Unit = {}
 ) {
     val shouldBePlayingTransition = updateTransition(
         targetState = shouldBePlaying,
@@ -110,7 +112,9 @@ fun Controls(
             likedAt = likedAt,
             setLikedAt = setLikedAt,
             playButtonRadius = playButtonRadius,
-            modifier = modifier
+            modifier = modifier,
+            onShowLyrics = onShowLyrics,
+            onMore = onMore
         )
 
         PlayerPreferences.PlayerLayout.New -> ModernControls(
@@ -122,7 +126,9 @@ fun Controls(
             likedAt = likedAt,
             setLikedAt = setLikedAt,
             playButtonRadius = playButtonRadius,
-            modifier = modifier
+            modifier = modifier,
+            onShowLyrics = onShowLyrics,
+            onMore = onMore
         )
     }
 }
@@ -137,7 +143,9 @@ private fun ClassicControls(
     likedAt: Long?,
     setLikedAt: (Long?) -> Unit,
     playButtonRadius: Dp,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onShowLyrics: () -> Unit,
+    onMore: () -> Unit
 ) = with(PlayerPreferences) {
     val (colorPalette) = LocalAppearance.current
 
@@ -155,7 +163,8 @@ private fun ClassicControls(
             position = position,
             media = media,
             color = seekBarColor,
-            alwaysShowDuration = true
+            alwaysShowDuration = true,
+            style = PlayerPreferences.SeekBarStyle.Wavy
         )
         Spacer(modifier = Modifier.weight(1f))
 
@@ -228,6 +237,12 @@ private fun ClassicControls(
         }
 
         Spacer(modifier = Modifier.weight(1f))
+        PlayerActionBar(
+            onShowLyrics = onShowLyrics,
+            onRepeat = { trackLoopEnabled = !trackLoopEnabled },
+            repeatEnabled = trackLoopEnabled,
+            onMore = onMore
+        )
     }
 }
 
@@ -242,6 +257,8 @@ private fun ModernControls(
     setLikedAt: (Long?) -> Unit,
     playButtonRadius: Dp,
     modifier: Modifier = Modifier,
+    onShowLyrics: () -> Unit,
+    onMore: () -> Unit,
     controlHeight: Dp = 64.dp
 ) {
     val (colorPalette) = LocalAppearance.current
@@ -306,7 +323,76 @@ private fun ModernControls(
                 position = position,
                 media = media,
                 color = seekBarColor,
-                modifier = Modifier.weight(4f)
+                modifier = Modifier.weight(4f),
+                style = PlayerPreferences.SeekBarStyle.Wavy
+            )
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+        PlayerActionBar(
+            onShowLyrics = onShowLyrics,
+            onRepeat = { PlayerPreferences.trackLoopEnabled = !PlayerPreferences.trackLoopEnabled },
+            repeatEnabled = PlayerPreferences.trackLoopEnabled,
+            onMore = onMore
+        )
+    }
+}
+
+@Composable
+private fun PlayerActionBar(
+    onShowLyrics: () -> Unit,
+    onRepeat: () -> Unit,
+    repeatEnabled: Boolean,
+    onMore: () -> Unit
+) {
+    val (colorPalette, typography) = LocalAppearance.current
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .clip(24.dp.roundedShape)
+            .background(
+                Brush.verticalGradient(
+                    listOf(
+                        Color.White.copy(alpha = 0.16f),
+                        colorPalette.background2.copy(alpha = 0.46f),
+                        Color.White.copy(alpha = 0.07f)
+                    )
+                )
+            )
+            .border(
+                1.dp,
+                Brush.verticalGradient(
+                    listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.08f))
+                ),
+                24.dp.roundedShape
+            )
+            .padding(horizontal = 12.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceEvenly,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier.weight(1f).clip(16.dp.roundedShape).clickable(onClick = onShowLyrics),
+            contentAlignment = Alignment.Center
+        ) {
+            BasicText(text = "Lyrics", style = typography.s.semiBold.copy(color = colorPalette.text))
+        }
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            IconButton(
+                icon = R.drawable.infinite,
+                color = colorPalette.text,
+                enabled = repeatEnabled,
+                onClick = onRepeat,
+                modifier = Modifier.size(24.dp)
+            )
+        }
+        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+            IconButton(
+                icon = R.drawable.ellipsis_horizontal,
+                color = colorPalette.text,
+                onClick = onMore,
+                modifier = Modifier.size(24.dp)
             )
         }
     }
