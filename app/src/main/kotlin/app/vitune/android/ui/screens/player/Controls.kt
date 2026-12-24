@@ -251,13 +251,12 @@ private fun ModernControls(
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.SpaceBetween,
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 24.dp)
     ) {
         MediaInfo(media)
-
-        Spacer(modifier = Modifier.height(20.dp))
 
         // Keep all three transport controls on the same row.
         Row(
@@ -287,7 +286,6 @@ private fun ModernControls(
             )
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
 
         Row(
             modifier = Modifier.fillMaxWidth(),
