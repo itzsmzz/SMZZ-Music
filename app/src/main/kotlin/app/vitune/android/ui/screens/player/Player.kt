@@ -505,10 +505,6 @@ fun Player(
                     modifier = Modifier.padding(bottom = 12.dp)
                 ) {
                     SecondaryTextButton(
-                        text = stringResource(R.string.lyrics),
-                        onClick = { isShowingLyrics = !isShowingLyrics }
-                    )
-                    SecondaryTextButton(
                         text = "Ambient",
                         onClick = { isAmbientMode = true }
                     )
@@ -524,7 +520,7 @@ fun Player(
                 setLikedAt = { likedAt = it },
                 shouldBePlaying = shouldBePlaying,
                 position = position,
-                seekBarColor = adaptiveSeekBarColor,
+                seekBarColor = miniPlayerAccent,
                 modifier = innerModifier,
                 onShowLyrics = { isShowingLyrics = !isShowingLyrics },
                 onMore = {
@@ -542,6 +538,15 @@ fun Player(
                 }
             )
         }
+
+        // Always extract the current artwork palette so the shared seek bar
+        // remains album-art reactive even when atmosphere visuals are disabled.
+        DynamicAtmosphere(
+            artworkUri = metadata?.artworkUri,
+            modifier = Modifier.fillMaxSize(),
+            onPrimaryColor = { adaptiveSeekBarColor = it },
+            drawAtmosphere = dynamicAtmosphereEnabled
+        )
 
         Box(
             modifier = Modifier
