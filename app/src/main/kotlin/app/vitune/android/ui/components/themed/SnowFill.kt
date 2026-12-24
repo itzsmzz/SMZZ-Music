@@ -1,5 +1,10 @@
 package app.vitune.android.ui.components.themed
 
+import android.content.Context
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -10,6 +15,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -21,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -28,7 +35,8 @@ import kotlin.math.sin
 
 /**
  * A shallow bed of loose snow contained by the selected navigation capsule.
- * Its surface sloshes opposite the pill's horizontal movement, then settles.
+ * The accelerometer drives its slope and drift when the device is tilted;
+ * tab changes add a short inertial slosh as the capsule moves.
  */
 @Composable
 fun SnowFill(
@@ -37,18 +45,48 @@ fun SnowFill(
 ) {
     var previousIndex by remember { mutableIntStateOf(selectedIndex) }
     var movement by remember { mutableFloatStateOf(0f) }
+    var deviceTilt by remember { mutableFloatStateOf(0f) }
+    val context = LocalContext.current
+
+    // Read the physical device tilt. No permission is required for the
+    // standard accelerometer; gracefully keep the snow still if unavailable.
+    DisposableEffect(context) {
+        val manager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
+        val sensor = manager?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+        var filteredTilt = 0f
+        val listener = object : SensorEventListener {
+            override fun onSensorChanged(event: SensorEvent) {
+                if (event.values.size < 2) return
+                // X gravity changes as the phone rolls left/right in portrait.
+                val rawTilt = (event.values[0] / 6.0f).coerceIn(-1f, 1f)
+                filteredTilt = filteredTilt * 0.82f + rawTilt * 0.18f
+                deviceTilt = filteredTilt
+            }
+
+            override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
+        }
+
+        if (sensor != null) {
+            manager.registerListener(listener, sensor, SensorManager.SENSOR_DELAY_GAME)
+        }
+
+        onDispose {
+            manager?.unregisterListener(listener)
+        }
+    }
 
     LaunchedEffect(selectedIndex) {
-        movement = (selectedIndex - previousIndex).coerceIn(-1, 1).toFloat()
+        movement = ((selectedIndex - previousIndex) * 0.85f).coerceIn(-1f, 1f)
         previousIndex = selectedIndex
-        delay(260)
+        delay(420)
         movement = 0f
     }
 
+    val targetSlosh = (deviceTilt + movement).coerceIn(-1f, 1f)
     val slosh by animateFloatAsState(
-        targetValue = movement,
+        targetValue = targetSlosh,
         animationSpec = spring(
-            dampingRatio = 0.48f,
+            dampingRatio = 0.72f,
             stiffness = Spring.StiffnessLow
         ),
         label = "navigationSnowSlosh"
@@ -67,9 +105,9 @@ fun SnowFill(
         if (width <= 0f || height <= 0f) return@Canvas
 
         val baseY = height * 0.66f
-        val slope = slosh * height * 0.15f
+        val slope = slosh * height * 0.20f
         val wave = height * 0.018f
-        val drift = slosh * width * 0.035f + sin(phase) * width * 0.004f
+        val drift = slosh * width * 0.065f + sin(phase) * width * 0.004f
 
         fun surfaceY(x: Float): Float {
             val normalized = x / width
@@ -77,7 +115,6 @@ fun SnowFill(
                 sin(normalized * 2.4f * PI.toFloat() + phase * 0.42f) * wave
         }
 
-        // Soft icy shadow just above the snowline adds depth against the glass.
         val shadow = Path().apply {
             moveTo(0f, surfaceY(0f) - height * 0.025f)
             cubicTo(
@@ -120,7 +157,6 @@ fun SnowFill(
             )
         )
 
-        // Fine, uneven crystals along the surface; positions remain deterministic.
         val crystalPositions = listOf(
             0.08f to 0.02f, 0.17f to 0.07f, 0.29f to 0.01f,
             0.41f to 0.06f, 0.55f to 0.015f, 0.67f to 0.065f,
@@ -137,11 +173,11 @@ fun SnowFill(
             )
         }
 
-        // A few tiny loose flakes drift and settle with the moving snow bed.
         repeat(5) { index ->
             val fraction = (0.13f + index * 0.17f + sin(phase + index) * 0.012f)
                 .coerceIn(0.04f, 0.96f)
-            val x = (width * fraction + drift).coerceIn(1.dp.toPx(), width - 1.dp.toPx())
+            val x = (width * fraction + drift)
+                .coerceIn(1.dp.toPx(), width - 1.dp.toPx())
             val y = surfaceY(x) + height * (0.12f + (index % 2) * 0.10f)
             drawCircle(
                 color = Color.White.copy(alpha = 0.50f - index * 0.045f),
