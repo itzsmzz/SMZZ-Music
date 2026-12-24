@@ -1,6 +1,7 @@
 package app.vitune.android.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.animateFloat
@@ -29,6 +30,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -297,12 +299,21 @@ private fun WavySeekBarBody(
     }
 
     val fraction = seekFraction(position, range)
-    val waveProgress by rememberInfiniteTransition(label = "wavySeekBarMotion").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing)),
-        label = "wavySeekBarProgress"
-    )
+    val wavePhase = remember { Animatable(0f) }
+    LaunchedEffect(isActive) {
+        if (isActive) {
+            while (true) {
+                wavePhase.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(2200, easing = LinearEasing)
+                )
+                wavePhase.snapTo(0f)
+            }
+        } else {
+            wavePhase.stop()
+        }
+    }
+    val waveProgress = wavePhase.value
 
     Box(
         modifier = modifier
@@ -326,7 +337,7 @@ private fun WavySeekBarBody(
                 .fillMaxWidth()
                 .height(22.dp)
         ) {
-            val wave = wavePath(size = size, progress = if (isActive) waveProgress else 0f)
+            val wave = wavePath(size = size, progress = waveProgress)
             val strokeWidth = 3.2.dp.toPx()
 
             // Draw the entire unplayed wave first, then paint the played portion
@@ -387,12 +398,21 @@ private fun MixedSeekBarBody(
     val barHeight by transition.animateDp(label = "mixedBarHeight") { if (it) 5.dp else 4.dp }
     val scrubberHeight by transition.animateDp(label = "mixedScrubberHeight") { if (it) 20.dp else 15.dp }
     val fraction = seekFraction(position, range)
-    val waveProgress by rememberInfiniteTransition(label = "mixedWave").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2200, easing = LinearEasing)),
-        label = "mixedWaveProgress"
-    )
+    val wavePhase = remember { Animatable(0f) }
+    LaunchedEffect(isActive) {
+        if (isActive) {
+            while (true) {
+                wavePhase.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(2200, easing = LinearEasing)
+                )
+                wavePhase.snapTo(0f)
+            }
+        } else {
+            wavePhase.stop()
+        }
+    }
+    val waveProgress = wavePhase.value
 
     Box(
         modifier = modifier
