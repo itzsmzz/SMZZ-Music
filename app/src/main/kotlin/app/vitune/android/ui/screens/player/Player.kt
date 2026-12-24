@@ -539,15 +539,6 @@ fun Player(
             )
         }
 
-        // Always extract the current artwork palette so the shared seek bar
-        // remains album-art reactive even when atmosphere visuals are disabled.
-        DynamicAtmosphere(
-            artworkUri = metadata?.artworkUri,
-            modifier = Modifier.fillMaxSize(),
-            onPrimaryColor = { adaptiveSeekBarColor = it },
-            drawAtmosphere = dynamicAtmosphereEnabled
-        )
-
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -559,6 +550,15 @@ fun Player(
                     )
                 )
         ) {
+            // Keep palette extraction inside the player surface so enabled
+            // atmosphere visuals render above its background, not behind it.
+            DynamicAtmosphere(
+                artworkUri = metadata?.artworkUri,
+                modifier = Modifier.fillMaxSize(),
+                onPrimaryColor = { adaptiveSeekBarColor = it },
+                drawAtmosphere = dynamicAtmosphereEnabled
+            )
+
             if (dynamicAtmosphereEnabled || glassEnabled) {
                 // Artwork blur is confined to the player surface; no full-screen window blur.
                 metadata?.artworkUri?.let { artworkUri ->
