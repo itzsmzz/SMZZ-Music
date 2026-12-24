@@ -164,6 +164,7 @@ private fun ClassicControls(
             media = media,
             color = seekBarColor,
             alwaysShowDuration = true,
+            isActive = shouldBePlaying,
             style = PlayerPreferences.SeekBarStyle.Wavy
         )
         Spacer(modifier = Modifier.weight(1f))
@@ -309,6 +310,7 @@ private fun ModernControls(
                 media = media,
                 color = seekBarColor,
                 modifier = Modifier.weight(4f),
+                isActive = shouldBePlaying,
                 style = PlayerPreferences.SeekBarStyle.Wavy
             )
         }
