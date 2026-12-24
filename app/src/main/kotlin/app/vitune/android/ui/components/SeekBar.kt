@@ -295,7 +295,7 @@ private fun WavySeekBarBody(
         label = null
     )
 
-    val currentAmplitude by transition.animateDp(label = "") { if (it || !isActive) 0.dp else 2.dp }
+    val currentAmplitude by transition.animateDp(label = "") { if (it) 0.dp else 16.dp }
     val currentScrubberHeight by transition.animateDp(label = "") { if (it) 20.dp else 15.dp }
 
     val fraction = seekFraction(position, range)
@@ -352,20 +352,20 @@ private fun WavySeekBarBody(
                 val secondaryWave = wavePath(size = size, progress = (progress + 0.18f) % 1f)
                 drawPath(
                     path = primaryWave,
-                    color = color.copy(alpha = 0.13f),
+                    color = color.copy(alpha = 0.20f),
                     style = Stroke(width = 7.dp.toPx(), cap = StrokeCap.Round)
                 )
                 drawPath(
                     path = secondaryWave,
-                    color = color.copy(alpha = 0.28f),
-                    style = Stroke(width = 1.35.dp.toPx(), cap = StrokeCap.Round)
+                    color = color.copy(alpha = 0.42f),
+                    style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round)
                 )
                 drawPath(
                     path = primaryWave,
                     brush = Brush.horizontalGradient(
                         colors = listOf(color.copy(alpha = 0.76f), color, color.copy(alpha = 0.94f))
                     ),
-                    style = Stroke(width = 2.8.dp.toPx(), cap = StrokeCap.Round)
+                    style = Stroke(width = 3.2.dp.toPx(), cap = StrokeCap.Round)
                 )
             }
         }
