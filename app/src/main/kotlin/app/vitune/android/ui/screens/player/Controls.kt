@@ -228,13 +228,6 @@ private fun ClassicControls(
 
         }
 
-        Spacer(modifier = Modifier.weight(1f))
-        PlayerActionBar(
-            onShowLyrics = onShowLyrics,
-            onRepeat = { trackLoopEnabled = !trackLoopEnabled },
-            repeatEnabled = trackLoopEnabled,
-            onMore = onMore
-        )
     }
 }
 
@@ -320,72 +313,6 @@ private fun ModernControls(
             )
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
-        PlayerActionBar(
-            onShowLyrics = onShowLyrics,
-            onRepeat = { PlayerPreferences.trackLoopEnabled = !PlayerPreferences.trackLoopEnabled },
-            repeatEnabled = PlayerPreferences.trackLoopEnabled,
-            onMore = onMore
-        )
-    }
-}
-
-@Composable
-private fun PlayerActionBar(
-    onShowLyrics: () -> Unit,
-    onRepeat: () -> Unit,
-    repeatEnabled: Boolean,
-    onMore: () -> Unit
-) {
-    val (colorPalette, typography) = LocalAppearance.current
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .clip(24.dp.roundedShape)
-            .background(
-                Brush.verticalGradient(
-                    listOf(
-                        Color.White.copy(alpha = 0.16f),
-                        colorPalette.background2.copy(alpha = 0.46f),
-                        Color.White.copy(alpha = 0.07f)
-                    )
-                )
-            )
-            .border(
-                1.dp,
-                Brush.verticalGradient(
-                    listOf(Color.White.copy(alpha = 0.30f), Color.White.copy(alpha = 0.08f))
-                ),
-                24.dp.roundedShape
-            )
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.SpaceEvenly,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Box(
-            modifier = Modifier.weight(1f).clip(16.dp.roundedShape).clickable(onClick = onShowLyrics),
-            contentAlignment = Alignment.Center
-        ) {
-            BasicText(text = "Lyrics", style = typography.s.semiBold.copy(color = colorPalette.text))
-        }
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconButton(
-                icon = R.drawable.infinite,
-                color = if (repeatEnabled) colorPalette.accent else colorPalette.text,
-                onClick = onRepeat,
-                modifier = Modifier.size(24.dp)
-            )
-        }
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconButton(
-                icon = R.drawable.ellipsis_horizontal,
-                color = colorPalette.text,
-                onClick = onMore,
-                modifier = Modifier.size(24.dp)
-            )
-        }
     }
 }
 
