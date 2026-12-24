@@ -956,26 +956,14 @@ fun Player(
             layoutState = playerBottomSheetState,
             binder = binder,
             beforeContent = {
-                if (playerLayout == PlayerPreferences.PlayerLayout.New) {
-                    IconButton(
-                        onClick = { trackLoopEnabled = !trackLoopEnabled },
-                        icon = R.drawable.infinite,
-                        enabled = trackLoopEnabled,
-                        modifier = Modifier
-                            .padding(vertical = 8.dp)
-                            .size(20.dp)
-                    )
-                } else Spacer(modifier = Modifier.width(20.dp))
-
-                IconButton(
-                    onClick = { isArtworkFullscreen = true },
-                    icon = R.drawable.expand,
-                    color = colorPalette.text,
-                    modifier = Modifier
-                        .padding(vertical = 8.dp)
-                        .size(20.dp)
+                androidx.compose.foundation.text.BasicText(
+                    text = "Lyrics",
+                    style = typography.s.semiBold.copy(color = colorPalette.text),
+                    modifier = Modifier.clickable { isShowingLyrics = !isShowingLyrics }
                 )
             },
+            onRepeat = { trackLoopEnabled = !trackLoopEnabled },
+            repeatEnabled = trackLoopEnabled,
             afterContent = {
                 IconButton(
                     icon = R.drawable.ellipsis_horizontal,
