@@ -60,7 +60,8 @@ internal object PlayerArtworkPalette {
 internal fun DynamicAtmosphere(
     artworkUri: Uri?,
     modifier: Modifier = Modifier,
-    onPrimaryColor: (Color) -> Unit = {}
+    onPrimaryColor: (Color) -> Unit = {},
+    drawAtmosphere: Boolean = true
 ) {
     val context = LocalContext.current
     val intensity = PlayerPreferences.atmosphereIntensity.coerceIn(0.15f, 1f)
@@ -181,7 +182,7 @@ internal fun DynamicAtmosphere(
         label = "reflection"
     )
 
-    Canvas(modifier = modifier) {
+    if (drawAtmosphere) Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
         val max = size.maxDimension
