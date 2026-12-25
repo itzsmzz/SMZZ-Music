@@ -548,6 +548,13 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
     val completedWordIndex =
         if (isCurrentWordLine) synchronizedWordLyrics?.completedWordIndex ?: -1
         else -1
+    val rawWordProgress = if (isCurrentWordLine) synchronizedWordLyrics?.wordProgress ?: 0f else 0f
+    val animatedWordProgress by animateFloatAsState(
+        targetValue = rawWordProgress.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = 85, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+        label = "musizzzWordFill"
+    )
+    val wordPulse = 1f + (animatedWordProgress * (1f - animatedWordProgress) * 0.12f)
 
     val isActiveLine = index == synchronizedLyrics.index
     val activeLineColor = when (PlayerPreferences.lyricsColorMode) {
@@ -590,7 +597,7 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
 
                 val fillProgress = when {
                     wordIndex <= completedWordIndex -> 1f
-                    wordIndex == activeWordIndex -> synchronizedWordLyrics?.wordProgress ?: 0f
+                    wordIndex == activeWordIndex -> animatedWordProgress
                     else -> 0f
                 }.coerceIn(0f, 1f)
                 val split = fillProgress.coerceIn(0.001f, 0.999f)
@@ -627,8 +634,8 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
     style = typography.xs.center.medium.color(color).copy(fontSize = typography.xs.fontSize * lyricsTextScale),
     modifier = Modifier
         .graphicsLayer {
-            scaleX = lineEmphasis
-            scaleY = lineEmphasis
+            scaleX = lineEmphasis * if (isCurrentWordLine && activeWordIndex >= 0) wordPulse else 1f
+            scaleY = lineEmphasis * if (isCurrentWordLine && activeWordIndex >= 0) wordPulse else 1f
             alpha = when {
                 PlayerPreferences.lyricsAnimationStyle == PlayerPreferences.LyricsAnimationStyle.Fade && !isActiveLine -> 0.35f
                 PlayerPreferences.lyricsDimInactiveLines -> 0.68f + (lineEmphasis * 0.32f)
