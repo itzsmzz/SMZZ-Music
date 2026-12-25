@@ -328,7 +328,8 @@ private fun WavySeekBarBody(
                 drawPath(
                     path = wavePath(
                         size = size,
-                        progress = progress
+                        // Freeze the waveform when playback is paused or stopped.
+                        progress = if (isActive) progress else 0f
                     ),
                     color = color,
                     style = Stroke(
