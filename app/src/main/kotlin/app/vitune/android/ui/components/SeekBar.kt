@@ -282,7 +282,8 @@ private fun WavySeekBarBody(
     val currentAmplitude by transition.animateDp(label = "") { if (it || !isActive) 0.dp else 2.dp }
     val currentScrubberHeight by transition.animateDp(label = "") { if (it) 20.dp else 15.dp }
 
-    val fraction = (position - range.start) / (range.endInclusive - range.start).toFloat()
+    val fraction = if (range.endInclusive <= range.start) 0f else
+        ((position - range.start) / (range.endInclusive - range.start).toFloat()).coerceIn(0f, 1f)
     val progress by rememberInfiniteTransition(label = "").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
@@ -328,7 +329,7 @@ private fun WavySeekBarBody(
 
             Spacer(
                 modifier = Modifier
-                    .fillMaxHeight()
+                    .height(2.dp)
                     .fillMaxWidth(1f - fraction)
                     .background(
                         color = backgroundColor,
@@ -340,7 +341,7 @@ private fun WavySeekBarBody(
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth(fraction)
-                    .height(16.dp)
+                    .height(6.dp)
                     .align(Alignment.CenterStart)
             ) {
                 drawPath(
