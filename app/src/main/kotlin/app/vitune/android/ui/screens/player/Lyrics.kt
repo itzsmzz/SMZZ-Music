@@ -60,6 +60,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.ColorFilter
@@ -546,12 +547,8 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
         if (isCurrentWordLine) synchronizedWordLyrics?.wordIndex ?: -1
         else -1
 
-    val completedWordIndex =
-        if (isCurrentWordLine) synchronizedWordLyrics?.completedWordIndex ?: -1
-        else -1
-    val rawWordProgress = if (isCurrentWordLine) synchronizedWordLyrics?.wordProgress ?: 0f else 0f
-    // Follow the playback clock directly; a second animation layer adds audible-sync lag.
-    val playbackWordProgress = rawWordProgress.coerceIn(0f, 1f)
+    // Word highlighting follows timestamp boundaries, matching the clean karaoke
+    // treatment: completed/current words are fully bright; upcoming words stay muted.
 
     val isActiveLine = index == synchronizedLyrics.index
     val activeLineColor = when (PlayerPreferences.lyricsColorMode) {
@@ -590,12 +587,14 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                             FlowRow(
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .blur(if (isActiveLine) 0.dp else 3.dp)
                                     .graphicsLayer {
                                         scaleX = lineEmphasis
                                         scaleY = lineEmphasis
                                         alpha = when {
                                             PlayerPreferences.lyricsAnimationStyle == PlayerPreferences.LyricsAnimationStyle.Fade && !isActiveLine -> 0.35f
                                             PlayerPreferences.lyricsDimInactiveLines -> 0.68f + (lineEmphasis * 0.32f)
+                                            !isActiveLine -> 0.58f
                                             else -> 1f
                                         }
                                     }
@@ -604,37 +603,16 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 wordLines[wordLineIndex].words.forEachIndexed { wordIndex, word ->
-                                    val fillProgress = when {
-                                        wordIndex <= completedWordIndex -> 1f
-                                        wordIndex == activeWordIndex -> playbackWordProgress
-                                        else -> 0f
-                                    }.coerceIn(0f, 1f)
-                                    val fillColor = if (PlayerPreferences.lyricsColorMode == PlayerPreferences.LyricsColorMode.RGB) {
-                                        rgbPrimary
-                                    } else activeLineColor
+                                    val wordHasStarted = isCurrentWordLine && wordIndex <= activeWordIndex
                                     val wordText = buildAnnotatedString {
-                                        val wordStyle = when {
-                                            fillProgress >= 1f -> SpanStyle(
-                                                fontWeight = FontWeight.Bold,
-                                                color = activeLineColor
+                                        withStyle(
+                                            SpanStyle(
+                                                fontWeight = if (wordHasStarted) FontWeight.Bold else FontWeight.Medium,
+                                                color = if (wordHasStarted) activeLineColor else inactiveLineColor
                                             )
-                                            fillProgress <= 0f -> SpanStyle(
-                                                fontWeight = FontWeight.Medium,
-                                                color = inactiveLineColor
-                                            )
-                                            else -> SpanStyle(
-                                                fontWeight = FontWeight.Bold,
-                                                brush = Brush.horizontalGradient(
-                                                    colorStops = arrayOf(
-                                                        0f to fillColor,
-                                                        fillProgress to fillColor,
-                                                        (fillProgress + 0.002f).coerceAtMost(1f) to inactiveLineColor,
-                                                        1f to inactiveLineColor
-                                                    )
-                                                )
-                                            )
+                                        ) {
+                                            append(word.text)
                                         }
-                                        withStyle(wordStyle) { append(word.text) }
                                     }
                                     BasicText(
                                         text = wordText,
@@ -650,12 +628,14 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                                 fontSize = typography.xs.fontSize * lyricsTextScale
                             ),
                             modifier = Modifier
+                                .blur(if (isActiveLine) 0.dp else 3.dp)
                                 .graphicsLayer {
                                     scaleX = lineEmphasis
                                     scaleY = lineEmphasis
                                     alpha = when {
                                         PlayerPreferences.lyricsAnimationStyle == PlayerPreferences.LyricsAnimationStyle.Fade && !isActiveLine -> 0.35f
                                         PlayerPreferences.lyricsDimInactiveLines -> 0.68f + (lineEmphasis * 0.32f)
+                                        !isActiveLine -> 0.58f
                                         else -> 1f
                                     }
                                 }
