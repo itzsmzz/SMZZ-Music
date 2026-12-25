@@ -319,25 +319,6 @@ private fun WavySeekBarBody(
                 .height(16.dp)
                 .align(Alignment.Center)
         ) {
-            Spacer(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(2.dp)
-                    .background(backgroundColor, shape)
-                    .align(Alignment.Center)
-            )
-
-            Spacer(
-                modifier = Modifier
-                    .height(2.dp)
-                    .fillMaxWidth(1f - fraction)
-                    .background(
-                        color = backgroundColor,
-                        shape = shape
-                    )
-                    .align(Alignment.CenterEnd)
-            )
-
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth(fraction)
