@@ -127,7 +127,8 @@ fun SeekBar(
                 color = color,
                 backgroundColor = backgroundColor,
                 showDuration = alwaysShowDuration || scrubbingPosition != null,
-                modifier = innerModifier,
+                modifier = modifier,
+                trackModifier = innerModifier,
                 scrubberRadius = scrubberRadius,
                 shape = shape
             )
@@ -141,7 +142,8 @@ fun SeekBar(
                 isDragging = isDragging,
                 color = color,
                 backgroundColor = backgroundColor,
-                modifier = innerModifier,
+                modifier = modifier,
+                trackModifier = innerModifier,
                 scrubberRadius = scrubberRadius,
                 shape = shape,
                 showDuration = alwaysShowDuration || scrubbingPosition != null,
@@ -159,7 +161,8 @@ fun SeekBar(
                 isDragging = isDragging,
                 color = color,
                 backgroundColor = backgroundColor,
-                modifier = innerModifier,
+                modifier = modifier,
+                trackModifier = innerModifier,
                 scrubberRadius = scrubberRadius,
                 shape = shape,
                 showDuration = alwaysShowDuration || scrubbingPosition != null,
@@ -181,11 +184,12 @@ private fun ClassicSeekBarBody(
     shape: Shape,
     showDuration: Boolean,
     modifier: Modifier = Modifier,
+    trackModifier: Modifier = Modifier,
     range: ClosedRange<Long> = 0L..duration,
     barHeight: Dp = 3.dp,
     scrubberColor: Color = color,
     drawSteps: Boolean = false
-) = Column {
+) = Column(modifier = modifier.fillMaxWidth()) {
     val transition = updateTransition(
         targetState = isDragging,
         label = null
@@ -195,7 +199,8 @@ private fun ClassicSeekBarBody(
     val currentScrubberRadius by transition.animateDp(label = "") { if (it) 0.dp else scrubberRadius }
 
     Box(
-        modifier = modifier
+        modifier = trackModifier
+            .fillMaxWidth()
             .padding(horizontal = scrubberRadius)
             .drawWithContent {
                 drawContent()
@@ -264,10 +269,11 @@ private fun WavySeekBarBody(
     shape: Shape,
     showDuration: Boolean,
     modifier: Modifier = Modifier,
+    trackModifier: Modifier = Modifier,
     range: ClosedRange<Long> = 0L..duration,
     isActive: Boolean = true,
     scrubberRadius: Dp = 6.dp
-) = Column {
+) = Column(modifier = modifier.fillMaxWidth()) {
     val transition = updateTransition(
         targetState = isDragging,
         label = null
@@ -285,8 +291,10 @@ private fun WavySeekBarBody(
     )
 
     Box(
-        modifier = modifier
+        modifier = trackModifier
+            .fillMaxWidth()
             .padding(horizontal = scrubberRadius)
+            .height(22.dp)
             .drawWithContent {
                 drawContent()
 
@@ -307,8 +315,17 @@ private fun WavySeekBarBody(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(6.dp)
+                .height(16.dp)
+                .align(Alignment.Center)
         ) {
+            Spacer(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(2.dp)
+                    .background(backgroundColor, shape)
+                    .align(Alignment.Center)
+            )
+
             Spacer(
                 modifier = Modifier
                     .fillMaxHeight()
@@ -323,7 +340,7 @@ private fun WavySeekBarBody(
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth(fraction)
-                    .height(currentAmplitude)
+                    .height(16.dp)
                     .align(Alignment.CenterStart)
             ) {
                 drawPath(
