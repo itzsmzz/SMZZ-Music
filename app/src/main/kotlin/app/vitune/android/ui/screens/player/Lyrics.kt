@@ -598,6 +598,8 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 wordLines[wordLineIndex].words.forEachIndexed { wordIndex, word ->
+                                    val completedWordIndex = synchronizedWordLyrics?.completedWordIndex ?: -1
+                                    val playbackWordProgress = synchronizedWordLyrics?.wordProgress ?: 0f
                                     val fillProgress = when {
                                         !isCurrentWordLine -> 0f
                                         wordIndex <= completedWordIndex || wordIndex < activeWordIndex -> 1f
