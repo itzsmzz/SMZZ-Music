@@ -587,45 +587,59 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                             FlowRow(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .blur(if (isActiveLine) 0.dp else 3.dp)
+                                    .blur(if (isActiveLine) 0.dp else 4.dp)
                                     .graphicsLayer {
                                         scaleX = lineEmphasis
                                         scaleY = lineEmphasis
-                                        alpha = when {
-                                            PlayerPreferences.lyricsAnimationStyle == PlayerPreferences.LyricsAnimationStyle.Fade && !isActiveLine -> 0.35f
-                                            PlayerPreferences.lyricsDimInactiveLines -> 0.68f + (lineEmphasis * 0.32f)
-                                            !isActiveLine -> 0.58f
-                                            else -> 1f
-                                        }
+                                        alpha = if (isActiveLine) 1f else 0.32f
                                     }
-                                    .padding(vertical = 4.dp, horizontal = 32.dp),
+                                    .padding(vertical = 6.dp, horizontal = 32.dp),
                                 horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
                                 verticalArrangement = Arrangement.spacedBy(2.dp)
                             ) {
                                 wordLines[wordLineIndex].words.forEachIndexed { wordIndex, word ->
-                                    val wordHasStarted = isCurrentWordLine && wordIndex <= activeWordIndex
+                                    val fillProgress = when {
+                                        !isCurrentWordLine -> 0f
+                                        wordIndex <= completedWordIndex || wordIndex < activeWordIndex -> 1f
+                                        wordIndex == activeWordIndex -> playbackWordProgress
+                                        else -> 0f
+                                    }.coerceIn(0f, 1f)
                                     val wordText = buildAnnotatedString {
-                                        withStyle(
-                                            SpanStyle(
-                                                fontWeight = if (wordHasStarted) FontWeight.Bold else FontWeight.Medium,
-                                                color = if (wordHasStarted) activeLineColor else inactiveLineColor
+                                        val fillStyle = when {
+                                            fillProgress >= 1f -> SpanStyle(
+                                                fontWeight = FontWeight.Bold,
+                                                color = activeLineColor
                                             )
-                                        ) {
-                                            append(word.text)
+                                            fillProgress <= 0f -> SpanStyle(
+                                                fontWeight = FontWeight.Medium,
+                                                color = inactiveLineColor
+                                            )
+                                            else -> SpanStyle(
+                                                fontWeight = FontWeight.Bold,
+                                                brush = Brush.horizontalGradient(
+                                                    colorStops = arrayOf(
+                                                        0f to activeLineColor,
+                                                        fillProgress to activeLineColor,
+                                                        (fillProgress + 0.001f).coerceAtMost(1f) to inactiveLineColor,
+                                                        1f to inactiveLineColor
+                                                    )
+                                                )
+                                            )
                                         }
+                                        withStyle(fillStyle) { append(word.text) }
                                     }
                                     BasicText(
                                         text = wordText,
-                                        style = typography.xs.center.medium.color(color).copy(
-                                            fontSize = typography.xs.fontSize * lyricsTextScale
+                                        style = typography.s.center.semiBold.color(color).copy(
+                                            fontSize = typography.s.fontSize * lyricsTextScale
                                         )
                                     )
                                 }
                             }
                         } else BasicText(
                             text = buildAnnotatedString { append(sentence.toString()) },
-                            style = typography.xs.center.medium.color(color).copy(
-                                fontSize = typography.xs.fontSize * lyricsTextScale
+                            style = typography.s.center.semiBold.color(color).copy(
+                                fontSize = typography.s.fontSize * lyricsTextScale
                             ),
                             modifier = Modifier
                                 .blur(if (isActiveLine) 0.dp else 3.dp)
