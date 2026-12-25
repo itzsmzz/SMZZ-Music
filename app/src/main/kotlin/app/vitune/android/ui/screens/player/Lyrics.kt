@@ -549,12 +549,8 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
         if (isCurrentWordLine) synchronizedWordLyrics?.completedWordIndex ?: -1
         else -1
     val rawWordProgress = if (isCurrentWordLine) synchronizedWordLyrics?.wordProgress ?: 0f else 0f
-    val animatedWordProgress by animateFloatAsState(
-        targetValue = rawWordProgress.coerceIn(0f, 1f),
-        animationSpec = tween(durationMillis = 85, easing = androidx.compose.animation.core.FastOutSlowInEasing),
-        label = "musizzzWordFill"
-    )
-    val wordPulse = 1f + (animatedWordProgress * (1f - animatedWordProgress) * 0.12f)
+    // Follow the playback clock directly; a second animation layer adds audible-sync lag.
+    val playbackWordProgress = rawWordProgress.coerceIn(0f, 1f)
 
     val isActiveLine = index == synchronizedLyrics.index
     val activeLineColor = when (PlayerPreferences.lyricsColorMode) {
@@ -597,7 +593,7 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
 
                 val fillProgress = when {
                     wordIndex <= completedWordIndex -> 1f
-                    wordIndex == activeWordIndex -> animatedWordProgress
+                    wordIndex == activeWordIndex -> playbackWordProgress
                     else -> 0f
                 }.coerceIn(0f, 1f)
                 val split = fillProgress.coerceIn(0.001f, 0.999f)
@@ -634,8 +630,8 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
     style = typography.xs.center.medium.color(color).copy(fontSize = typography.xs.fontSize * lyricsTextScale),
     modifier = Modifier
         .graphicsLayer {
-            scaleX = lineEmphasis * if (isCurrentWordLine && activeWordIndex >= 0) wordPulse else 1f
-            scaleY = lineEmphasis * if (isCurrentWordLine && activeWordIndex >= 0) wordPulse else 1f
+            scaleX = lineEmphasis
+            scaleY = lineEmphasis
             alpha = when {
                 PlayerPreferences.lyricsAnimationStyle == PlayerPreferences.LyricsAnimationStyle.Fade && !isActiveLine -> 0.35f
                 PlayerPreferences.lyricsDimInactiveLines -> 0.68f + (lineEmphasis * 0.32f)
