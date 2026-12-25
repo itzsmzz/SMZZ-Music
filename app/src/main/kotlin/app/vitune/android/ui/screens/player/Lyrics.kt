@@ -31,6 +31,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -585,61 +586,81 @@ val synchronizedWordLyrics = remember(wordLines, lyricsState) {
                             modifier = Modifier
                                 .padding(vertical = 4.dp, horizontal = 32.dp)
                                 .size(typography.xs.fontSize.dp)
-                        ) else BasicText(
-                            text = if (PlayerPreferences.wordByWordLyricsEnabled && wordLineIndex >= 0) {
-        buildAnnotatedString {
-            wordLines[wordLineIndex].words.forEachIndexed { wordIndex, word ->
-                if (wordIndex > 0) append(" ")
-
-                val fillProgress = when {
-                    wordIndex <= completedWordIndex -> 1f
-                    wordIndex == activeWordIndex -> playbackWordProgress
-                    else -> 0f
-                }.coerceIn(0f, 1f)
-                val split = fillProgress.coerceIn(0.001f, 0.999f)
-                val wordStyle = when {
-                    fillProgress >= 1f -> SpanStyle(
-                        fontWeight = FontWeight.Bold,
-                        color = activeLineColor
-                    )
-                    fillProgress <= 0f -> SpanStyle(
-                        fontWeight = FontWeight.Medium,
-                        color = inactiveLineColor
-                    )
-                    else -> SpanStyle(
-                        fontWeight = FontWeight.Bold,
-                        brush = Brush.horizontalGradient(
-                            colorStops = arrayOf(
-                                0f to (if (PlayerPreferences.lyricsColorMode == PlayerPreferences.LyricsColorMode.RGB) rgbPrimary else activeLineColor),
-                                split to (if (PlayerPreferences.lyricsColorMode == PlayerPreferences.LyricsColorMode.RGB) rgbSecondary else activeLineColor),
-                                (split + 0.001f).coerceAtMost(1f) to inactiveLineColor,
-                                1f to inactiveLineColor
-                            )
+                        ) else if (PlayerPreferences.wordByWordLyricsEnabled && wordLineIndex >= 0) {
+                            FlowRow(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .graphicsLayer {
+                                        scaleX = lineEmphasis
+                                        scaleY = lineEmphasis
+                                        alpha = when {
+                                            PlayerPreferences.lyricsAnimationStyle == PlayerPreferences.LyricsAnimationStyle.Fade && !isActiveLine -> 0.35f
+                                            PlayerPreferences.lyricsDimInactiveLines -> 0.68f + (lineEmphasis * 0.32f)
+                                            else -> 1f
+                                        }
+                                    }
+                                    .padding(vertical = 4.dp, horizontal = 32.dp),
+                                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                wordLines[wordLineIndex].words.forEachIndexed { wordIndex, word ->
+                                    val fillProgress = when {
+                                        wordIndex <= completedWordIndex -> 1f
+                                        wordIndex == activeWordIndex -> playbackWordProgress
+                                        else -> 0f
+                                    }.coerceIn(0f, 1f)
+                                    val fillColor = if (PlayerPreferences.lyricsColorMode == PlayerPreferences.LyricsColorMode.RGB) {
+                                        rgbPrimary
+                                    } else activeLineColor
+                                    val wordText = buildAnnotatedString {
+                                        val wordStyle = when {
+                                            fillProgress >= 1f -> SpanStyle(
+                                                fontWeight = FontWeight.Bold,
+                                                color = activeLineColor
+                                            )
+                                            fillProgress <= 0f -> SpanStyle(
+                                                fontWeight = FontWeight.Medium,
+                                                color = inactiveLineColor
+                                            )
+                                            else -> SpanStyle(
+                                                fontWeight = FontWeight.Bold,
+                                                brush = Brush.horizontalGradient(
+                                                    colorStops = arrayOf(
+                                                        0f to fillColor,
+                                                        fillProgress to fillColor,
+                                                        (fillProgress + 0.002f).coerceAtMost(1f) to inactiveLineColor,
+                                                        1f to inactiveLineColor
+                                                    )
+                                                )
+                                            )
+                                        }
+                                        withStyle(wordStyle) { append(word.text) }
+                                    }
+                                    BasicText(
+                                        text = wordText,
+                                        style = typography.xs.center.medium.color(color).copy(
+                                            fontSize = typography.xs.fontSize * lyricsTextScale
+                                        )
+                                    )
+                                }
+                            }
+                        } else BasicText(
+                            text = buildAnnotatedString { append(sentence.toString()) },
+                            style = typography.xs.center.medium.color(color).copy(
+                                fontSize = typography.xs.fontSize * lyricsTextScale
+                            ),
+                            modifier = Modifier
+                                .graphicsLayer {
+                                    scaleX = lineEmphasis
+                                    scaleY = lineEmphasis
+                                    alpha = when {
+                                        PlayerPreferences.lyricsAnimationStyle == PlayerPreferences.LyricsAnimationStyle.Fade && !isActiveLine -> 0.35f
+                                        PlayerPreferences.lyricsDimInactiveLines -> 0.68f + (lineEmphasis * 0.32f)
+                                        else -> 1f
+                                    }
+                                }
+                                .padding(vertical = 4.dp, horizontal = 32.dp)
                         )
-                    )
-                }
-
-                withStyle(wordStyle) {
-                    append(word.text)
-                }
-            }
-        }
-    } else {
-        buildAnnotatedString { append(sentence.toString()) }
-    },
-    style = typography.xs.center.medium.color(color).copy(fontSize = typography.xs.fontSize * lyricsTextScale),
-    modifier = Modifier
-        .graphicsLayer {
-            scaleX = lineEmphasis
-            scaleY = lineEmphasis
-            alpha = when {
-                PlayerPreferences.lyricsAnimationStyle == PlayerPreferences.LyricsAnimationStyle.Fade && !isActiveLine -> 0.35f
-                PlayerPreferences.lyricsDimInactiveLines -> 0.68f + (lineEmphasis * 0.32f)
-                else -> 1f
-            }
-        }
-        .padding(vertical = 4.dp, horizontal = 32.dp)
-)
                     }
                     item(key = "footer", contentType = 0) {
                         Spacer(modifier = Modifier.height(maxHeight))
