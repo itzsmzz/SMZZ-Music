@@ -148,6 +148,24 @@ fun SeekBar(
                 isActive = isActive
             )
         }
+
+        // Mixed is retained as a supported preference in newer builds.
+        // The restored implementation uses the original animated seek-bar body for it.
+        PlayerPreferences.SeekBarStyle.Mixed -> {
+            WavySeekBarBody(
+                position = scrubbingPosition ?: animatedPosition.toLong(),
+                duration = media.duration,
+                poiTimestamp = binder.poiTimestamp,
+                isDragging = isDragging,
+                color = color,
+                backgroundColor = backgroundColor,
+                modifier = innerModifier,
+                scrubberRadius = scrubberRadius,
+                shape = shape,
+                showDuration = alwaysShowDuration || scrubbingPosition != null,
+                isActive = isActive
+            )
+        }
     }
 }
 
